@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookMarked,
@@ -168,10 +169,10 @@ export function PlayableLibraryHall({
   const [gpsTarget, setGpsTarget] = useState<{
     x: number;
     z: number;
-    floor: 0 | 1 | 2 | 3;
+    floor: FloorIndex;
     label: string;
   } | null>(null);
-  const [teleportFloor, setTeleportFloor] = useState<0 | 1 | 2 | 3 | null>(null);
+  const [teleportFloor, setTeleportFloor] = useState<FloorIndex | null>(null);
 
   // HUD & Drawers
   const [hudHidden, setHudHidden] = useState(false);
@@ -794,7 +795,9 @@ export function PlayableLibraryHall({
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#060913] text-white">
+    <div
+      className="relative h-screen w-screen overflow-hidden bg-[#060913] text-white"
+    >
       {/* Full-Viewport 3D Library World */}
       <LibraryWorld
         roomCode={roomCode}
@@ -1213,7 +1216,7 @@ export function PlayableLibraryHall({
         )}
       </AnimatePresence>
 
-      {/* 4-Floor Blueprint & Quick-Join Directory (M / Tab) */}
+      {/* Eight-floor blueprint and quick-join directory (M / Tab) */}
       <AnimatePresence>
         {blueprintOpen && (
           <motion.div
@@ -1229,7 +1232,7 @@ export function PlayableLibraryHall({
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
                   <h2 className="font-display text-lg font-bold text-white">
-                    4-Floor Library &amp; Global Campus Directory
+                    Eight-Level Library &amp; Global Campus Directory
                   </h2>
                   <p className="text-xs text-white/60">
                     Click any campus landmark or study table to project a 3D GPS trail, or fast-jump floors.
@@ -1592,44 +1595,49 @@ export function PlayableLibraryHall({
       )}
 
       {/* Incoming Unanimous Table YouTube Vote Banner (when seated) */}
-      <AnimatePresence>
-        {seatedSeat &&
-          pendingMediaReq &&
-          pendingMediaReq.status === 'pending' &&
-          pendingMediaReq.requesterId !== scholarId &&
-          !pendingMediaReq.approvedVoterIds.includes(scholarId) && (
-            <motion.div
-              initial={{ y: -20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              data-testid="hud-yt-consent-banner"
-              className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-400/45 bg-[#15120E]/95 px-4 py-2.5 text-xs shadow-2xl backdrop-blur-xl"
-            >
-              <span className="text-amber-100">
-                <strong>{pendingMediaReq.requesterName}</strong> wants to play YouTube at{' '}
-                {seatedSeat.tableLabel}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="hud-yt-reject"
-                  onClick={() => handleVoteYoutubeConsent(pendingMediaReq.id, 'reject')}
-                  className="rounded-lg border border-rose-400/45 bg-rose-500/20 px-2.5 py-1 font-semibold text-rose-200 hover:bg-rose-500/35"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {seatedSeat &&
+              pendingMediaReq &&
+              pendingMediaReq.status === 'pending' &&
+              pendingMediaReq.requesterId !== scholarId &&
+              !pendingMediaReq.approvedVoterIds.includes(scholarId) && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  data-testid="hud-yt-consent-banner"
+                  className="fixed top-16 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-2xl border border-amber-400/45 bg-[#15120E]/95 px-4 py-2.5 text-xs shadow-2xl backdrop-blur-xl"
                 >
-                  Reject
-                </button>
-                <button
-                  type="button"
-                  data-testid="hud-yt-allow"
-                  onClick={() => handleVoteYoutubeConsent(pendingMediaReq.id, 'allow')}
-                  className="rounded-lg bg-emerald-500 px-2.5 py-1 font-semibold text-zinc-950 hover:bg-emerald-400"
-                >
-                  Allow
-                </button>
-              </div>
-            </motion.div>
-          )}
-      </AnimatePresence>
+                  <span className="text-amber-100">
+                    <strong>{pendingMediaReq.requesterName}</strong> wants to play YouTube at{' '}
+                    {seatedSeat.tableLabel}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="hud-yt-reject"
+                      onClick={() => handleVoteYoutubeConsent(pendingMediaReq.id, 'reject')}
+                      className="rounded-lg border border-rose-400/45 bg-rose-500/20 px-2.5 py-1 font-semibold text-rose-200 hover:bg-rose-500/35"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="hud-yt-allow"
+                      onClick={() => handleVoteYoutubeConsent(pendingMediaReq.id, 'allow')}
+                      className="rounded-lg bg-emerald-500 px-2.5 py-1 font-semibold text-zinc-950 hover:bg-emerald-400"
+                    >
+                      Allow
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       {/* Book 10-Min Inactivity Auto-Return Toast */}
       <AnimatePresence>

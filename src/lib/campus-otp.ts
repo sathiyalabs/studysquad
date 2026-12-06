@@ -1,28 +1,40 @@
-import crypto from 'node:crypto';
 import type { AvatarGender } from '@/lib/types';
 
 export const CAMPUS_SESSION_COOKIE = 'studysquad_campus_session';
-export const CAMPUS_OTP_CHALLENGE_COOKIE = 'studysquad_otp_challenge';
-export const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
+export const CAMPUS_OTP_CHALLENGE_COOKIE = 'ss_otp_challenge';
+export const OTP_TTL_MS = 5 * 60 * 1000;
 export const CAMPUS_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-export const OTP_COOLDOWN_MS = 30 * 1000; // 30 seconds
+export const OTP_COOLDOWN_MS = 30 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;
-export const IP_RATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+export const IP_RATE_WINDOW_MS = 5 * 60 * 1000;
 export const IP_RATE_MAX_REQUESTS = 10;
 export const EMAIL_RATE_MAX_REQUESTS = 5;
 
-const SESSION_SECRET =
-  process.env.CAMPUS_SESSION_SECRET?.trim() ||
-  (process.env.NODE_ENV === 'production'
-    ? ''
-    : crypto.randomBytes(32).toString('base64url'));
+const LOCAL_SESSION_SECRET =
+  'StudySquad-localhost-only-session-signing-key-v1-not-for-deployment';
+const globalForOtp = globalThis as typeof globalThis & {
+  __studysquadOtpStore?: Map<string, OtpRecord>;
+  __studysquadRateStore?: Map<string, number[]>;
+  __studysquadDevSessionSecret?: string;
+  __studysquadLocalSecretWarningShown?: boolean;
+};
+
+interface OtpChallengePayload {
+  emailHash: string;
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  nonce: string;
+  name: string;
+  gender: AvatarGender;
+}
 
 export interface OtpRecord {
   email: string;
   name: string;
   gender: AvatarGender;
-  otpHash: string;
-  salt: string;
+  codeHash: string;
+  nonce: string;
   expiresAt: number;
   createdAt: number;
   attempts: number;
@@ -35,10 +47,114 @@ export interface CampusSessionPayload {
   verifiedAt: number;
 }
 
-const globalForOtp = globalThis as unknown as {
-  __studysquadOtpStore?: Map<string, OtpRecord>;
-  __studysquadRateStore?: Map<string, number[]>;
-};
+function randomBytes(length: number): Uint8Array {
+  return globalThis.crypto.getRandomValues(new Uint8Array(length));
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function fromBase64Url(value: string): Uint8Array {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+function encodeJson(value: unknown): string {
+  return toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
+}
+
+function decodeJson<T>(value: string): T {
+  return JSON.parse(new TextDecoder().decode(fromBase64Url(value))) as T;
+}
+
+function randomIntBelow(limit: number): number {
+  const ceiling = Math.floor(0x1_0000_0000 / limit) * limit;
+  let value = 0;
+  do {
+    value = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  } while (value >= ceiling);
+  return value % limit;
+}
+
+function getSessionSecret(allowLocalFallback = false): string {
+  const configured = process.env.CAMPUS_SESSION_SECRET?.trim();
+  if (configured) {
+    if (configured.length < 32) {
+      throw new Error('CAMPUS_SESSION_SECRET must contain at least 32 characters.');
+    }
+    return configured;
+  }
+
+  if (process.env.NODE_ENV === 'test') {
+    if (!globalForOtp.__studysquadDevSessionSecret) {
+      globalForOtp.__studysquadDevSessionSecret = toBase64Url(randomBytes(32));
+    }
+    return globalForOtp.__studysquadDevSessionSecret;
+  }
+
+  if (allowLocalFallback) {
+    if (!globalForOtp.__studysquadLocalSecretWarningShown) {
+      console.warn(
+        'CAMPUS_SESSION_SECRET is unset; using a localhost-only signing key. Configure it before exposing this server.'
+      );
+      globalForOtp.__studysquadLocalSecretWarningShown = true;
+    }
+    return LOCAL_SESSION_SECRET;
+  }
+
+  throw new Error('CAMPUS_SESSION_SECRET must be configured outside localhost.');
+}
+
+async function hmacBytes(value: string, secret: string): Promise<Uint8Array> {
+  const key = await globalThis.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  return new Uint8Array(
+    await globalThis.crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value))
+  );
+}
+
+async function verifyHmac(value: string, signature: string, secret: string): Promise<boolean> {
+  try {
+    const key = await globalThis.crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const signatureBytes = fromBase64Url(signature);
+    const signatureBuffer = new ArrayBuffer(signatureBytes.length);
+    new Uint8Array(signatureBuffer).set(signatureBytes);
+    return await globalThis.crypto.subtle.verify(
+      'HMAC',
+      key,
+      signatureBuffer,
+      new TextEncoder().encode(value)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const left = new TextEncoder().encode(a);
+  const right = new TextEncoder().encode(b);
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let index = 0; index < length; index++) {
+    diff |= (left[index] ?? 0) ^ (right[index] ?? 0);
+  }
+  return diff === 0;
+}
 
 function getOtpStore(): Map<string, OtpRecord> {
   if (!globalForOtp.__studysquadOtpStore) {
@@ -60,6 +176,20 @@ export function normalizeCampusEmail(email: string): string {
 
 export function isValidCampusEmail(email: string): boolean {
   return /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(normalizeCampusEmail(email));
+}
+
+export function isLocalhostRequest(request: Request): boolean {
+  const hostname = new URL(request.url).hostname.toLowerCase();
+  return ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
+}
+
+export function hasCampusSessionSecret(allowLocalFallback = false): boolean {
+  try {
+    getSessionSecret(allowLocalFallback);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function checkSlidingWindow(
@@ -89,11 +219,7 @@ export function checkIpRateLimit(
   action: 'send' | 'verify' = 'send'
 ): { allowed: true } | { allowed: false; retryAfterSec: number } {
   const limit = action === 'send' ? IP_RATE_MAX_REQUESTS : 20;
-  return checkSlidingWindow(
-    `${action}:ip:${ip.trim() || 'unknown'}`,
-    limit,
-    nowMs
-  );
+  return checkSlidingWindow(`${action}:ip:${ip.trim() || 'unknown'}`, limit, nowMs);
 }
 
 export function checkEmailRateLimit(
@@ -106,17 +232,6 @@ export function checkEmailRateLimit(
     action === 'send' ? EMAIL_RATE_MAX_REQUESTS : 15,
     nowMs
   );
-}
-
-export function hasCampusSessionSecret(): boolean {
-  return SESSION_SECRET.length >= 32;
-}
-
-function getSessionSecret(): string {
-  if (!hasCampusSessionSecret()) {
-    throw new Error('CAMPUS_SESSION_SECRET must contain at least 32 characters.');
-  }
-  return SESSION_SECRET;
 }
 
 export function verifyRequestOrigin(request: Request): boolean {
@@ -140,39 +255,60 @@ export function extractClientIp(request: Request): string {
   return request.headers.get('x-real-ip')?.trim() || '127.0.0.1';
 }
 
-export function hashOtp(otp: string, salt: string): string {
-  return crypto
-    .createHash('sha256')
-    .update(`${salt}:${otp.trim()}`)
-    .digest('hex');
+export async function hashOtp(
+  otp: string,
+  email: string,
+  nonce: string,
+  allowLocalFallback = false
+): Promise<string> {
+  const secret = getSessionSecret(allowLocalFallback);
+  const digest = await hmacBytes(
+    `otp:${normalizeCampusEmail(email)}:${nonce}:${otp}`,
+    secret
+  );
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
+async function hashEmail(email: string, secret: string): Promise<string> {
+  const digest = await hmacBytes(`email:${normalizeCampusEmail(email)}`, secret);
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export function issueCampusOtp(params: {
+async function signChallenge(
+  payload: OtpChallengePayload,
+  secret: string
+): Promise<string> {
+  const encoded = encodeJson(payload);
+  const signature = toBase64Url(await hmacBytes(encoded, secret));
+  return `${encoded}.${signature}`;
+}
+
+export async function issueCampusOtp(params: {
   email: string;
   name: string;
   gender: AvatarGender;
   nowMs?: number;
+  allowLocalFallback?: boolean;
 }):
-  | { ok: true; otp: string; expiresAt: number }
-  | { ok: false; error: string; retryAfterSec?: number } {
+  Promise<
+    | { ok: true; otp: string; expiresAt: number }
+    | { ok: false; error: string; retryAfterSec?: number }
+  > {
   const now = params.nowMs ?? Date.now();
   const email = normalizeCampusEmail(params.email);
 
   if (!isValidCampusEmail(email)) {
-    return {
-      ok: false,
-      error: 'Enter a valid Gmail address, such as name@gmail.com.',
-    };
+    return { ok: false, error: 'Enter a valid Gmail address, such as name@gmail.com.' };
   }
 
   const store = getOtpStore();
+  for (const [storedEmail, record] of store) {
+    if (record.expiresAt <= now) store.delete(storedEmail);
+  }
+  if (store.size >= 10_000 && !store.has(email)) {
+    return { ok: false, error: 'Too many active verification requests. Try again shortly.' };
+  }
+
   const existing = store.get(email);
   if (existing && now - existing.createdAt < OTP_COOLDOWN_MS) {
     const retryAfterSec = Math.ceil(
@@ -185,69 +321,79 @@ export function issueCampusOtp(params: {
     };
   }
 
-  const otp = crypto.randomInt(100000, 1000000).toString();
-  const salt = crypto.randomBytes(12).toString('hex');
-  const record: OtpRecord = {
+  const otp = randomIntBelow(1_000_000).toString().padStart(6, '0');
+  const nonce = toBase64Url(randomBytes(16));
+  const codeHash = await hashOtp(otp, email, nonce, params.allowLocalFallback);
+  store.set(email, {
     email,
     name: params.name.trim() || 'Scholar',
     gender: params.gender,
-    otpHash: hashOtp(otp, salt),
-    salt,
+    codeHash,
+    nonce,
     expiresAt: now + OTP_TTL_MS,
     createdAt: now,
     attempts: 0,
-  };
-  store.set(email, record);
-  return { ok: true, otp, expiresAt: record.expiresAt };
+  });
+  return { ok: true, otp, expiresAt: now + OTP_TTL_MS };
 }
 
 export function discardCampusOtp(email: string): void {
   getOtpStore().delete(normalizeCampusEmail(email));
 }
 
-export function createOtpChallengeToken(params: {
+export async function createOtpChallengeToken(params: {
   email: string;
   name: string;
   gender: AvatarGender;
   otp: string;
   expiresAt: number;
   attempts?: number;
-}): string {
+  nonce?: string;
+  allowLocalFallback?: boolean;
+}): Promise<string> {
   const email = normalizeCampusEmail(params.email);
-  const salt = crypto.randomBytes(12).toString('hex');
-  return signOtpChallengePayload({
-    email,
-    name: params.name.trim() || 'Scholar',
-    gender: params.gender,
-    otpHash: hashOtp(params.otp, salt),
-    salt,
+  const secret = getSessionSecret(params.allowLocalFallback);
+  const nonce = params.nonce ?? toBase64Url(randomBytes(16));
+  const payload: OtpChallengePayload = {
+    emailHash: await hashEmail(email, secret),
+    codeHash: await hashOtp(params.otp, email, nonce, params.allowLocalFallback),
     expiresAt: params.expiresAt,
     attempts: params.attempts ?? 0,
-  });
+    nonce,
+    name: params.name.trim() || 'Scholar',
+    gender: params.gender,
+  };
+  return signChallenge(payload, secret);
 }
 
-function signOtpChallengePayload(payload: {
-  email: string;
-  name: string;
-  gender: AvatarGender;
-  otpHash: string;
-  salt: string;
-  expiresAt: number;
-  attempts: number;
-}): string {
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', getSessionSecret()).update(encoded).digest('base64url');
-  return `${encoded}.${sig}`;
+function isOtpChallengePayload(value: unknown): value is OtpChallengePayload {
+  if (!value || typeof value !== 'object') return false;
+  const payload = value as Partial<OtpChallengePayload>;
+  return (
+    typeof payload.emailHash === 'string' &&
+    /^[a-f0-9]{64}$/.test(payload.emailHash) &&
+    typeof payload.codeHash === 'string' &&
+    /^[a-f0-9]{64}$/.test(payload.codeHash) &&
+    Number.isFinite(payload.expiresAt) &&
+    Number.isInteger(payload.attempts) &&
+    (payload.attempts ?? -1) >= 0 &&
+    typeof payload.nonce === 'string' &&
+    typeof payload.name === 'string' &&
+    (payload.gender === 'male' || payload.gender === 'female')
+  );
 }
 
-export function verifyCampusOtp(params: {
+export async function verifyCampusOtp(params: {
   email: string;
   otp: string;
   challengeToken?: string;
   nowMs?: number;
+  allowLocalFallback?: boolean;
 }):
-  | { ok: true; session: CampusSessionPayload }
-  | { ok: false; error: string; challengeToken?: string } {
+  Promise<
+    | { ok: true; session: CampusSessionPayload }
+    | { ok: false; error: string; challengeToken?: string }
+  > {
   const now = params.nowMs ?? Date.now();
   const email = normalizeCampusEmail(params.email);
   const cleanOtp = params.otp.trim();
@@ -255,161 +401,164 @@ export function verifyCampusOtp(params: {
   if (!isValidCampusEmail(email)) {
     return { ok: false, error: 'Enter a valid Gmail address.' };
   }
-
   if (!/^\d{6}$/.test(cleanOtp)) {
     return { ok: false, error: 'Enter all 6 verification digits.' };
   }
 
+  const secret = getSessionSecret(params.allowLocalFallback);
+  const emailHash = await hashEmail(email, secret);
   const store = getOtpStore();
   const record = store.get(email);
 
-  if (!record && params.challengeToken && params.challengeToken.includes('.')) {
-    const [encoded, sig] = params.challengeToken.split('.');
-    if (encoded && sig) {
-      let expected: string;
-      try {
-        expected = crypto
-          .createHmac('sha256', getSessionSecret())
-          .update(encoded)
-          .digest('base64url');
-      } catch {
-        return { ok: false, error: 'Verification is temporarily unavailable.' };
-      }
-      if (timingSafeEqualStr(sig, expected)) {
-        try {
-          const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
-            email: string;
-            name: string;
-            gender: AvatarGender;
-            otpHash: string;
-            salt: string;
-            expiresAt: number;
-            attempts?: number;
-          };
-          if (parsed.email !== email) {
-            return { ok: false, error: 'Verification email mismatch. Request a new OTP.' };
-          }
-          if (now > parsed.expiresAt) {
-            return { ok: false, error: 'Verification code expired. Request a new OTP.' };
-          }
-          const attemptsSoFar = parsed.attempts ?? 0;
-          if (!Number.isInteger(attemptsSoFar) || attemptsSoFar < 0) {
-            return { ok: false, error: 'Invalid verification request. Request a new OTP.' };
-          }
-          if (attemptsSoFar >= OTP_MAX_ATTEMPTS) {
-            return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
-          }
-          if (!timingSafeEqualStr(hashOtp(cleanOtp, parsed.salt), parsed.otpHash)) {
-            const attempts = attemptsSoFar + 1;
-            const challengeToken = signOtpChallengePayload({
-              email: parsed.email,
-              name: parsed.name,
-              gender: parsed.gender,
-              otpHash: parsed.otpHash,
-              salt: parsed.salt,
-              expiresAt: parsed.expiresAt,
-              attempts,
-            });
-            return {
-              ok: false,
-              error:
-                attempts < OTP_MAX_ATTEMPTS
-                  ? `Invalid code. ${OTP_MAX_ATTEMPTS - attempts} attempts remaining.`
-                  : 'Too many invalid attempts. Request a new OTP.',
-              challengeToken,
-            };
-          }
-          return {
-            ok: true,
-            session: {
-              email: parsed.email,
-              name: parsed.name,
-              gender: parsed.gender,
-              verifiedAt: now,
-            },
-          };
-        } catch {
-          // Fall through
-        }
-      }
+  if (record) {
+    if (now > record.expiresAt) {
+      store.delete(email);
+      return { ok: false, error: 'Verification code expired. Request a new OTP.' };
     }
-  }
+    if (record.attempts >= OTP_MAX_ATTEMPTS) {
+      store.delete(email);
+      return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
+    }
 
-  if (!record) {
-    return { ok: false, error: 'No verification code found. Request a new OTP.' };
-  }
-  if (now > record.expiresAt) {
-    store.delete(email);
-    return { ok: false, error: 'Verification code expired. Request a new OTP.' };
-  }
-  if (record.attempts >= OTP_MAX_ATTEMPTS) {
-    store.delete(email);
-    return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
-  }
+    record.attempts += 1;
+    const candidateHash = await hashOtp(
+      cleanOtp,
+      email,
+      record.nonce,
+      params.allowLocalFallback
+    );
+    if (!timingSafeEqual(candidateHash, record.codeHash)) {
+      const attemptsLeft = Math.max(0, OTP_MAX_ATTEMPTS - record.attempts);
+      const payload: OtpChallengePayload = {
+        emailHash,
+        codeHash: record.codeHash,
+        expiresAt: record.expiresAt,
+        attempts: record.attempts,
+        nonce: record.nonce,
+        name: record.name,
+        gender: record.gender,
+      };
+      return {
+        ok: false,
+        error:
+          attemptsLeft > 0
+            ? `Invalid code. ${attemptsLeft} attempts remaining.`
+            : 'Too many invalid attempts. Request a new OTP.',
+        challengeToken: await signChallenge(payload, secret),
+      };
+    }
 
-  record.attempts += 1;
-  const candidateHash = hashOtp(cleanOtp, record.salt);
-  if (!timingSafeEqualStr(candidateHash, record.otpHash)) {
-    const left = Math.max(0, OTP_MAX_ATTEMPTS - record.attempts);
+    store.delete(email);
     return {
-      ok: false,
-      error: left > 0 ? `Invalid code. ${left} attempts remaining.` : 'Too many invalid attempts. Request a new OTP.',
-      challengeToken: signOtpChallengePayload({
+      ok: true,
+      session: {
         email: record.email,
         name: record.name,
         gender: record.gender,
-        otpHash: record.otpHash,
-        salt: record.salt,
-        expiresAt: record.expiresAt,
-        attempts: record.attempts,
-      }),
+        verifiedAt: now,
+      },
     };
   }
 
-  store.delete(email);
+  if (!params.challengeToken || !params.challengeToken.includes('.')) {
+    return { ok: false, error: 'No verification code found. Request a new OTP.' };
+  }
+
+  const [encoded, signature] = params.challengeToken.split('.');
+  if (!encoded || !signature || !(await verifyHmac(encoded, signature, secret))) {
+    return { ok: false, error: 'Invalid verification request. Request a new OTP.' };
+  }
+
+  let payload: OtpChallengePayload;
+  try {
+    const parsed: unknown = decodeJson(encoded);
+    if (!isOtpChallengePayload(parsed)) {
+      return { ok: false, error: 'Invalid verification request. Request a new OTP.' };
+    }
+    payload = parsed;
+  } catch {
+    return { ok: false, error: 'Invalid verification request. Request a new OTP.' };
+  }
+
+  if (!timingSafeEqual(payload.emailHash, emailHash)) {
+    return { ok: false, error: 'Verification email mismatch. Request a new OTP.' };
+  }
+  if (now > payload.expiresAt) {
+    return { ok: false, error: 'Verification code expired. Request a new OTP.' };
+  }
+  if (payload.attempts >= OTP_MAX_ATTEMPTS) {
+    return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
+  }
+
+  const candidateHash = await hashOtp(
+    cleanOtp,
+    email,
+    payload.nonce,
+    params.allowLocalFallback
+  );
+  if (!timingSafeEqual(candidateHash, payload.codeHash)) {
+    const attempts = payload.attempts + 1;
+    const updatedPayload = { ...payload, attempts };
+    return {
+      ok: false,
+      error:
+        attempts < OTP_MAX_ATTEMPTS
+          ? `Invalid code. ${OTP_MAX_ATTEMPTS - attempts} attempts remaining.`
+          : 'Too many invalid attempts. Request a new OTP.',
+      challengeToken: await signChallenge(updatedPayload, secret),
+    };
+  }
+
   return {
     ok: true,
     session: {
-      email: record.email,
-      name: record.name,
-      gender: record.gender,
+      email,
+      name: payload.name,
+      gender: payload.gender,
       verifiedAt: now,
     },
   };
 }
 
-export function signCampusSessionToken(payload: CampusSessionPayload): string {
-  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', getSessionSecret())
-    .update(encoded)
-    .digest('base64url');
-  return `${encoded}.${sig}`;
+export async function signCampusSessionToken(
+  payload: CampusSessionPayload,
+  allowLocalFallback = false
+): Promise<string> {
+  const encoded = encodeJson(payload);
+  const signature = toBase64Url(
+    await hmacBytes(encoded, getSessionSecret(allowLocalFallback))
+  );
+  return `${encoded}.${signature}`;
 }
 
-export function verifyCampusSessionToken(token: string | undefined): CampusSessionPayload | null {
+export async function verifyCampusSessionToken(
+  token: string | undefined,
+  allowLocalFallback = false
+): Promise<CampusSessionPayload | null> {
   if (!token || !token.includes('.')) return null;
-  const [encoded, sig] = token.split('.');
-  if (!encoded || !sig) return null;
-  let expected: string;
+  const [encoded, signature] = token.split('.');
+  if (!encoded || !signature) return null;
+
+  let secret: string;
   try {
-    expected = crypto
-      .createHmac('sha256', getSessionSecret())
-      .update(encoded)
-      .digest('base64url');
+    secret = getSessionSecret(allowLocalFallback);
   } catch {
     return null;
   }
-  if (!timingSafeEqualStr(sig, expected)) return null;
+  if (!(await verifyHmac(encoded, signature, secret))) return null;
+
   try {
-    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as CampusSessionPayload;
+    const parsed = decodeJson<CampusSessionPayload>(encoded);
+    const now = Date.now();
     if (
       !parsed.email ||
       !isValidCampusEmail(parsed.email) ||
       !Number.isFinite(parsed.verifiedAt) ||
-      parsed.verifiedAt > Date.now() ||
-      Date.now() - parsed.verifiedAt > CAMPUS_SESSION_TTL_MS
-    ) return null;
+      parsed.verifiedAt > now ||
+      now - parsed.verifiedAt > CAMPUS_SESSION_TTL_MS
+    ) {
+      return null;
+    }
     return parsed;
   } catch {
     return null;

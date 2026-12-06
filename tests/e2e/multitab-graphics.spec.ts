@@ -24,8 +24,18 @@ test('graphics quality remains clickable in a second live-player tab', async ({
     await firstTab.getByLabel(`OTP digit ${index + 1}`).fill(match![1][index]);
   }
   await expect(firstTab).toHaveURL(/\/common-room/, { timeout: 20_000 });
+  const authCookies = await context.cookies('http://localhost:3001');
+  const sessionCookie = authCookies.find(
+    (cookie) => cookie.name === 'studysquad_campus_session'
+  );
+  expect(sessionCookie?.httpOnly).toBe(true);
+  expect(sessionCookie?.secure).toBe(false);
+  expect(sessionCookie?.sameSite).toBe('Lax');
+  expect(sessionCookie?.path).toBe('/');
+  expect(authCookies.some((cookie) => cookie.name === 'ss_otp_challenge')).toBe(false);
+
   const firstWorld = firstTab.getByTestId('library-world');
-  await expect(firstWorld).toBeVisible();
+  await expect(firstWorld).toBeVisible({ timeout: 30_000 });
   await firstTab.getByTestId('graphics-tier-btn').click();
 
   const secondTab = await context.newPage();

@@ -8,7 +8,11 @@ import {
   isModularAvatarCompulsoryDecent,
   resolveAvatarAppearance,
 } from '@/config/wardrobe.config';
-import { getSharedFabricNormalTexture } from '@/lib/three/pbr-textures';
+import {
+  configurePackedRoughnessAlpha,
+  getSharedFabricAlbedoTexture,
+  getSharedFabricNormalTexture,
+} from '@/lib/three/pbr-textures';
 import type { AvatarConfig, AvatarGender } from '@/lib/types';
 
 export type HumanoidAnimState = 'idle' | 'walk' | 'jog' | 'climb' | 'seated';
@@ -130,9 +134,12 @@ function makePhysicalClothMat(
 ): THREE.MeshPhysicalMaterial {
   const baseCol = new THREE.Color(hex);
   const sheenCol = baseCol.clone().lerp(new THREE.Color('#FFFFFF'), 0.25);
+  const fabricAlbedo = getSharedFabricAlbedoTexture(anisotropy);
   const mat = new THREE.MeshPhysicalMaterial({
     color: baseCol,
+    map: fabricAlbedo,
     normalMap: getSharedFabricNormalTexture(anisotropy),
+    roughnessMap: fabricAlbedo,
     normalScale: new THREE.Vector2(0.28, 0.28),
     roughness: THREE.MathUtils.clamp(roughness, 0.85, 0.92),
     metalness: 0.0,
@@ -141,6 +148,7 @@ function makePhysicalClothMat(
     sheenColor: sheenCol,
     envMapIntensity: 0.32,
   });
+  configurePackedRoughnessAlpha(mat);
   mat.userData.__isSharedPbr = true;
   return mat;
 }

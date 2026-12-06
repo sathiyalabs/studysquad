@@ -1,6 +1,6 @@
 import type { AvatarGender } from '@/lib/types';
 
-export const CONSENT_TIMEOUT_MS = 20_000;
+export const CONSENT_TIMEOUT_MS = 60_000;
 
 export interface SeatConsentRequest {
   id: string;

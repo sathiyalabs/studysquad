@@ -33,9 +33,30 @@ function buildOtpEmailHtml(name: string, otp: string): string {
   </div>`;
 }
 
+function buildOtpEmailText(name: string, otp: string): string {
+  return `Hello ${name},\n\nYour StudySquad access code is ${otp}. It expires in 5 minutes. If you did not request it, you can ignore this email.\n\nStudySquad · The Library`;
+}
+
+function getErrorDetails(error: unknown): { message: string; responseCode?: number } {
+  if (!error || typeof error !== 'object') {
+    return { message: 'Unknown mail delivery error.' };
+  }
+  const candidate = error as { message?: unknown; responseCode?: unknown; code?: unknown };
+  return {
+    message:
+      typeof candidate.message === 'string'
+        ? candidate.message
+        : typeof candidate.code === 'string'
+          ? candidate.code
+          : 'Unknown mail delivery error.',
+    responseCode:
+      typeof candidate.responseCode === 'number' ? candidate.responseCode : undefined,
+  };
+}
+
 function getGmailCredentials(): { user: string; password: string } | null {
   const user = process.env.GMAIL_USER?.trim() ?? '';
-  const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '') ?? '';
+  const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '') ?? '';
   return user && password ? { user, password } : null;
 }
 
@@ -53,7 +74,8 @@ async function sendViaGmail(
   user: string,
   password: string,
   html: string,
-  subject: string
+  subject: string,
+  text: string
 ): Promise<void> {
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
@@ -63,10 +85,11 @@ async function sendViaGmail(
   });
   try {
     await transporter.sendMail({
-      from: `StudySquad <${user}>`,
+      from: `"StudySquad" <${user}>`,
       to: payload.to,
       subject,
       html,
+      text,
     });
   } finally {
     transporter.close();
@@ -77,7 +100,8 @@ async function sendViaResend(
   payload: OtpMailPayload,
   apiKey: string,
   html: string,
-  subject: string
+  subject: string,
+  text: string
 ): Promise<void> {
   const from = process.env.RESEND_FROM_EMAIL?.trim() || 'StudySquad <onboarding@resend.dev>';
   const response = await fetch('https://api.resend.com/emails', {
@@ -86,7 +110,7 @@ async function sendViaResend(
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ from, to: [payload.to], subject, html }),
+    body: JSON.stringify({ from, to: [payload.to], subject, html, text }),
   });
   if (!response.ok) {
     const detail = (await response.text()).slice(0, 120);
@@ -96,18 +120,22 @@ async function sendViaResend(
 
 export async function sendCampusOtpEmail(payload: OtpMailPayload): Promise<MailSendResult> {
   const html = buildOtpEmailHtml(payload.name, payload.otp);
-  const subject = 'StudySquad · Your Access Code';
+  const text = buildOtpEmailText(payload.name, payload.otp);
+  const subject = `Your StudySquad access code: ${payload.otp}`;
   const gmail = getGmailCredentials();
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const failures: string[] = [];
 
   if (gmail) {
     try {
-      await sendViaGmail(payload, gmail.user, gmail.password, html, subject);
+      await sendViaGmail(payload, gmail.user, gmail.password, html, subject, text);
       return { sent: true, provider: 'gmail' };
     } catch (error) {
+      const details = getErrorDetails(error);
       failures.push(
-        `Gmail delivery failed: ${error instanceof Error ? error.message : 'SMTP error'}`
+        details.responseCode === 535 || /\b535\b/.test(details.message)
+          ? 'Gmail SMTP authentication failed (535). Check GMAIL_USER and regenerate GMAIL_APP_PASSWORD in Google Account security settings.'
+          : `Gmail delivery failed: ${details.message}`
       );
     }
   } else if (process.env.GMAIL_USER?.trim() || process.env.GMAIL_APP_PASSWORD?.trim()) {
@@ -116,7 +144,7 @@ export async function sendCampusOtpEmail(payload: OtpMailPayload): Promise<MailS
 
   if (resendKey) {
     try {
-      await sendViaResend(payload, resendKey, html, subject);
+      await sendViaResend(payload, resendKey, html, subject, text);
       return { sent: true, provider: 'resend' };
     } catch (error) {
       failures.push(

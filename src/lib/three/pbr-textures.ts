@@ -14,23 +14,26 @@ const pbrSetCache = new Map<string, PbrTextureSet>();
 const singleTexCache = new Map<string, THREE.CanvasTexture>();
 
 export function disposePbrTextureCache(): void {
+  const disposed = new Set<THREE.Texture>();
+  const dispose = (texture?: THREE.Texture) => {
+    if (!texture || disposed.has(texture)) return;
+    texture.dispose();
+    disposed.add(texture);
+  };
   pbrSetCache.forEach((set) => {
-    set.map.dispose();
-    set.normalMap?.dispose();
-    set.bumpMap?.dispose();
-    set.roughnessMap?.dispose();
-    set.aoMap?.dispose();
+    dispose(set.map);
+    dispose(set.normalMap);
+    dispose(set.bumpMap);
+    dispose(set.roughnessMap);
+    dispose(set.aoMap);
   });
   pbrSetCache.clear();
-  singleTexCache.forEach((tex) => tex.dispose());
+  singleTexCache.forEach(dispose);
   singleTexCache.clear();
 }
 
-/**
- * Progressively upgrades a synchronous CanvasTexture in-place from a compressed CC0 WebP map
- * in `/textures/...` without allocating any extra WebGL texture handles.
- */
-function bindCC0WebpChannel(tex: THREE.CanvasTexture, url: string): THREE.CanvasTexture {
+/** Progressively upgrades a synchronous CanvasTexture in-place from a CC0 image channel. */
+function bindCC0ImageChannel(tex: THREE.CanvasTexture, url: string): THREE.CanvasTexture {
   if (typeof Image === 'undefined') return tex;
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -47,6 +50,73 @@ function bindCC0WebpChannel(tex: THREE.CanvasTexture, url: string): THREE.Canvas
   return tex;
 }
 
+function bindCC0DiffuseAndRoughness(
+  tex: THREE.CanvasTexture,
+  diffuseUrl: string,
+  roughnessUrl: string
+): THREE.CanvasTexture {
+  if (typeof Image === 'undefined') return tex;
+  const images: { diffuse?: HTMLImageElement; roughness?: HTMLImageElement } = {};
+  const upload = () => {
+    if (!images.diffuse || !images.roughness) return;
+    const target = tex.image as HTMLCanvasElement | undefined;
+    const ctx = target?.getContext('2d');
+    if (!target || !ctx) return;
+
+    ctx.clearRect(0, 0, target.width, target.height);
+    ctx.drawImage(images.diffuse, 0, 0, target.width, target.height);
+    const colorData = ctx.getImageData(0, 0, target.width, target.height);
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = target.width;
+    roughCanvas.height = target.height;
+    const roughCtx = roughCanvas.getContext('2d');
+    if (!roughCtx) return;
+    roughCtx.drawImage(images.roughness, 0, 0, target.width, target.height);
+    const roughData = roughCtx.getImageData(0, 0, target.width, target.height);
+    for (let i = 0; i < colorData.data.length; i += 4) {
+      colorData.data[i + 3] = roughData.data[i];
+    }
+    ctx.putImageData(colorData, 0, 0);
+    tex.needsUpdate = true;
+  };
+
+  for (const [channel, url] of [
+    ['diffuse', diffuseUrl],
+    ['roughness', roughnessUrl],
+  ] as const) {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      images[channel] = image;
+      upload();
+    };
+    image.onerror = () => console.error(`Unable to load PBR ${channel} map: ${url}`);
+    image.src = url;
+  }
+  return tex;
+}
+
+export function configurePackedRoughnessAlpha(material: THREE.MeshStandardMaterial): void {
+  const originalCompile = material.onBeforeCompile;
+  const originalCacheKey = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    originalCompile.call(material, shader, renderer);
+    const roughnessChunk = '#include <roughnessmap_fragment>';
+    if (!shader.fragmentShader.includes(roughnessChunk)) {
+      throw new Error('Three.js roughness-map shader chunk was not found.');
+    }
+    shader.fragmentShader = shader.fragmentShader.replace(
+      roughnessChunk,
+      `#ifdef USE_ROUGHNESSMAP
+  float roughnessFactor = roughness * texture2D( roughnessMap, vRoughnessMapUv ).a;
+#else
+  float roughnessFactor = roughness;
+#endif`
+    );
+  };
+  material.customProgramCacheKey = () => `${originalCacheKey()}|packed-roughness-alpha`;
+}
+
 function createFlatNormalTexture(
   cacheKey: string,
   url: string,
@@ -60,7 +130,25 @@ function createFlatNormalTexture(
   ctx.fillStyle = '#8080FF';
   ctx.fillRect(0, 0, 512, 512);
   const tex = finishTexture(c, false, repeatX, repeatY, anisotropy, false);
-  bindCC0WebpChannel(tex, url);
+  bindCC0ImageChannel(tex, url);
+  singleTexCache.set(cacheKey, tex);
+  return tex;
+}
+
+function createRoughnessTexture(
+  cacheKey: string,
+  url: string,
+  repeatX: number,
+  repeatY: number,
+  anisotropy = 8
+): THREE.CanvasTexture {
+  const cached = singleTexCache.get(cacheKey);
+  if (cached) return cached;
+  const [canvas, ctx] = makeCanvas(512, 512);
+  ctx.fillStyle = '#B8B8B8';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const tex = finishTexture(canvas, false, repeatX, repeatY, anisotropy, false);
+  bindCC0ImageChannel(tex, url);
   singleTexCache.set(cacheKey, tex);
   return tex;
 }
@@ -68,7 +156,7 @@ function createFlatNormalTexture(
 export function getSharedFabricNormalTexture(anisotropy = 8): THREE.CanvasTexture {
   return createFlatNormalTexture(
     'cc0-fabric-nor',
-    '/textures/fabric/nor_gl.webp',
+    '/textures/linen/normal-gl.jpg',
     6,
     6,
     anisotropy
@@ -86,15 +174,29 @@ export function getSharedFabricAlbedoTexture(anisotropy = 8): THREE.CanvasTextur
     ctx.fillRect(0, y, 512, 2);
   }
   const tex = finishTexture(c, true, 5, 5, anisotropy, false);
-  bindCC0WebpChannel(tex, '/textures/fabric/diff.webp');
+  bindCC0DiffuseAndRoughness(
+    tex,
+    '/textures/linen/diffuse.jpg',
+    '/textures/linen/roughness.jpg'
+  );
   singleTexCache.set('cc0-fabric-albedo', tex);
   return tex;
+}
+
+export function getSharedFabricRoughnessTexture(anisotropy = 8): THREE.CanvasTexture {
+  return createRoughnessTexture(
+    'cc0-fabric-rough',
+    '/textures/linen/roughness.jpg',
+    5,
+    5,
+    anisotropy
+  );
 }
 
 export function getBrushedBrassNormalTexture(anisotropy = 4): THREE.CanvasTexture {
   return createFlatNormalTexture(
     'cc0-brass-nor',
-    '/textures/brass/nor_gl.webp',
+    '/textures/brass/normal-gl.jpg',
     2,
     2,
     anisotropy
@@ -199,12 +301,15 @@ export function createHerringboneWalnutPbr(anisotropy = 8): PbrTextureSet {
   }
 
   const map = finishTexture(albedoC, true, 9, 8, anisotropy);
-  bindCC0WebpChannel(map, '/textures/oak/diff.webp');
-  const normalMap = createFlatNormalTexture('cc0-oak-nor', '/textures/oak/nor_gl.webp', 9, 8, anisotropy);
-  const set: PbrTextureSet = {
-    map,
-    normalMap,
-  };
+  bindCC0DiffuseAndRoughness(map, '/textures/oak/diffuse.jpg', '/textures/oak/roughness.jpg');
+  const normalMap = createFlatNormalTexture(
+    'cc0-oak-nor',
+    '/textures/oak/normal-gl.jpg',
+    9,
+    8,
+    anisotropy
+  );
+  const set: PbrTextureSet = { map, normalMap, roughnessMap: map };
   pbrSetCache.set('walnut', set);
   return set;
 }
@@ -213,35 +318,48 @@ export function createVeinedMarblePbr(anisotropy = 4): PbrTextureSet {
   const cached = pbrSetCache.get('marble');
   if (cached) return cached;
 
-  const [albedoC, aCtx] = makeCanvas(256, 256);
+  const [albedoC, aCtx] = makeCanvas(512, 512);
 
   // Quiet-Luxury Smoked European Oak & Ivory Travertine Border Inlay
   aCtx.fillStyle = '#4A3728';
-  aCtx.fillRect(0, 0, 256, 256);
+  aCtx.fillRect(0, 0, 512, 512);
 
   aCtx.strokeStyle = '#3A2A1E';
   aCtx.lineWidth = 1.5;
-  for (let i = 0; i <= 256; i += 64) {
-    aCtx.strokeRect(0, i, 256, 64);
+  for (let i = 0; i <= 512; i += 128) {
+    aCtx.strokeRect(0, i, 512, 128);
     aCtx.beginPath();
     aCtx.moveTo(i, 0);
-    aCtx.lineTo(i, 256);
+    aCtx.lineTo(i, 512);
     aCtx.stroke();
   }
 
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 32; i++) {
     aCtx.strokeStyle =
       i % 2 === 0 ? 'rgba(58, 42, 30, 0.55)' : 'rgba(91, 64, 44, 0.35)';
     aCtx.lineWidth = 1;
     aCtx.beginPath();
     aCtx.moveTo(0, i * 16 + 4);
-    aCtx.lineTo(256, i * 16 + 4);
+    aCtx.lineTo(512, i * 16 + 4);
     aCtx.stroke();
   }
 
+  const map = finishTexture(albedoC, true, 6, 5, anisotropy);
+  bindCC0DiffuseAndRoughness(
+    map,
+    '/textures/travertine/diffuse.jpg',
+    '/textures/travertine/roughness.jpg'
+  );
   const marbleSet: PbrTextureSet = {
-    map: finishTexture(albedoC, true, 6, 5, anisotropy),
-    bumpMap: getSharedGrainBumpTexture(anisotropy),
+    map,
+    normalMap: createFlatNormalTexture(
+      'cc0-travertine-nor',
+      '/textures/travertine/normal-gl.jpg',
+      6,
+      5,
+      anisotropy
+    ),
+    roughnessMap: map,
   };
   pbrSetCache.set('marble', marbleSet);
   return marbleSet;
@@ -251,28 +369,40 @@ export function createWarmPlasterPbr(anisotropy = 4): PbrTextureSet {
   const cached = pbrSetCache.get('plaster');
   if (cached) return cached;
 
-  const [albedoC, aCtx] = makeCanvas(256, 256);
+  const [albedoC, aCtx] = makeCanvas(512, 512);
 
   // Soft Warm Architectural Limestone Plaster (#D6CFC4)
   aCtx.fillStyle = '#D6CFC4';
-  aCtx.fillRect(0, 0, 256, 256);
+  aCtx.fillRect(0, 0, 512, 512);
 
   // Recessed cream plaster architectural molding panel seams
   aCtx.strokeStyle = 'rgba(182, 172, 158, 0.65)';
   aCtx.lineWidth = 3;
-  aCtx.strokeRect(18, 22, 220, 212);
+  aCtx.strokeRect(18, 22, 476, 468);
 
   for (let i = 0; i < 160; i++) {
-    const gx = (i * 53) % 256;
-    const gy = (i * 97) % 256;
+    const gx = (i * 53) % 512;
+    const gy = (i * 97) % 512;
     aCtx.fillStyle = i % 2 === 0 ? 'rgba(255,250,244,0.16)' : 'rgba(150,140,126,0.1)';
     aCtx.fillRect(gx, gy, 3, 2);
   }
 
   const map = finishTexture(albedoC, true, 5, 2.5, anisotropy);
-  bindCC0WebpChannel(map, '/textures/plaster/diff.webp');
+  bindCC0DiffuseAndRoughness(
+    map,
+    '/textures/plaster/diffuse.jpg',
+    '/textures/plaster/roughness.jpg'
+  );
   const plasterSet: PbrTextureSet = {
     map,
+    normalMap: createFlatNormalTexture(
+      'cc0-plaster-nor',
+      '/textures/plaster/normal-gl.jpg',
+      5,
+      2.5,
+      anisotropy
+    ),
+    roughnessMap: map,
   };
   pbrSetCache.set('plaster', plasterSet);
   return plasterSet;
@@ -295,9 +425,22 @@ export function createSlattedOakPbr(anisotropy = 4): PbrTextureSet {
   }
 
   const map = finishTexture(albedoC, true, 4, 2, anisotropy);
-  bindCC0WebpChannel(map, '/textures/walnut/diff.webp');
+  bindCC0DiffuseAndRoughness(
+    map,
+    '/textures/walnut/diffuse.jpg',
+    '/textures/walnut/roughness.jpg'
+  );
+  const normalMap = createFlatNormalTexture(
+    'cc0-walnut-nor',
+    '/textures/walnut/normal-gl.jpg',
+    4,
+    2,
+    anisotropy
+  );
   const set: PbrTextureSet = {
     map,
+    normalMap,
+    roughnessMap: map,
   };
   pbrSetCache.set('slatted-oak', set);
   return set;
@@ -645,26 +788,35 @@ export function createWovenRugPbr(anisotropy = 4): PbrTextureSet {
   const cached = pbrSetCache.get('woven-rug');
   if (cached) return cached;
 
-  const [albedoC, aCtx] = makeCanvas(256, 256);
+  const [albedoC, aCtx] = makeCanvas(512, 512);
 
   // Heritage Slate-Navy center (#1F2833) framed by Warm Oatmeal border (#C8B9A6)
   aCtx.fillStyle = '#1F2833';
-  aCtx.fillRect(0, 0, 256, 256);
+  aCtx.fillRect(0, 0, 512, 512);
   aCtx.strokeStyle = '#C8B9A6';
-  aCtx.lineWidth = 18;
-  aCtx.strokeRect(11, 11, 234, 234);
+  aCtx.lineWidth = 36;
+  aCtx.strokeRect(22, 22, 468, 468);
   aCtx.strokeStyle = '#C8A464';
-  aCtx.lineWidth = 2.5;
-  aCtx.strokeRect(24, 24, 208, 208);
+  aCtx.lineWidth = 5;
+  aCtx.strokeRect(48, 48, 416, 416);
 
-  for (let y = 0; y < 256; y += 4) {
+  for (let y = 0; y < 512; y += 8) {
     aCtx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)';
-    aCtx.fillRect(0, y, 256, 2);
+    aCtx.fillRect(0, y, 512, 4);
   }
 
+  const map = finishTexture(albedoC, true, 1, 1, anisotropy);
+  bindCC0DiffuseAndRoughness(map, '/textures/wool/diffuse.jpg', '/textures/wool/roughness.jpg');
   const set: PbrTextureSet = {
-    map: finishTexture(albedoC, true, 1, 1, anisotropy),
-    normalMap: getSharedFabricNormalTexture(anisotropy),
+    map,
+    normalMap: createFlatNormalTexture(
+      'cc0-wool-nor',
+      '/textures/wool/normal-gl.jpg',
+      1,
+      1,
+      anisotropy
+    ),
+    roughnessMap: map,
   };
   pbrSetCache.set('woven-rug', set);
   return set;

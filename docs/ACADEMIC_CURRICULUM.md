@@ -1,4 +1,4 @@
-# SRMIST Kattankulathur — 2026 Regulations Semester 1 Intelligence Brief
+# Academic Curriculum — 2026 Semester 1 Intelligence Brief
 
 ## 1. Official Curriculum & Evaluation Structure (Verified)
 - **26MAB1001T — Calculus and Linear Algebra (4 Credits · 3-1-0-4):**
@@ -20,8 +20,8 @@
 - **Mandatory Non-Credit Course (0 Credits):**
   - Pass/Satisfactory clearance tracked for semester progression, cleanly excluded from weighted SGPA denominator.
 
-## 2. Student Pain Points & Helper Ecosystem (`thehelpers.tech`, `@thehelpersYT`, Reddit `r/SRMIST`)
-- **Dead Google Drive links & scattered WhatsApp PPTs:** Solved via the built-in **SRM 2026 Academic Vault** (curated TheHelpers links + local PDF/PPTX unit upload & inline preview).
+## 2. Student Pain Points & Study Resources
+- **Scattered study resources:** Addressed via the built-in **Academic Vault** (curated links + local PDF/PPTX unit upload & inline preview).
 - **PPS written-code syntax anxiety:** Students need paper-style dry-run practice alongside peers — solved via the **4-Seat Study Table** + shared **Table Scratchpad** for C pointer & algorithm dry runs.
 - **Opaque CA-to-End-Sem `O`-Grade math:** Students struggle to calculate exact End-Sem marks required after CA-1/2/3 — solved via the **2026 SGPA & O-Grade Target Predictor** (including 100% CLA Workshop & 0-Credit clearance).
-- **Toxic unmoderated campus group chats:** Solved via **100% Free SRM Common Room** with Group Moderators & instant two-tier **AI Anti-Toxicity Auto-Disqualification**.
+- **Unmoderated study group chats:** Addressed via the **StudySquad Common Room** with group moderators and two-tier content moderation.

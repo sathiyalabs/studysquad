@@ -20,9 +20,12 @@ import {
   computeSeatFacingYaw,
   findNearestLibraryDoor,
   FLOOR_HEIGHT,
+  FLOOR_SPECS,
+  getFloorFromY,
   getStaircaseCenterX,
   LIBRARY_DOORS,
   LIBRARY_STAIRCASES,
+  findNearestLibrarySeat,
   resolveGrandLibraryMovement,
   sampleLibraryElevation,
 } from '@/lib/three/library-architecture';
@@ -81,7 +84,7 @@ import {
   createTableMediaRequest,
 } from '@/lib/table-media-consent';
 
-describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
+describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
   beforeEach(() => {
     clearOtpStoreForTests();
   });
@@ -110,9 +113,9 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(checkIpRateLimit('192.0.2.1', now + 10).allowed).toBe(false);
   });
 
-  it('issues, verifies, and expires 6-digit OTPs and signs session tokens', () => {
+  it('issues, verifies, and expires 6-digit OTPs and signs session tokens', async () => {
     const t0 = Date.now() - 12_000;
-    const issued = issueCampusOtp({
+    const issued = await issueCampusOtp({
       email: 'alex.chen@gmail.com',
       name: 'Aarav Sharma',
       gender: 'male',
@@ -122,7 +125,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     if (!issued.ok) return;
 
     // Cooldown enforced within 30s
-    const resendTooFast = issueCampusOtp({
+    const resendTooFast = await issueCampusOtp({
       email: 'alex.chen@gmail.com',
       name: 'Aarav Sharma',
       gender: 'male',
@@ -131,7 +134,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(resendTooFast.ok).toBe(false);
 
     // Wrong OTP fails cleanly
-    const bad = verifyCampusOtp({
+    const bad = await verifyCampusOtp({
       email: 'alex.chen@gmail.com',
       otp: '000000',
       nowMs: t0 + 10_000,
@@ -139,7 +142,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(bad.ok).toBe(false);
 
     // Correct OTP succeeds & produces valid signed token
-    const good = verifyCampusOtp({
+    const good = await verifyCampusOtp({
       email: 'alex.chen@gmail.com',
       otp: issued.otp,
       nowMs: t0 + 12_000,
@@ -147,13 +150,13 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(good.ok).toBe(true);
     if (!good.ok) return;
 
-    const token = signCampusSessionToken(good.session);
-    const parsed = verifyCampusSessionToken(token);
+    const token = await signCampusSessionToken(good.session);
+    const parsed = await verifyCampusSessionToken(token);
     expect(parsed?.email).toBe('alex.chen@gmail.com');
     expect(parsed?.gender).toBe('male');
 
     // Expired OTP rejected
-    const issued2 = issueCampusOtp({
+    const issued2 = await issueCampusOtp({
       email: 'meera.study@gmail.com',
       name: 'Meera',
       gender: 'female',
@@ -161,7 +164,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     });
     expect(issued2.ok).toBe(true);
     if (!issued2.ok) return;
-    const expired = verifyCampusOtp({
+    const expired = await verifyCampusOtp({
       email: 'meera.study@gmail.com',
       otp: issued2.otp,
       nowMs: t0 + OTP_TTL_MS + 1,
@@ -169,9 +172,12 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(expired.ok).toBe(false);
   });
 
-  it('enforces 6-table-per-floor gender zoning across all 4 floors (24 tables)', () => {
-    expect(ALL_LIBRARY_TABLES).toHaveLength(24);
-    for (let floor = 0; floor <= 3; floor++) {
+  it('enforces 6-table-per-floor gender zoning across all 8 levels (48 tables)', () => {
+    expect(FLOOR_SPECS.map((floor) => floor.label)).toEqual([
+      'G', '1F', '2F', '3F', '4F', '5F', '6F', '7F',
+    ]);
+    expect(ALL_LIBRARY_TABLES).toHaveLength(48);
+    for (let floor = 0; floor <= 7; floor++) {
       const floorTables = ALL_LIBRARY_TABLES.filter((t) => t.floor === floor);
       expect(floorTables).toHaveLength(6);
       expect(floorTables[0].zone).toBe('coed');
@@ -190,6 +196,27 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(canGenderSitAtTable('male', 'men').allowed).toBe(true);
   });
 
+  it('lets a nearby scholar join an occupied table when the nearest chair is taken', () => {
+    const occupiedSeat = ALL_LIBRARY_SEATS.find(
+      (seat) => seat.floor === 1 && seat.tableNumber === 1 && seat.seatIndex === 1
+    );
+    expect(occupiedSeat).toBeDefined();
+    if (!occupiedSeat) return;
+
+    const nearbyOccupiedSeat = findNearestLibrarySeat(
+      -4.2,
+      FLOOR_HEIGHT,
+      -4.8,
+      new Set([`${occupiedSeat.tableId}:${occupiedSeat.seatIndex}`])
+    );
+    expect(nearbyOccupiedSeat?.tableNumber).toBe(1);
+    expect(nearbyOccupiedSeat?.seatIndex).not.toBe(occupiedSeat.seatIndex);
+
+    const samePositionOnEmptyFloor = findNearestLibrarySeat(-4.2, FLOOR_HEIGHT, -4.8, new Set());
+    expect(samePositionOnEmptyFloor?.tableNumber).toBe(1);
+    expect(samePositionOnEmptyFloor?.seatIndex).toBe(occupiedSeat.seatIndex);
+  });
+
   it('interpolates continuous staircase elevation from G (0m) to 1F (4.4m)', () => {
     const mid = sampleLibraryElevation(-10.0, 0.0, 2.0);
     expect(mid.onStairs).toBe(true);
@@ -198,6 +225,13 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     const top = sampleLibraryElevation(-10.4, -4.2, FLOOR_HEIGHT - 0.5);
     expect(top.onStairs).toBe(true);
     expect(top.y).toBeCloseTo(FLOOR_HEIGHT, 2);
+
+    const upperStair = LIBRARY_STAIRCASES[6];
+    expect(upperStair?.toFloor).toBe(7);
+    expect(getFloorFromY(FLOOR_HEIGHT * 7)).toBe(7);
+    const upperMid = sampleLibraryElevation(-10.0, 0.0, FLOOR_HEIGHT * 6 + 2.0);
+    expect(upperMid.onStairs).toBe(true);
+    expect(upperMid.y).toBeCloseTo(FLOOR_HEIGHT * 6.5, 2);
   });
 
   it('handles seat consent allow, decline, and 20s timeout cleanly', () => {
@@ -452,7 +486,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     }
   });
 
-  it('validates modular wardrobe components and caps stateless OTP challenge attempts', () => {
+  it('validates modular wardrobe components and caps stateless OTP challenge attempts', async () => {
     const maleHair = HAIR_STYLE_OPTIONS.filter((h) => h.gender === 'male');
     const femaleHair = HAIR_STYLE_OPTIONS.filter((h) => h.gender === 'female');
     expect(maleHair.length).toBeGreaterThanOrEqual(6);
@@ -481,7 +515,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
 
     // Verify stateless HMAC challenge works cleanly even after cold memory reset
     const t0 = 1_700_000_000_000;
-    const challengeToken = createOtpChallengeToken({
+    const challengeToken = await createOtpChallengeToken({
       email: 'global@gmail.com',
       name: 'Cloud Scholar',
       gender: 'female',
@@ -489,7 +523,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
       expiresAt: t0 + 300_000,
     });
     clearOtpStoreForTests();
-    const res = verifyCampusOtp({
+    const res = await verifyCampusOtp({
       email: 'global@gmail.com',
       otp: '482910',
       challengeToken,
@@ -497,9 +531,24 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     });
     expect(res.ok).toBe(true);
 
+    const leadingZeroToken = await createOtpChallengeToken({
+      email: 'leading@gmail.com',
+      name: 'Leading Zero',
+      gender: 'male',
+      otp: '004812',
+      expiresAt: t0 + 300_000,
+    });
+    const leadingZeroResult = await verifyCampusOtp({
+      email: 'leading@gmail.com',
+      otp: '004812',
+      challengeToken: leadingZeroToken,
+      nowMs: t0 + 10_000,
+    });
+    expect(leadingZeroResult.ok).toBe(true);
+
     let attemptsToken = challengeToken;
     for (let attempt = 0; attempt < 5; attempt++) {
-      const failed = verifyCampusOtp({
+      const failed = await verifyCampusOtp({
         email: 'global@gmail.com',
         otp: '000000',
         challengeToken: attemptsToken,
@@ -511,7 +560,7 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
         attemptsToken = failed.challengeToken ?? attemptsToken;
       }
     }
-    const locked = verifyCampusOtp({
+    const locked = await verifyCampusOtp({
       email: 'global@gmail.com',
       otp: '482910',
       challengeToken: attemptsToken,
@@ -554,8 +603,8 @@ describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(vestWalk.z).toBeGreaterThanOrEqual(12.8);
   });
 
-  it('orients all 96 chairs & seated avatars strictly INTO table center with backrests strictly outside', () => {
-    expect(ALL_LIBRARY_SEATS).toHaveLength(96);
+  it('orients all 192 chairs & seated avatars strictly INTO table center with backrests strictly outside', () => {
+    expect(ALL_LIBRARY_SEATS).toHaveLength(192);
 
     // Inspect actual sculpted chair vertices above seat height (backrest slab y > 0.1) to prove backrest lies in local -Z
     const chairGeo = createSculptedChairGeo();

@@ -1,10 +1,21 @@
 import type { AvatarGender } from '@/lib/types';
 
-export type FloorIndex = 0 | 1 | 2 | 3;
-export type FloorLabel = 'G' | '1F' | '2F' | '3F';
+export type FloorIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type FloorLabel = 'G' | '1F' | '2F' | '3F' | '4F' | '5F' | '6F' | '7F';
 export type TableGenderZone = 'coed' | 'women' | 'men';
 
 export const FLOOR_HEIGHT = 4.4;
+
+const FLOOR_DETAILS: { label: FloorLabel; name: string; subtitle: string }[] = [
+  { label: 'G', name: 'Main Library Atrium', subtitle: 'Grand Atrium & General Reference' },
+  { label: '1F', name: 'Engineering & Applied Mechanics', subtitle: 'Engineering, Robotics & Thermodynamics' },
+  { label: '2F', name: 'Computer Science, AI & Systems', subtitle: 'Algorithms, Networks & Machine Learning' },
+  { label: '3F', name: 'Medicine & Life Sciences', subtitle: 'Anatomy, Biochemistry & Neuroscience' },
+  { label: '4F', name: 'Mathematics & Physical Sciences', subtitle: 'Mathematics, Physics & Chemistry' },
+  { label: '5F', name: 'Arts, Literature & History', subtitle: 'Arts, Philosophy, Design & World History' },
+  { label: '6F', name: 'Economics, Business & Psychology', subtitle: 'Finance, Management & Psychology' },
+  { label: '7F', name: 'Law, Policy & Research', subtitle: 'Research Library & Sky-Lit Reading Lounge' },
+];
 
 export const FLOOR_SPECS: {
   index: FloorIndex;
@@ -12,36 +23,11 @@ export const FLOOR_SPECS: {
   name: string;
   subtitle: string;
   y: number;
-}[] = [
-  {
-    index: 0,
-    label: 'G',
-    name: 'Ground Floor',
-    subtitle: 'Grand Atrium & Reception',
-    y: 0,
-  },
-  {
-    index: 1,
-    label: '1F',
-    name: 'First Floor',
-    subtitle: 'Computing & Engineering Gallery',
-    y: FLOOR_HEIGHT,
-  },
-  {
-    index: 2,
-    label: '2F',
-    name: 'Second Floor',
-    subtitle: 'Sciences & Research Gallery',
-    y: FLOOR_HEIGHT * 2,
-  },
-  {
-    index: 3,
-    label: '3F',
-    name: 'Third Floor',
-    subtitle: 'Penthouse Reading Deck',
-    y: FLOOR_HEIGHT * 3,
-  },
-];
+}[] = FLOOR_DETAILS.map((detail, index) => ({
+  ...detail,
+  index: index as FloorIndex,
+  y: FLOOR_HEIGHT * index,
+}));
 
 export const GRAND_HALL_BOUNDS = {
   minX: -14.3,
@@ -65,7 +51,7 @@ export const LIBRARY_BOOKSHELF_COLLIDERS: {
   z: number;
   halfW: number;
   halfD: number;
-}[] = ([0, 1, 2, 3] as FloorIndex[]).flatMap((floor) => [
+}[] = FLOOR_SPECS.flatMap(({ index: floor }) => [
   { shelfId: `f${floor}-west-south`, floor, x: -13.85, z: 5.4, halfW: 0.52, halfD: 2.15 },
   { shelfId: `f${floor}-west-north`, floor, x: -13.85, z: -5.4, halfW: 0.52, halfD: 2.15 },
   { shelfId: `f${floor}-east-south`, floor, x: 13.85, z: 5.4, halfW: 0.52, halfD: 2.15 },
@@ -94,50 +80,30 @@ export interface StaircaseSpec {
   endY: number;
 }
 
-export const LIBRARY_STAIRCASES: StaircaseSpec[] = [
-  {
-    id: 'stair-g-1f',
-    fromFloor: 0,
-    toFloor: 1,
-    centerBaseX: -10.4,
-    curveAmplitude: 1.1,
-    halfWidth: 1.25,
-    minX: -11.65,
-    maxX: -8.05,
-    startZ: 4.2,
-    endZ: -4.2,
-    startY: 0,
-    endY: FLOOR_HEIGHT,
-  },
-  {
-    id: 'stair-1f-2f',
-    fromFloor: 1,
-    toFloor: 2,
-    centerBaseX: 10.4,
-    curveAmplitude: -1.1,
-    halfWidth: 1.25,
-    minX: 8.05,
-    maxX: 11.65,
-    startZ: -4.2,
-    endZ: 4.2,
-    startY: FLOOR_HEIGHT,
-    endY: FLOOR_HEIGHT * 2,
-  },
-  {
-    id: 'stair-2f-3f',
-    fromFloor: 2,
-    toFloor: 3,
-    centerBaseX: -10.4,
-    curveAmplitude: 1.1,
-    halfWidth: 1.25,
-    minX: -11.65,
-    maxX: -8.05,
-    startZ: 4.2,
-    endZ: -4.2,
-    startY: FLOOR_HEIGHT * 2,
-    endY: FLOOR_HEIGHT * 3,
-  },
-];
+export const LIBRARY_STAIRCASES: StaircaseSpec[] = FLOOR_SPECS.slice(0, -1).map(
+  ({ index: fromFloor }) => {
+    const toFloor = (fromFloor + 1) as FloorIndex;
+    const west = fromFloor % 2 === 0;
+    const centerBaseX = west ? -10.4 : 10.4;
+    const curveAmplitude = west ? 1.1 : -1.1;
+    const startZ = west ? 4.2 : -4.2;
+    const endZ = -startZ;
+    return {
+      id: `stair-${FLOOR_DETAILS[fromFloor]?.label.toLowerCase()}-${FLOOR_DETAILS[toFloor]?.label.toLowerCase()}`,
+      fromFloor,
+      toFloor,
+      centerBaseX,
+      curveAmplitude,
+      halfWidth: 1.25,
+      minX: centerBaseX - 1.65,
+      maxX: centerBaseX + 1.65,
+      startZ,
+      endZ,
+      startY: fromFloor * FLOOR_HEIGHT,
+      endY: toFloor * FLOOR_HEIGHT,
+    };
+  }
+);
 
 export function getStaircaseCenterX(stair: StaircaseSpec, z: number): number {
   const minZ = Math.min(stair.startZ, stair.endZ);
@@ -210,6 +176,10 @@ const FLOOR_SUBJECT_CODES: Record<FloorIndex, readonly string[]> = {
   1: ['26CSE1002J', '26MAB1001T', '26CYB1002J', '26BTB1001T', '26LCA1005J', '26LCA1002J'],
   2: ['26CYB1002J', '26BTB1001T', '26CSE1002J', '26MAB1001T', '26LCA1003J', '26LCA1004J'],
   3: ['26MAB1001T', '26CSE1002J', '26BTB1001T', '26CYB1002J', '26LCA1005J', '26LCA1002J'],
+  4: ['26MAB1001T', '26CYB1002J', '26MAB1001T', '26CYB1002J', '26LCA1003J', '26LCA1004J'],
+  5: ['26LCA1003J', '26LCA1004J', '26LCA1005J', '26LCA1002J', '26MAB1001T', '26CSE1002J'],
+  6: ['26MAB1001T', '26CSE1002J', '26LCA1003J', '26LCA1004J', '26LCA1005J', '26LCA1002J'],
+  7: ['26LCA1005J', '26LCA1002J', '26MAB1001T', '26CSE1002J', '26CYB1002J', '26BTB1001T'],
 };
 
 export function zoneLabel(zone: TableGenderZone): string {
@@ -341,50 +311,38 @@ export const LIBRARY_DOORS: LibraryDoorSpec[] = [
     halfWidth: 1.7,
     kind: 'entrance',
   },
-  {
-    id: 'door-g-stairs',
-    floor: 0,
-    plaqueTitle: 'GROUND FLOOR',
-    plaqueSubtitle: 'STAIRWELL GALLERY',
-    x: -10.4,
-    y: 0,
-    z: 4.45,
-    halfWidth: 1.15,
-    kind: 'floor-portal',
-  },
-  {
-    id: 'door-1f-stairs',
-    floor: 1,
-    plaqueTitle: 'FLOOR 01',
-    plaqueSubtitle: 'COMPUTING & ENG.',
-    x: -10.4,
-    y: FLOOR_HEIGHT,
-    z: -4.45,
-    halfWidth: 1.15,
-    kind: 'floor-portal',
-  },
-  {
-    id: 'door-2f-stairs',
-    floor: 2,
-    plaqueTitle: 'FLOOR 02',
-    plaqueSubtitle: 'SCIENCES & RESEARCH',
-    x: 10.4,
-    y: FLOOR_HEIGHT * 2,
-    z: 4.45,
-    halfWidth: 1.15,
-    kind: 'floor-portal',
-  },
-  {
-    id: 'door-3f-stairs',
-    floor: 3,
-    plaqueTitle: 'FLOOR 03',
-    plaqueSubtitle: 'PENTHOUSE DECK',
-    x: -10.4,
-    y: FLOOR_HEIGHT * 3,
-    z: -4.45,
-    halfWidth: 1.15,
-    kind: 'floor-portal',
-  },
+  ...LIBRARY_STAIRCASES.flatMap((st, index) => {
+    const from = FLOOR_SPECS[st.fromFloor];
+    const to = FLOOR_SPECS[st.toFloor];
+    const startId =
+      index === 0 ? 'door-g-stairs' : `door-${from.label.toLowerCase()}-stairs-up`;
+    const endId =
+      index === 0 ? 'door-1f-stairs' : `door-${to.label.toLowerCase()}-stairs-down`;
+    return [
+      {
+        id: startId,
+        floor: st.fromFloor,
+        plaqueTitle: from.label === 'G' ? 'GROUND FLOOR' : `FLOOR ${String(st.fromFloor).padStart(2, '0')}`,
+        plaqueSubtitle: `${from.name.toUpperCase()} · STAIR`,
+        x: getStaircaseCenterX(st, st.startZ),
+        y: st.startY,
+        z: st.startZ + Math.sign(st.startZ) * 0.25,
+        halfWidth: 1.15,
+        kind: 'floor-portal' as const,
+      },
+      {
+        id: endId,
+        floor: st.toFloor,
+        plaqueTitle: `FLOOR ${String(st.toFloor).padStart(2, '0')}`,
+        plaqueSubtitle: `${to.name.toUpperCase()} · STAIR`,
+        x: getStaircaseCenterX(st, st.endZ),
+        y: st.endY,
+        z: st.endZ + Math.sign(st.endZ) * 0.25,
+        halfWidth: 1.15,
+        kind: 'floor-portal' as const,
+      },
+    ];
+  }),
 ];
 
 export function canGenderSitAtTable(
@@ -411,7 +369,7 @@ export function canGenderSitAtTable(
 
 export function getFloorFromY(y: number): FloorIndex {
   const idx = Math.round(y / FLOOR_HEIGHT);
-  return Math.max(0, Math.min(3, idx)) as FloorIndex;
+  return Math.max(0, Math.min(FLOOR_SPECS.length - 1, idx)) as FloorIndex;
 }
 
 /**
@@ -466,7 +424,7 @@ function findActiveStaircase(
 }
 
 /**
- * Continuous height-map physics for walking up/down curved staircases between G, 1F, 2F, 3F,
+ * Continuous height-map physics for walking up/down curved staircases between all library floors,
  * locked strictly to >= floorTopY.
  */
 export function sampleLibraryElevation(
@@ -515,7 +473,7 @@ function collidesOnFloor(
     return true;
   }
 
-  // Solid Wall-Mounted Bookshelf AABBs across all 4 floors (zero wood/body clipping)
+  // Solid wall-mounted shelf AABBs prevent character clipping.
   for (const shelf of LIBRARY_BOOKSHELF_COLLIDERS) {
     if (shelf.floor !== floorIdx) continue;
     if (
@@ -542,7 +500,7 @@ function collidesOnFloor(
     y > Math.min(activeStair.stair.startY, activeStair.stair.endY) + 0.25 &&
     y < Math.max(activeStair.stair.startY, activeStair.stair.endY) - 0.25;
 
-  // Central Atrium balustrade + stairwell opening railings on upper floors (1F, 2F, 3F)
+  // Central atrium balustrade + stairwell opening railings on upper floors.
   if (floorIdx > 0 && !onMidStairSpan) {
     if (
       x + radius > ATRIUM_OPENING.minX &&
@@ -683,14 +641,21 @@ export function findNearestLibrarySeat(
   maxDistance = 1.9
 ): SeatAnchor | null {
   const floor = getFloorFromY(playerY);
+  const occupiedTableIds = new Set<string>();
+  for (const seat of ALL_LIBRARY_SEATS) {
+    if (occupiedKeys.has(`${seat.tableId}:${seat.seatIndex}`)) {
+      occupiedTableIds.add(seat.tableId);
+    }
+  }
   let best: SeatAnchor | null = null;
-  let bestDist = maxDistance;
+  let bestDist = Number.POSITIVE_INFINITY;
   for (const seat of ALL_LIBRARY_SEATS) {
     if (seat.floor !== floor) continue;
     const key = `${seat.tableId}:${seat.seatIndex}`;
     if (occupiedKeys.has(key)) continue;
     const d = Math.hypot(playerX - seat.seatX, playerZ - seat.seatZ);
-    if (d <= bestDist) {
+    const interactionDistance = maxDistance + (occupiedTableIds.has(seat.tableId) ? 1 : 0);
+    if (d <= interactionDistance && d < bestDist) {
       bestDist = d;
       best = seat;
     }

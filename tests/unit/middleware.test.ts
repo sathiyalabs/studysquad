@@ -6,7 +6,7 @@ import {
   resolveRouteAccess,
 } from '@/lib/supabase/middleware';
 import { sanitizeNextPath } from '@/lib/auth-redirect';
-import { signCampusSessionToken } from '@/lib/campus-otp';
+import { isLocalhostRequest, signCampusSessionToken } from '@/lib/campus-otp';
 
 describe('Auth Middleware Protection & Redirect Flow', () => {
   it('identifies protected /dashboard, /room/*, and /common-room routes', () => {
@@ -42,19 +42,31 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
     expect(sanitizeNextPath('/common-room\r\nSet-Cookie: x')).toBe('/common-room');
   });
 
-  it('allows only a valid signed Gmail Campus session on protected routes', () => {
-    const token = signCampusSessionToken({
+  it('only enables local auth fallback for localhost request URLs', () => {
+    expect(isLocalhostRequest(new Request('http://localhost:3000/api/auth/me'))).toBe(true);
+    expect(isLocalhostRequest(new Request('http://127.0.0.1:3000/api/auth/me'))).toBe(true);
+    expect(
+      isLocalhostRequest(
+        new Request('https://studysquad.example/api/auth/me', {
+          headers: { 'x-forwarded-host': 'localhost:3000', host: 'localhost:3000' },
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('allows only a valid signed Gmail Campus session on protected routes', async () => {
+    const token = await signCampusSessionToken({
       email: 'alex.chen@gmail.com',
       name: 'Alex',
       gender: 'male',
       verifiedAt: Date.now(),
     });
-    expect(hasValidCampusSessionCookie(token)).toBe(true);
-    expect(hasValidCampusSessionCookie(`${token}tampered`)).toBe(false);
-    expect(hasValidCampusSessionCookie('invalid')).toBe(false);
+    expect(await hasValidCampusSessionCookie(token)).toBe(true);
+    expect(await hasValidCampusSessionCookie(`${token}tampered`)).toBe(false);
+    expect(await hasValidCampusSessionCookie('invalid')).toBe(false);
     expect(
-      hasValidCampusSessionCookie(
-        signCampusSessionToken({
+      await hasValidCampusSessionCookie(
+        await signCampusSessionToken({
           email: 'alex@outlook.com',
           name: 'Alex',
           gender: 'male',

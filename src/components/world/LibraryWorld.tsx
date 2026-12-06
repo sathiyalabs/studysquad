@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   buildOutdoorCampusGroup,
@@ -77,12 +78,16 @@ import {
 import {
   createBookSpineAtlasTexture,
   createContactShadowTexture,
+  configurePackedRoughnessAlpha,
   createHerringboneWalnutPbr,
   createPlaqueAtlasTexture,
   createSlattedOakPbr,
+  createVeinedMarblePbr,
   createWarmPlasterPbr,
   createWovenRugPbr,
   disposePbrTextureCache,
+  getBrushedBrassNormalTexture,
+  getSharedFabricAlbedoTexture,
   getSharedFabricNormalTexture,
 } from '@/lib/three/pbr-textures';
 import {
@@ -102,6 +107,7 @@ import {
 import type { AvatarConfig, ThemeId, WorldPlayerState } from '@/lib/types';
 import {
   createWorldSyncBridge,
+  isWorldPlayerFresh,
   type TableScreenShareStatus,
 } from '@/lib/world-sync';
 import { LibraryMinimap, type MinimapLiveState } from '@/components/world/LibraryMinimap';
@@ -771,8 +777,8 @@ export function LibraryWorld({
                 : 1.25;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierCap));
     renderer.setSize(width, height);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.98;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 0.96;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -784,7 +790,7 @@ export function LibraryWorld({
     scene.background = new THREE.Color('#11192C');
     scene.fog = new THREE.FogExp2('#161311', Math.min(0.016, t0.fogDensity + 0.004));
 
-    // Immediate RoomEnvironment fallback -> upgraded cleanly by genuine CC0 360° photograph `/textures/window-sky.jpg`
+    // Immediate room fallback, upgraded asynchronously by the CC0 golden-hour HDRI.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     let activeEnvRT = pmrem.fromScene(roomEnv, 0.04);
@@ -794,15 +800,15 @@ export function LibraryWorld({
     roomEnv.dispose();
     pmrem.dispose();
 
-    new THREE.TextureLoader().load(
-      '/textures/window-sky.jpg',
+    new RGBELoader().load(
+      '/textures/hdr/bambanani_sunset_1k.hdr',
       (skyTex) => {
         if (disposed) {
           skyTex.dispose();
           return;
         }
         skyTex.mapping = THREE.EquirectangularReflectionMapping;
-        skyTex.colorSpace = THREE.SRGBColorSpace;
+        skyTex.colorSpace = THREE.LinearSRGBColorSpace;
         activeSkyTex = skyTex;
         scene.background = skyTex;
         scene.backgroundBlurriness = isSoftwareWebGL ? 0 : 0.02;
@@ -832,7 +838,7 @@ export function LibraryWorld({
     const sun = new THREE.DirectionalLight('#FFD9A6', 1.35);
     sun.position.set(15, 19, -15);
     sun.castShadow = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
-    const shadowSize = graphicsRef.current === '4k-studio' ? 2048 : 512;
+    const shadowSize = graphicsRef.current === 'ultra-lite' ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 48;
@@ -840,16 +846,18 @@ export function LibraryWorld({
     sun.shadow.camera.right = 16;
     sun.shadow.camera.top = 16;
     sun.shadow.camera.bottom = -16;
-    sun.shadow.bias = -0.0005;
-    sun.shadow.normalBias = 0.02;
+    sun.shadow.bias = -0.0003;
+    sun.shadow.normalBias = 0.025;
     scene.add(sun);
 
-    // Real Compressed CC0 Poly Haven WebP PBR Sets (<= 17 total GPU textures!)
+    // CC0 Poly Haven 1K PBR sets shared across the active library and campus surfaces.
     const europeanOakPbr = createHerringboneWalnutPbr(maxAniso);
     const walnutPbr = createSlattedOakPbr(maxAniso);
     const warmPlasterPbr = createWarmPlasterPbr(maxAniso);
     const rugPbr = createWovenRugPbr(maxAniso);
+    const travertinePbr = createVeinedMarblePbr(maxAniso);
     const sharedFabricNor = getSharedFabricNormalTexture(maxAniso);
+    const sharedFabricAlbedo = getSharedFabricAlbedoTexture(maxAniso);
     const bookAtlasTex = createBookSpineAtlasTexture(maxAniso);
     const contactShadowTex = createContactShadowTexture();
 
@@ -857,25 +865,33 @@ export function LibraryWorld({
     const oakFloorMat = new THREE.MeshStandardMaterial({
       map: europeanOakPbr.map,
       normalMap: europeanOakPbr.normalMap,
+      roughnessMap: europeanOakPbr.roughnessMap,
       normalScale: new THREE.Vector2(0.75, 0.75),
       color: new THREE.Color('#FFFFFF'),
       roughness: 0.72,
       metalness: 0.02,
     });
+    configurePackedRoughnessAlpha(oakFloorMat);
     floorMats.push(oakFloorMat);
 
     const wallMat = new THREE.MeshStandardMaterial({
       map: warmPlasterPbr.map,
+      normalMap: warmPlasterPbr.normalMap,
+      roughnessMap: warmPlasterPbr.roughnessMap,
       color: new THREE.Color('#FFFFFF'),
       roughness: 0.9,
       metalness: 0.01,
     });
+    configurePackedRoughnessAlpha(wallMat);
     const oakFurnitureMat = new THREE.MeshStandardMaterial({
       map: walnutPbr.map,
+      normalMap: walnutPbr.normalMap,
+      roughnessMap: walnutPbr.roughnessMap,
       color: new THREE.Color('#B8967A'),
       roughness: 0.46,
       metalness: 0.04,
     });
+    configurePackedRoughnessAlpha(oakFurnitureMat);
     const doorWoodBrassMat = new THREE.MeshStandardMaterial({
       map: walnutPbr.map,
       vertexColors: true,
@@ -907,10 +923,14 @@ export function LibraryWorld({
       roughness: 0.24,
       metalness: 0.88,
       envMapIntensity: 1.25,
+      normalMap: getBrushedBrassNormalTexture(maxAniso),
+      normalScale: new THREE.Vector2(0.24, 0.24),
     });
     const chairFabricMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
+      map: sharedFabricAlbedo,
       normalMap: sharedFabricNor,
+      roughnessMap: sharedFabricAlbedo,
       normalScale: new THREE.Vector2(0.55, 0.55),
       roughness: 0.82,
       sheen: 0.38,
@@ -918,13 +938,16 @@ export function LibraryWorld({
       sheenColor: new THREE.Color('#EAE0D0'),
       metalness: 0.02,
     });
+    configurePackedRoughnessAlpha(chairFabricMat);
     const rugMat = new THREE.MeshStandardMaterial({
       map: rugPbr.map,
       normalMap: rugPbr.normalMap,
+      roughnessMap: rugPbr.roughnessMap,
       normalScale: new THREE.Vector2(0.55, 0.55),
       roughness: 0.94,
       metalness: 0.0,
     });
+    configurePackedRoughnessAlpha(rugMat);
     const foliageMat = new THREE.MeshStandardMaterial({
       color: 0x2a4b34,
       roughness: 0.68,
@@ -957,8 +980,8 @@ export function LibraryWorld({
 
     const deskLamps: THREE.PointLight[] = [];
 
-    // Active-Floor Groups (floorGroups[0..3]) & Stair Groups for low-RAM visibility culling
-    const floorGroups: THREE.Group[] = [0, 1, 2, 3].map(() => {
+    // Active-floor groups keep rendering limited to the player floor and adjacent levels.
+    const floorGroups: THREE.Group[] = FLOOR_SPECS.map(() => {
       const g = new THREE.Group();
       scene.add(g);
       return g;
@@ -1059,7 +1082,7 @@ export function LibraryWorld({
       contactShadows: THREE.Matrix4[];
       lampHalos: THREE.Matrix4[];
     }
-    const perFloor: FloorBuilder[] = [0, 1, 2, 3].map(() => ({
+    const perFloor: FloorBuilder[] = FLOOR_SPECS.map(() => ({
       decorBooks: [],
       cols: [],
       colCaps: [],
@@ -1111,7 +1134,7 @@ export function LibraryWorld({
     ];
 
     // Perimeter Architectural Limestone Plaster Walls + Open North Window Bays + Exterior Terrace Balustrades
-    const totalWallH = FLOOR_HEIGHT * 4;
+    const totalWallH = FLOOR_HEIGHT * FLOOR_SPECS.length;
     const northZ = GRAND_HALL_BOUNDS.minZ - 0.5;
     const southZ = GRAND_HALL_BOUNDS.maxZ + 0.5;
     const wallGeos: { x: number; y: number; z: number; w: number; h: number; d: number }[] = [
@@ -1180,9 +1203,19 @@ export function LibraryWorld({
     }
 
     // Build Connected Outdoor Global Campus + Drivable Vehicle Fleet
+    const travertineMat = new THREE.MeshStandardMaterial({
+      map: travertinePbr.map,
+      normalMap: travertinePbr.normalMap,
+      roughnessMap: travertinePbr.roughnessMap,
+      color: 0xffffff,
+      roughness: 0.84,
+      metalness: 0.02,
+    });
+    configurePackedRoughnessAlpha(travertineMat);
     const outdoorCampus = buildOutdoorCampusGroup({
       oakMat: oakFloorMat,
       walnutMat: oakFurnitureMat,
+      stoneMat: travertineMat,
       wallMat,
       brassMat,
       glassMat: doorGlassMat,
@@ -1199,7 +1232,7 @@ export function LibraryWorld({
     const interactiveBookMatrices: THREE.Matrix4[] = new Array(ENGINEERING_BOOKS.length);
     const interactiveUvOffsets = new Float32Array(ENGINEERING_BOOKS.length * 4);
 
-    // Populate all 4 Floor Builders (G, 1F, 2F, 3F)
+    // Populate each floor builder from the shared floor specification.
     FLOOR_SPECS.forEach((fSpec) => {
       const fy = fSpec.y;
       const fb = perFloor[fSpec.index];
@@ -1767,7 +1800,7 @@ export function LibraryWorld({
     );
     interactiveBooksInstRef.current = interactiveInst;
 
-    // Shared sculpted geometries reused across floorGroups[0..3]
+    // Shared sculpted geometries reused across all floor groups.
     const plaqueColorMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 });
     const mergedChairGeo = createSculptedChairGeo();
     const openBookMat = new THREE.MeshStandardMaterial({ color: 0xece3d1, roughness: 0.88, metalness: 0.01 });
@@ -1895,7 +1928,7 @@ export function LibraryWorld({
     const scaleClosed = new THREE.Matrix4().makeScale(0.22, 0.32, 0.055);
     const scaleBlotter = new THREE.Matrix4().makeScale(1.18, 0.01, 0.66);
 
-    // Emit merged & instanced batches into floorGroups[0..3] (cuts per-floor GPU draw calls <= 45!)
+    // Emit merged & instanced batches into each floor group.
     perFloor.forEach((fb, fIdx) => {
       const fg = floorGroups[fIdx];
 
@@ -2332,6 +2365,14 @@ export function LibraryWorld({
     }
 
     let disposed = false;
+    const pendingUiTimers = new Set<number>();
+    const deferUiUpdate = (update: () => void) => {
+      const timer = window.setTimeout(() => {
+        pendingUiTimers.delete(timer);
+        if (!disposed) update();
+      }, 0);
+      pendingUiTimers.add(timer);
+    };
     if (!previewOnly) {
       createHumanoidInstance(localPlayerRef.current.avatar, maxAniso)
         .then((inst) => {
@@ -2361,7 +2402,10 @@ export function LibraryWorld({
       : createWorldSyncBridge(roomCode, {
           onPlayerUpdate: (incoming) => {
             if (incoming.id === localPlayerRef.current.id) return;
-            simRef.current.remotePlayers.set(incoming.id, incoming);
+            simRef.current.remotePlayers.set(incoming.id, {
+              ...incoming,
+              updatedAt: Date.now(),
+            });
           },
           onPlayerLeave: (leftId) => {
             simRef.current.remotePlayers.delete(leftId);
@@ -2405,6 +2449,34 @@ export function LibraryWorld({
         });
     bridgeRef.current = bridge;
     if (worldBridgeRef) worldBridgeRef.current = bridge;
+
+    const hiddenPresenceTimer = window.setInterval(() => {
+      if (!bridge || !document.hidden) return;
+      const sim = simRef.current;
+      const lp = localPlayerRef.current;
+      const now = performance.now();
+      const stateKey = `${sim.x.toFixed(2)},${sim.y.toFixed(2)},${sim.z.toFixed(2)},${sim.rotationY.toFixed(2)},${sim.state},${sim.seatedAnchor?.tableId ?? ''},${lp.isSpeaking},${getAvatarAppearanceKey(lp.avatar)},${lp.avatar.perfumeId ?? ''}`;
+      sim.lastPublishMs = now;
+      sim.lastPublishedStateKey = stateKey;
+      bridge.publish({
+        id: lp.id,
+        name: lp.name,
+        gmail: lp.gmail,
+        avatar: lp.avatar,
+        x: sim.x,
+        y: sim.y,
+        z: sim.z,
+        floor: getFloorFromY(sim.y),
+        rotationY: sim.rotationY,
+        state: sim.state,
+        emote: sim.emote,
+        tableId: sim.seatedAnchor?.tableId ?? null,
+        seatIndex: sim.seatedAnchor?.seatIndex ?? null,
+        isSpeaking: lp.isSpeaking,
+        subjectFocus: lp.subjectFocus,
+        updatedAt: Date.now(),
+      });
+    }, 3_000);
 
     const handleBeforeUnload = () => {
       bridge?.leave(localPlayerRef.current.id);
@@ -2530,6 +2602,7 @@ export function LibraryWorld({
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.12);
       lastTime = now;
+      const wallNow = Date.now();
       const tSec = now / 1000;
       const sim = simRef.current;
 
@@ -2752,7 +2825,7 @@ export function LibraryWorld({
         // Real Live Connected Humans (NO bots/companions)
         const activePeers = new Map<string, WorldPlayerState>();
         sim.remotePlayers.forEach((p, id) => {
-          if (now - p.updatedAt < 8500) activePeers.set(id, p);
+          if (isWorldPlayerFresh(p.updatedAt, wallNow)) activePeers.set(id, p);
         });
 
         // Automatic Proximity Detection Doors on visible active floor only
@@ -3081,7 +3154,7 @@ export function LibraryWorld({
             seatIndex: sim.seatedAnchor?.seatIndex ?? null,
             isSpeaking: lp.isSpeaking,
             subjectFocus: lp.subjectFocus,
-            updatedAt: now,
+            updatedAt: wallNow,
           });
         }
 
@@ -3105,7 +3178,7 @@ export function LibraryWorld({
             seatIndex: sim.seatedAnchor?.seatIndex ?? null,
             isSpeaking: lp.isSpeaking,
             subjectFocus: lp.subjectFocus,
-            updatedAt: now,
+            updatedAt: wallNow,
           };
 
           const peersArr = Array.from(activePeers.values());
@@ -3122,12 +3195,12 @@ export function LibraryWorld({
           if (occupancyKey !== lastOccupancyKey) {
             lastOccupancyKey = occupancyKey;
             minimapLiveRef.current.otherPlayers = peersArr;
-            callbacksRef.current.onPresenceCountChange?.(onlineCount);
+            deferUiUpdate(() => callbacksRef.current.onPresenceCountChange?.(onlineCount));
           }
 
           if (myFloor !== lastFloorTracked) {
             lastFloorTracked = myFloor;
-            setCurrentFloor(myFloor);
+            deferUiUpdate(() => setCurrentFloor(myFloor));
           }
 
           if (sim.state !== 'seated' && !drivingVehicle) {
@@ -3137,7 +3210,7 @@ export function LibraryWorld({
             const nearKey = near ? `${near.tableId}:${near.seatIndex}` : '';
             if (nearKey !== lastNearestSeatKey) {
               lastNearestSeatKey = nearKey;
-              setNearestSeat(near);
+              deferUiUpdate(() => setNearestSeat(near));
             }
             let nearVeh: CampusVehicleRuntime | null = null;
             if (myFloor === 0 && sim.z > 14.0) {
@@ -3154,23 +3227,22 @@ export function LibraryWorld({
             if (nearVid !== lastNearestVehicleId) {
               lastNearestVehicleId = nearVid;
               nearestVehicleRef.current = nearVeh;
-              setNearestVehicle(
-                nearVeh
-                  ? { id: nearVeh.spec.id, name: nearVeh.spec.name, kind: nearVeh.spec.kind }
-                  : null
-              );
+              const nextNearestVehicle = nearVeh
+                ? { id: nearVeh.spec.id, name: nearVeh.spec.name, kind: nearVeh.spec.kind }
+                : null;
+              deferUiUpdate(() => setNearestVehicle(nextNearestVehicle));
             }
             const nearDoor = findNearestLibraryDoor(sim.x, sim.y, sim.z);
             const nearDoorId = nearDoor ? nearDoor.id : '';
             if (nearDoorId !== lastNearestDoorId) {
               lastNearestDoorId = nearDoorId;
-              setNearestDoor(nearDoor);
+              deferUiUpdate(() => setNearestDoor(nearDoor));
             }
             const nearSh = findNearestBookshelf(sim.x, myFloor, sim.z);
             const nearShId = nearSh ? nearSh.shelfId : '';
             if (nearShId !== lastNearestShelfId) {
               lastNearestShelfId = nearShId;
-              setNearestShelf(nearSh);
+              deferUiUpdate(() => setNearestShelf(nearSh));
             }
 
             if (near) {
@@ -3185,15 +3257,15 @@ export function LibraryWorld({
             seatRing.visible = false;
             if (lastNearestSeatKey !== '') {
               lastNearestSeatKey = '';
-              setNearestSeat(null);
+              deferUiUpdate(() => setNearestSeat(null));
             }
             if (lastNearestDoorId !== '') {
               lastNearestDoorId = '';
-              setNearestDoor(null);
+              deferUiUpdate(() => setNearestDoor(null));
             }
             if (lastNearestShelfId !== '') {
               lastNearestShelfId = '';
-              setNearestShelf(null);
+              deferUiUpdate(() => setNearestShelf(null));
             }
             if (sim.seatedAnchor) {
               const tablePeers = allList.filter(
@@ -3204,7 +3276,9 @@ export function LibraryWorld({
                 .join('|');
               if (tpKey !== lastSeatedTablePeersKey) {
                 lastSeatedTablePeersKey = tpKey;
-                callbacksRef.current.onSeatChange?.(sim.seatedAnchor, tablePeers);
+                deferUiUpdate(() =>
+                  callbacksRef.current.onSeatChange?.(sim.seatedAnchor, tablePeers)
+                );
               }
             }
           }
@@ -3225,13 +3299,18 @@ export function LibraryWorld({
 
           if (isOutNow !== lastOutdoorFlag) {
             lastOutdoorFlag = isOutNow;
-            setIsOutdoorZone(isOutNow);
+            deferUiUpdate(() => setIsOutdoorZone(isOutNow));
           }
           const lmNow = isOutNow ? detectCampusLandmark(sim.x, sim.z) : null;
           const lmIdNow = lmNow ? lmNow.id : isOutNow ? 'campus-grounds' : 'library';
           if (lmIdNow !== lastLandmarkId) {
             lastLandmarkId = lmIdNow;
-            setCampusLandmarkName(lmNow ? lmNow.name : isOutNow ? 'Campus Grounds' : 'The Library');
+            const nextLandmarkName = lmNow
+              ? lmNow.name
+              : isOutNow
+                ? 'Campus Grounds'
+                : 'The Library';
+            deferUiUpdate(() => setCampusLandmarkName(nextLandmarkName));
           }
 
           const wd = worldDivRef.current;
@@ -3261,7 +3340,7 @@ export function LibraryWorld({
             members: allList.filter((p) => p.state === 'seated' && p.tableId === tb.id),
           }));
           if (frameCounter % 24 === 0) {
-            callbacksRef.current.onTablesUpdate?.(tableSummaries);
+            deferUiUpdate(() => callbacksRef.current.onTablesUpdate?.(tableSummaries));
           }
 
           if (frameCounter % 10 === 0) {
@@ -3312,7 +3391,7 @@ export function LibraryWorld({
               .join('|');
             if (lblKey !== lastLabelsKey) {
               lastLabelsKey = lblKey;
-              setLabels(nextLabels);
+              deferUiUpdate(() => setLabels(nextLabels));
             }
           }
         }
@@ -3338,11 +3417,15 @@ export function LibraryWorld({
       }
       rafId = requestAnimationFrame(tick);
     };
+    renderer.compile(scene, camera);
     rafId = requestAnimationFrame(tick);
 
     return () => {
       disposed = true;
+      pendingUiTimers.forEach((timer) => window.clearTimeout(timer));
+      pendingUiTimers.clear();
       cancelAnimationFrame(rafId);
+      window.clearInterval(hiddenPresenceTimer);
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('pagehide', handleBeforeUnload);
       window.removeEventListener('keydown', onKeyDown);

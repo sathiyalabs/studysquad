@@ -720,9 +720,14 @@ export function LandingClient({
                         onClick={() => applyOtpString(devOtpBanner, 0)}
                         className="inline-flex items-center gap-2 rounded-full border border-amber-700/25 bg-amber-100/80 px-3.5 py-2 text-left font-mono text-xs text-amber-950 transition hover:bg-amber-200/80"
                       >
-                        Local test code <strong className="text-base tracking-widest">{devOtpBanner}</strong>
-                        <span className="text-[10px]">Click to fill</span>
+                        Local Dev Mode · Auto-Fill Code:{' '}
+                        <strong className="text-base tracking-widest">{devOtpBanner}</strong>
                       </button>
+                    )}
+                    {devOtpBanner && (
+                      <p className="text-[11px] leading-relaxed text-[#6B5B4A]">
+                        For live inbox delivery, add GMAIL_USER and GMAIL_APP_PASSWORD to .env.local.
+                      </p>
                     )}
 
                     <div className="grid grid-cols-6 gap-2.5" data-testid="otp-box-group">
@@ -781,7 +786,7 @@ export function LandingClient({
                         }}
                         className="hover:text-[#1D1712]"
                       >
-                        Change Email
+                        Change Gmail
                       </button>
                       <button
                         type="button"
@@ -790,7 +795,7 @@ export function LandingClient({
                         className="inline-flex items-center gap-1 hover:text-[#1D1712] disabled:opacity-45"
                       >
                         <RefreshCw className="h-3 w-3" />
-                        {cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend OTP'}
+                        {cooldownSec > 0 ? `Resend in ${cooldownSec}s` : 'Resend code'}
                       </button>
                     </div>
                   </form>
@@ -825,7 +830,7 @@ export function LandingClient({
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C8A464]">Library</p>
               <ul className="mt-3 space-y-1.5 text-xs text-white/70">
-                <li>4 Connected Floors (G–3F)</li>
+                <li>Eight Connected Levels (G–7F)</li>
                 <li>24 Gender-Zoned Tables</li>
                 <li>Grand Curved Walnut Stairs</li>
               </ul>

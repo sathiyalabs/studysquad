@@ -7,6 +7,7 @@ import {
   discardCampusOtp,
   extractClientIp,
   hasCampusSessionSecret,
+  isLocalhostRequest,
   isValidCampusEmail,
   issueCampusOtp,
   normalizeCampusEmail,
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!hasCampusSessionSecret()) {
+    const allowLocalFallback = isLocalhostRequest(request);
+    if (!hasCampusSessionSecret(allowLocalFallback)) {
       return NextResponse.json(
         { ok: false, error: 'Campus authentication is not configured.' },
         { status: 503 }
@@ -77,18 +79,19 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      !hasCampusMailCredentials() &&
-      process.env.NODE_ENV === 'production' &&
-      process.env.LOCAL_OTP_TEST_MODE !== 'true'
-    ) {
+    if (!hasCampusMailCredentials() && !allowLocalFallback) {
       return NextResponse.json(
         { ok: false, error: 'Email delivery is not configured.' },
         { status: 503 }
       );
     }
 
-    const issued = issueCampusOtp({ email: cleanEmail, name, gender });
+    const issued = await issueCampusOtp({
+      email: cleanEmail,
+      name,
+      gender,
+      allowLocalFallback,
+    });
     if (!issued.ok) {
       return NextResponse.json(
         { ok: false, error: issued.error, retryAfterSec: issued.retryAfterSec },
@@ -96,15 +99,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const challengeToken = createOtpChallengeToken({
+    const challengeToken = await createOtpChallengeToken({
       email: cleanEmail,
       name,
       gender,
       otp: issued.otp,
       expiresAt: issued.expiresAt,
+      allowLocalFallback,
     });
     const isHttps =
-      request.url.startsWith('https://') ||
+      new URL(request.url).protocol === 'https:' ||
       request.headers.get('x-forwarded-proto') === 'https';
 
     const attachChallenge = (res: NextResponse) => {
@@ -143,15 +147,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const hostname = new URL(request.url).hostname.toLowerCase();
-    const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
-    const localFallbackAllowed =
-      isLocalHost &&
-      (process.env.NODE_ENV !== 'production' ||
-        process.env.LOCAL_OTP_TEST_MODE === 'true');
-    if (
-      !localFallbackAllowed
-    ) {
+    if (!allowLocalFallback) {
       discardCampusOtp(cleanEmail);
       return NextResponse.json(
         { ok: false, error: 'Email delivery is unavailable. Please try again later.' },

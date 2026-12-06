@@ -242,7 +242,7 @@ BEGIN
   )
   ON CONFLICT (id) DO NOTHING;
 
-  -- Seed exact SRMIST KTR 2026 Regulations Sem 1 Core Subjects (No Workshop)
+  -- Seed semester-one course metadata.
   INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
   VALUES (NEW.id, '26CSE1002J · Programming for Problem Solving', '#F59E0B', (CURRENT_DATE + INTERVAL '9 days')::date) RETURNING id INTO subj_pps;
   INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
@@ -435,7 +435,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.rooms;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.room_members;
 
 -- ============================================================================
--- 8. SRM COMMON ROOM TABLES, BOOKINGS & AI MODERATION LOGS
+-- 8. STUDYSQUAD COMMON ROOM TABLES, BOOKINGS & AI MODERATION LOGS
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.campus_bookings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

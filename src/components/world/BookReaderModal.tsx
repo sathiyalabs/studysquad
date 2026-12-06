@@ -194,7 +194,7 @@ export function ShelfBookPickerModal({
         </div>
 
         <div className="px-6 py-3 bg-[#11131A] border-t border-white/10 flex items-center justify-between text-xs text-white/55">
-          <span>Physical slot tracking across Floors G–3F · 50–600 page volumes</span>
+          <span>Physical slot tracking across Floors G–7F · 50–600 page volumes</span>
           <span>Auto-returns after 10 min of no interaction</span>
         </div>
       </motion.div>

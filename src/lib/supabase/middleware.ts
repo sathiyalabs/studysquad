@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { verifyCampusSessionToken } from '@/lib/campus-otp';
+import {
+  isLocalhostRequest,
+  verifyCampusSessionToken,
+} from '@/lib/campus-otp';
 
 const PROTECTED_PREFIXES = ['/dashboard', '/room', '/common-room'];
 const CAMPUS_SESSION_COOKIE = 'studysquad_campus_session';
@@ -17,8 +20,11 @@ export function buildLoginRedirectUrl(requestUrl: URL): URL {
   return redirectUrl;
 }
 
-export function hasValidCampusSessionCookie(token: string | undefined): boolean {
-  return verifyCampusSessionToken(token) !== null;
+export async function hasValidCampusSessionCookie(
+  token: string | undefined,
+  allowLocalFallback = false
+): Promise<boolean> {
+  return (await verifyCampusSessionToken(token, allowLocalFallback)) !== null;
 }
 
 export function resolveRouteAccess(params: {
@@ -35,7 +41,10 @@ export function resolveRouteAccess(params: {
 
 export async function updateSession(request: NextRequest) {
   const campusToken = request.cookies.get(CAMPUS_SESSION_COOKIE)?.value;
-  const hasCampusSession = hasValidCampusSessionCookie(campusToken);
+  const hasCampusSession = await hasValidCampusSessionCookie(
+    campusToken,
+    isLocalhostRequest(request)
+  );
   const decision = resolveRouteAccess({
     pathname: request.nextUrl.pathname,
     isConfigured: false,

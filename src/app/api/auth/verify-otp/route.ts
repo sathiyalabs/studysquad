@@ -8,6 +8,7 @@ import {
   extractClientIp,
   hasCampusSessionSecret,
   isValidCampusEmail,
+  isLocalhostRequest,
   normalizeCampusEmail,
   signCampusSessionToken,
   verifyCampusOtp,
@@ -23,7 +24,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!hasCampusSessionSecret()) {
+    const allowLocalFallback = isLocalhostRequest(request);
+    if (!hasCampusSessionSecret(allowLocalFallback)) {
       return NextResponse.json(
         { ok: false, error: 'Campus authentication is not configured.' },
         { status: 503 }
@@ -70,10 +72,11 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     const challengeToken = cookieStore.get(CAMPUS_OTP_CHALLENGE_COOKIE)?.value;
 
-    const result = verifyCampusOtp({
+    const result = await verifyCampusOtp({
       email,
       otp,
       challengeToken,
+      allowLocalFallback,
     });
 
     if (!result.ok) {
@@ -88,21 +91,21 @@ export async function POST(request: Request) {
           path: '/',
           maxAge: 60 * 5,
           secure:
-            request.url.startsWith('https://') ||
+            new URL(request.url).protocol === 'https:' ||
             request.headers.get('x-forwarded-proto') === 'https',
         });
       }
       return response;
     }
 
-    const token = signCampusSessionToken(result.session);
+    const token = await signCampusSessionToken(result.session, allowLocalFallback);
     const response = NextResponse.json({
       ok: true,
       session: result.session,
     });
 
     const isHttps =
-      request.url.startsWith('https://') ||
+      new URL(request.url).protocol === 'https:' ||
       request.headers.get('x-forwarded-proto') === 'https';
 
     response.cookies.set(CAMPUS_SESSION_COOKIE, token, {

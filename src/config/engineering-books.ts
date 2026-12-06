@@ -1,4 +1,4 @@
-﻿import type { FloorIndex } from '@/lib/three/library-architecture';
+﻿import { FLOOR_SPECS, type FloorIndex } from '@/lib/three/library-architecture';
 
 export interface EngineeringBookSpec {
   id: string;
@@ -34,6 +34,10 @@ const BOOK_SHELF_IDS: Record<FloorIndex, readonly string[]> = {
   1: ['f1-west-south', 'f1-west-north', 'f1-east-south', 'f1-east-north'],
   2: ['f2-west-south', 'f2-west-north', 'f2-east-south', 'f2-east-north'],
   3: ['f3-west-south', 'f3-west-north', 'f3-east-south', 'f3-east-north'],
+  4: ['f4-west-south', 'f4-west-north', 'f4-east-south', 'f4-east-north'],
+  5: ['f5-west-south', 'f5-west-north', 'f5-east-south', 'f5-east-north'],
+  6: ['f6-west-south', 'f6-west-north', 'f6-east-south', 'f6-east-north'],
+  7: ['f7-west-south', 'f7-west-north', 'f7-east-south', 'f7-east-north'],
 };
 
 interface RawBookSeed {
@@ -697,7 +701,7 @@ export function getBooksByFloor(floor: FloorIndex): EngineeringBookSpec[] {
 
 /**
  * Finds nearest wall bookcase shelf cluster to player within maxDistance meters.
- * Maps the 4 corner bookshelves per floor (west-south, west-north, east-south, east-north).
+ * Maps the four corner bookshelves on every library floor.
  */
 export const LIBRARY_BOOKSHELF_ZONES: {
   shelfId: string;
@@ -705,11 +709,11 @@ export const LIBRARY_BOOKSHELF_ZONES: {
   label: string;
   x: number;
   z: number;
-}[] = ([0, 1, 2, 3] as FloorIndex[]).flatMap((floor) => [
-  { shelfId: `f${floor}-west-south`, floor, label: `${floor === 0 ? 'G' : `${floor}F`} West Shelf A`, x: -13.6, z: 5.4 },
-  { shelfId: `f${floor}-west-north`, floor, label: `${floor === 0 ? 'G' : `${floor}F`} West Shelf B`, x: -13.6, z: -5.4 },
-  { shelfId: `f${floor}-east-south`, floor, label: `${floor === 0 ? 'G' : `${floor}F`} East Shelf A`, x: 13.6, z: 5.4 },
-  { shelfId: `f${floor}-east-north`, floor, label: `${floor === 0 ? 'G' : `${floor}F`} East Shelf B`, x: 13.6, z: -5.4 },
+}[] = FLOOR_SPECS.flatMap(({ index: floor, label }) => [
+  { shelfId: `f${floor}-west-south`, floor, label: `${label} West Shelf A`, x: -13.6, z: 5.4 },
+  { shelfId: `f${floor}-west-north`, floor, label: `${label} West Shelf B`, x: -13.6, z: -5.4 },
+  { shelfId: `f${floor}-east-south`, floor, label: `${label} East Shelf A`, x: 13.6, z: 5.4 },
+  { shelfId: `f${floor}-east-north`, floor, label: `${label} East Shelf B`, x: 13.6, z: -5.4 },
 ]);
 
 export function findNearestBookshelf(

@@ -25,7 +25,7 @@ export const CAMPUS_LANDMARKS: CampusLandmarkSpec[] = [
     id: 'library',
     name: 'The Library',
     shortLabel: 'Library',
-    subtitle: '4-Floor Silent Stacks & 24 Study Tables',
+    subtitle: 'Eight-Level Silent Stacks & 48 Study Tables',
     x: 0,
     z: 0,
     radius: 17,
@@ -331,6 +331,7 @@ export interface OutdoorCampusBuild {
 export function buildOutdoorCampusGroup(params: {
   oakMat: THREE.MeshStandardMaterial;
   walnutMat: THREE.MeshStandardMaterial;
+  stoneMat: THREE.MeshStandardMaterial;
   wallMat: THREE.MeshStandardMaterial;
   brassMat: THREE.MeshStandardMaterial;
   glassMat: THREE.MeshPhysicalMaterial;
@@ -366,13 +367,7 @@ export function buildOutdoorCampusGroup(params: {
   group.add(groundMesh);
 
   // Warm Travertine Central Plaza & Walkways (batched InstancedMesh)
-  const stoneMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0xd9cfbe,
-      roughness: 0.84,
-      metalness: 0.04,
-    })
-  );
+  const stoneMat = trackMat(params.stoneMat);
   const plazaPieces: { x: number; y: number; z: number; sx: number; sy: number; sz: number }[] = [
     // Grand Library Portico & Entrance Steps
     { x: 0, y: -0.025, z: 16.5, sx: 14, sy: 0.05, sz: 6.5 },

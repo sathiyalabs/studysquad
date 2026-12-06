@@ -1,8 +1,8 @@
-import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  workers: 1,
   timeout: 30_000,
   use: {
     baseURL: 'http://localhost:3001',
@@ -23,8 +23,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
-      CAMPUS_SESSION_SECRET: randomBytes(32).toString('base64url'),
-      LOCAL_OTP_TEST_MODE: 'true',
+      CAMPUS_SESSION_SECRET: '',
     },
   },
 });

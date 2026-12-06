@@ -29,6 +29,11 @@ export interface WorldSyncBridge {
   dispose: () => void;
 }
 
+export function isWorldPlayerFresh(updatedAt: number, now = Date.now()): boolean {
+  const age = now - updatedAt;
+  return Number.isFinite(age) && age >= 0 && age < 8_500;
+}
+
 /**
  * Real-humans-only live multiplayer sync across BroadcastChannel (multi-tab local)
  * and Supabase Realtime Presence/Broadcast (production). Zero fake bots or companions.
