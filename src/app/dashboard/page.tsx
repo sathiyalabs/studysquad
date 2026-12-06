@@ -677,7 +677,7 @@ function DashboardContent() {
                   </span>
                 </div>
                 <h2 className="mt-2 font-display text-xl font-semibold text-white">
-                  Central Engineering Library · 4 Floors
+                  The Library · 4 Floors
                 </h2>
                 <p className="mt-1 text-xs text-white/55">
                   Join live connected students or start a quiet focus table

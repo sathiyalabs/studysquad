@@ -8,8 +8,14 @@ export async function GET() {
   const session = verifyCampusSessionToken(token);
 
   if (!session) {
-    return NextResponse.json({ authenticated: false, session: null }, { status: 401 });
+    return NextResponse.json(
+      { authenticated: false, session: null },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
-  return NextResponse.json({ authenticated: true, session });
+  return NextResponse.json(
+    { authenticated: true, session },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }

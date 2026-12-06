@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   clearOtpStoreForTests,
+  checkEmailRateLimit,
+  checkIpRateLimit,
   createOtpChallengeToken,
   issueCampusOtp,
   isValidCampusEmail,
@@ -51,8 +53,10 @@ import { ENGINEERING_BOOKS } from '@/config/engineering-books';
 import {
   CAMPUS_CAFE_TABLES,
   CAMPUS_LANDMARKS,
+  CAMPUS_PARK_BENCHES,
   collidesOutdoors,
   detectCampusLandmark,
+  findNearestCampusSeat,
 } from '@/lib/three/campus-world';
 import {
   buildCampusVehicleFleet,
@@ -77,21 +81,37 @@ import {
   createTableMediaRequest,
 } from '@/lib/table-media-consent';
 
-describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
+describe('Gmail OTP, 4-Floor Gender Zoning & Seat Consent', () => {
   beforeEach(() => {
     clearOtpStoreForTests();
   });
 
-  it('validates worldwide email addresses cleanly (Gmail, Outlook, .edu, personal)', () => {
+  it('accepts normalized Gmail addresses and rejects non-Gmail or malformed addresses', () => {
     expect(isValidCampusEmail('alex.chen@gmail.com')).toBe(true);
-    expect(isValidCampusEmail('scholar@ox.ac.uk')).toBe(true);
-    expect(isValidCampusEmail('student@outlook.com')).toBe(true);
+    expect(isValidCampusEmail('  Alex.Chen+study@GMAIL.COM  ')).toBe(true);
+    expect(isValidCampusEmail('scholar@ox.ac.uk')).toBe(false);
+    expect(isValidCampusEmail('student@outlook.com')).toBe(false);
     expect(isValidCampusEmail('bad-email')).toBe(false);
-    expect(isValidCampusEmail('no..dots@gmail.com')).toBe(false);
+    expect(isValidCampusEmail('no..dots@gmail.com')).toBe(true);
+    expect(isValidCampusEmail('student@gmail.co')).toBe(false);
+  });
+
+  it('applies separate sliding-window limits by IP and email', () => {
+    const now = Date.now();
+    for (let request = 0; request < 5; request++) {
+      expect(checkEmailRateLimit('alex@gmail.com', 'send', now + request).allowed).toBe(true);
+    }
+    expect(checkEmailRateLimit('alex@gmail.com', 'send', now + 5).allowed).toBe(false);
+    expect(checkEmailRateLimit('other@gmail.com', 'send', now + 5).allowed).toBe(true);
+
+    for (let request = 0; request < 10; request++) {
+      expect(checkIpRateLimit('192.0.2.1', now + request).allowed).toBe(true);
+    }
+    expect(checkIpRateLimit('192.0.2.1', now + 10).allowed).toBe(false);
   });
 
   it('issues, verifies, and expires 6-digit OTPs and signs session tokens', () => {
-    const t0 = 1_700_000_000_000;
+    const t0 = Date.now() - 12_000;
     const issued = issueCampusOtp({
       email: 'alex.chen@gmail.com',
       name: 'Aarav Sharma',
@@ -134,7 +154,7 @@ describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
 
     // Expired OTP rejected
     const issued2 = issueCampusOtp({
-      email: 'meera@outlook.com',
+      email: 'meera.study@gmail.com',
       name: 'Meera',
       gender: 'female',
       nowMs: t0,
@@ -142,7 +162,7 @@ describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     expect(issued2.ok).toBe(true);
     if (!issued2.ok) return;
     const expired = verifyCampusOtp({
-      email: 'meera@outlook.com',
+      email: 'meera.study@gmail.com',
       otp: issued2.otp,
       nowMs: t0 + OTP_TTL_MS + 1,
     });
@@ -432,7 +452,7 @@ describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
     }
   });
 
-  it('validates modular 3D wardrobe components & stateless serverless OTP challenge verification', () => {
+  it('validates modular wardrobe components and caps stateless OTP challenge attempts', () => {
     const maleHair = HAIR_STYLE_OPTIONS.filter((h) => h.gender === 'male');
     const femaleHair = HAIR_STYLE_OPTIONS.filter((h) => h.gender === 'female');
     expect(maleHair.length).toBeGreaterThanOrEqual(6);
@@ -476,6 +496,28 @@ describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
       nowMs: t0 + 10_000,
     });
     expect(res.ok).toBe(true);
+
+    let attemptsToken = challengeToken;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const failed = verifyCampusOtp({
+        email: 'global@gmail.com',
+        otp: '000000',
+        challengeToken: attemptsToken,
+        nowMs: t0 + 20_000 + attempt,
+      });
+      expect(failed.ok).toBe(false);
+      if (!failed.ok) {
+        expect(failed.challengeToken).toBeDefined();
+        attemptsToken = failed.challengeToken ?? attemptsToken;
+      }
+    }
+    const locked = verifyCampusOtp({
+      email: 'global@gmail.com',
+      otp: '482910',
+      challengeToken: attemptsToken,
+      nowMs: t0 + 30_000,
+    });
+    expect(locked.ok).toBe(false);
   });
 
   it('guarantees Bioinformatics books contain pure genomics content (zero Navier-Stokes / Diffie-Hellman) and all books link real PDFs', () => {
@@ -575,6 +617,25 @@ describe('Worldwide Email OTP, 4-Floor Gender Zoning & Seat Consent', () => {
         const dot = Math.sin(s.facingAngle) * (dx / len) + Math.cos(s.facingAngle) * (dz / len);
         expect(dot).toBeGreaterThan(0.98);
       }
+    }
+
+    for (const bench of CAMPUS_PARK_BENCHES) {
+      const targetId = bench.id === 'bench-quad-ne' ? 'innovation' : 'park';
+      const target = CAMPUS_LANDMARKS.find((landmark) => landmark.id === targetId);
+      expect(target).toBeDefined();
+      if (!target) continue;
+
+      const dx = target.x - bench.x;
+      const dz = target.z - bench.z;
+      const len = Math.hypot(dx, dz);
+      const dot =
+        Math.sin(bench.facingAngle) * (dx / len) +
+        Math.cos(bench.facingAngle) * (dz / len);
+      expect(dot).toBeGreaterThan(0.98);
+      expect(findNearestCampusSeat(bench.x, bench.z)?.facingAngle).toBeCloseTo(
+        bench.facingAngle,
+        5
+      );
     }
 
     // Outdoor fountain & building safety colliders

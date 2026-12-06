@@ -8,9 +8,9 @@ export {
 
 export const TEMPLATE_CONFIG = {
   appName: 'StudySquad',
-  institutionName: 'Global Engineering Campus',
-  institutionShort: 'Global Campus · 2026',
-  freeBadgeText: 'Free for worldwide students',
+  institutionName: 'The Library',
+  institutionShort: 'The Library',
+  freeBadgeText: 'Open access',
   defaultThemeId: 'imperial-prestige' as ThemeId,
   moderationPolicy: {
     autoDisqualifyOnViolation: true,

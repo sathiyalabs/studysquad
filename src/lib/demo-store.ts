@@ -210,7 +210,7 @@ function buildInitialDemoDatabase(): DemoDatabase {
     id: 'room-sem1-7k2',
     room_code: defaultRoomCode,
     host_id: DEMO_USER_ID,
-    name: 'Central Engineering Library — Core Finals',
+    name: 'The Library — Core Finals',
     subject_focus: '26CSE1002J · Programming for Problem Solving',
     is_locked: false,
     max_members: 4,

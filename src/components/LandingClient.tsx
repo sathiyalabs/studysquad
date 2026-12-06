@@ -87,8 +87,8 @@ export function LandingClient({
     queueMicrotask(() => {
       const saved = loadScholarEntry();
       setName(saved.name);
-      if (saved.gmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(saved.gmail)) {
-        setEmail(saved.gmail);
+      if (saved.gmail && /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(saved.gmail.trim())) {
+        setEmail(saved.gmail.trim().toLowerCase());
       }
       setAvatar(saved.avatar);
     });
@@ -122,8 +122,8 @@ export function LandingClient({
       setErrorMsg('Please enter your full name.');
       return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(cleanMail)) {
-      setErrorMsg('Please enter a valid worldwide email address.');
+    if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(cleanMail)) {
+      setErrorMsg('Enter a valid Gmail address, such as name@gmail.com.');
       return false;
     }
     setErrorMsg(null);
@@ -203,10 +203,11 @@ export function LandingClient({
       }
 
       // Confirm HTTP-only session cookie via /api/auth/me before entering /common-room
-      try {
-        await fetch('/api/auth/me', { cache: 'no-store' });
-      } catch {
-        // Proceed cleanly since cookie header was returned on verify-otp
+      const sessionRes = await fetch('/api/auth/me', { cache: 'no-store' });
+      const sessionData = (await sessionRes.json()) as { authenticated?: boolean };
+      if (!sessionRes.ok || !sessionData.authenticated) {
+        setErrorMsg('Could not confirm your campus session. Please request a new code and try again.');
+        return;
       }
 
       saveScholarEntry({
@@ -437,7 +438,7 @@ export function LandingClient({
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#1B1510]/55 px-3.5 py-1 text-[11px] font-medium text-[#F5EFE6]/90 backdrop-blur-md">
               <Lock className="h-3 w-3 text-[#D4AF6E]" strokeWidth={1.8} />
-              <span>{TEMPLATE_CONFIG.institutionName} · Worldwide Email Pass</span>
+              <span>StudySquad · {TEMPLATE_CONFIG.institutionName}</span>
             </div>
             <button
               type="button"
@@ -637,12 +638,12 @@ export function LandingClient({
                     </h2>
                     {otpStage === 'verified' && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700/15 px-3 py-1 text-xs font-semibold text-emerald-800">
-                        <Check className="h-3.5 w-3.5" /> Verified · Opening Campus Doors
+                        <Check className="h-3.5 w-3.5" /> Verified · Entering StudySquad
                       </span>
                     )}
                   </div>
                   <p className="mt-1 text-sm text-[#5B4B3B]">
-                    Verify with any worldwide email address (Gmail, Outlook, iCloud, or university). Entering your 6th digit walks you directly into the live 3D Library &amp; Campus.
+                    Verify with Gmail. Your code opens The Library.
                   </p>
                 </div>
 
@@ -670,11 +671,12 @@ export function LandingClient({
                         htmlFor="entry-campus-email"
                         className="block text-xs font-semibold text-[#3F3226]"
                       >
-                        Email Address (Worldwide)
+                        Gmail address
                       </label>
                       <input
                         id="entry-campus-email"
                         type="email"
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="alex.chen@gmail.com"
@@ -708,7 +710,7 @@ export function LandingClient({
                     <p className="text-sm text-[#46382B]">
                       Enter the 6-digit pass sent to{' '}
                       <strong className="font-mono text-[#1D1712]">{email.trim().toLowerCase()}</strong>
-                      {mailProvider === 'resend' || mailProvider === 'smtp' ? ' (sent to your inbox)' : ''}.
+                      {mailProvider === 'resend' || mailProvider === 'gmail' ? ' (sent to your inbox)' : ''}.
                     </p>
 
                     {devOtpBanner && (
@@ -716,9 +718,10 @@ export function LandingClient({
                         type="button"
                         data-testid="dev-otp-banner"
                         onClick={() => applyOtpString(devOtpBanner, 0)}
-                        className="w-full rounded-xl border border-amber-700/25 bg-amber-100/80 px-3.5 py-2 text-left font-mono text-xs text-amber-950 transition hover:bg-amber-200/80"
+                        className="inline-flex items-center gap-2 rounded-full border border-amber-700/25 bg-amber-100/80 px-3.5 py-2 text-left font-mono text-xs text-amber-950 transition hover:bg-amber-200/80"
                       >
-                        Local Dev OTP: <strong className="text-base tracking-widest">{devOtpBanner}</strong> · Click to Auto-Fill
+                        Local test code <strong className="text-base tracking-widest">{devOtpBanner}</strong>
+                        <span className="text-[10px]">Click to fill</span>
                       </button>
                     )}
 
@@ -744,6 +747,7 @@ export function LandingClient({
                           }}
                           onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                          disabled={verifyingOtp}
                           className="h-12 w-full rounded-xl border border-[#C7B89E] bg-white text-center font-mono text-lg font-bold text-[#1D1712] focus:border-[#1D1712] focus:outline-none focus:ring-2 focus:ring-[#C8A464]/45"
                         />
                       ))}
@@ -763,13 +767,14 @@ export function LandingClient({
                       disabled={verifyingOtp}
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1D1712] px-5 py-3 text-sm font-semibold text-[#FAF8F3] transition hover:bg-[#35291E] disabled:opacity-60"
                     >
-                      {verifyingOtp ? 'Opening Library Doors...' : 'Verify & Enter 3D Library'}
+                      {verifyingOtp ? 'Entering StudySquad...' : 'Verify & Enter StudySquad'}
                       <ArrowRight className="h-4 w-4 text-[#D4AF6E]" />
                     </button>
 
                     <div className="flex items-center justify-between text-xs text-[#6B5B4A]">
                       <button
                         type="button"
+                        disabled={verifyingOtp}
                         onClick={() => {
                           setOtpStage('email');
                           setErrorMsg(null);
@@ -780,7 +785,7 @@ export function LandingClient({
                       </button>
                       <button
                         type="button"
-                        disabled={cooldownSec > 0 || sendingOtp}
+                        disabled={verifyingOtp || cooldownSec > 0 || sendingOtp}
                         onClick={() => void handleSendOtp()}
                         className="inline-flex items-center gap-1 hover:text-[#1D1712] disabled:opacity-45"
                       >
@@ -802,7 +807,7 @@ export function LandingClient({
                       className="flex items-center gap-2.5 rounded-xl border border-emerald-700/30 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"
                     >
                       <MailCheck className="h-4 w-4 text-emerald-700" />
-                      <span>Verified · Opening Library Doors</span>
+                      <span>Verified · Entering StudySquad</span>
                     </div>
                   </motion.div>
                 )}
@@ -844,7 +849,7 @@ export function LandingClient({
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C8A464]">Global Campus</p>
               <ul className="mt-3 space-y-1.5 text-xs text-white/70">
-                <li>Worldwide Email OTP</li>
+                <li>Gmail OTP</li>
                 <li>Zero Bots · Live Humans</li>
                 <li>10.0 / 4.0 GPA Predictor</li>
               </ul>

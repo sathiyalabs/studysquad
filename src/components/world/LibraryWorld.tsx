@@ -307,7 +307,7 @@ export function LibraryWorld({
     kind: 'car' | 'bike';
   } | null>(null);
   const [isOutdoorZone, setIsOutdoorZone] = useState(false);
-  const [campusLandmarkName, setCampusLandmarkName] = useState('Central Engineering Library');
+  const [campusLandmarkName, setCampusLandmarkName] = useState('The Library');
 
   const gpsTargetRef = useRef(gpsTarget);
   const nearestSeatRef = useRef(nearestSeat);
@@ -2204,9 +2204,9 @@ export function LibraryWorld({
       updateDoorInstanceMatrices(0, false);
 
       const heroTitle = makeSpatialTextMesh(
-        'GLOBAL ENGINEERING CAMPUS · 2026',
-        'Study, unbound.',
-        'StudySquad · 4-Floor Library & Outdoor Campus',
+        'StudySquad',
+        'Quietly brilliant.',
+        'The Library',
         5.8,
         1.64
       );
@@ -3231,7 +3231,7 @@ export function LibraryWorld({
           const lmIdNow = lmNow ? lmNow.id : isOutNow ? 'campus-grounds' : 'library';
           if (lmIdNow !== lastLandmarkId) {
             lastLandmarkId = lmIdNow;
-            setCampusLandmarkName(lmNow ? lmNow.name : isOutNow ? 'Global Campus Grounds' : 'Central Engineering Library');
+            setCampusLandmarkName(lmNow ? lmNow.name : isOutNow ? 'Campus Grounds' : 'The Library');
           }
 
           const wd = worldDivRef.current;

@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server';
 import {
   CAMPUS_OTP_CHALLENGE_COOKIE,
+  checkEmailRateLimit,
   checkIpRateLimit,
   createOtpChallengeToken,
+  discardCampusOtp,
   extractClientIp,
+  hasCampusSessionSecret,
   isValidCampusEmail,
   issueCampusOtp,
+  normalizeCampusEmail,
   verifyRequestOrigin,
 } from '@/lib/campus-otp';
-import { sendCampusOtpEmail } from '@/lib/campus-mailer';
+import { hasCampusMailCredentials, sendCampusOtpEmail } from '@/lib/campus-mailer';
 import type { AvatarGender } from '@/lib/types';
 
 export async function POST(request: Request) {
@@ -17,6 +21,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { ok: false, error: 'Cross-origin request rejected.' },
         { status: 403 }
+      );
+    }
+
+    if (!hasCampusSessionSecret()) {
+      return NextResponse.json(
+        { ok: false, error: 'Campus authentication is not configured.' },
+        { status: 503 }
       );
     }
 
@@ -39,21 +50,45 @@ export async function POST(request: Request) {
       gender?: AvatarGender;
     };
 
-    const email = body.email ?? '';
-    const name = body.name ?? 'Scholar';
+    const email = typeof body.email === 'string' ? body.email : '';
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
     const gender: AvatarGender = body.gender === 'female' ? 'female' : 'male';
 
     if (!isValidCampusEmail(email)) {
       return NextResponse.json(
         {
           ok: false,
-          error: 'Please enter a valid worldwide email address (e.g. name@gmail.com or name@university.edu).',
+          error: 'Enter a valid Gmail address, such as name@gmail.com.',
         },
         { status: 400 }
       );
     }
 
-    const issued = issueCampusOtp({ email, name, gender });
+    const cleanEmail = normalizeCampusEmail(email);
+    const emailRate = checkEmailRateLimit(cleanEmail);
+    if (!emailRate.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Too many codes requested for this email. Please wait ${emailRate.retryAfterSec}s.`,
+          retryAfterSec: emailRate.retryAfterSec,
+        },
+        { status: 429 }
+      );
+    }
+
+    if (
+      !hasCampusMailCredentials() &&
+      process.env.NODE_ENV === 'production' &&
+      process.env.LOCAL_OTP_TEST_MODE !== 'true'
+    ) {
+      return NextResponse.json(
+        { ok: false, error: 'Email delivery is not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const issued = issueCampusOtp({ email: cleanEmail, name, gender });
     if (!issued.ok) {
       return NextResponse.json(
         { ok: false, error: issued.error, retryAfterSec: issued.retryAfterSec },
@@ -61,7 +96,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanEmail = email.trim().toLowerCase();
     const challengeToken = createOtpChallengeToken({
       email: cleanEmail,
       name,
@@ -102,13 +136,29 @@ export async function POST(request: Request) {
     }
 
     if (mailResult.reason !== 'NO_MAIL_PROVIDER') {
+      discardCampusOtp(cleanEmail);
       return NextResponse.json(
         { ok: false, error: mailResult.reason },
         { status: 502 }
       );
     }
 
-    // Local / Preview Fallback ONLY when neither RESEND_API_KEY nor MAIL_SMTP_* is configured
+    const hostname = new URL(request.url).hostname.toLowerCase();
+    const isLocalHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname);
+    const localFallbackAllowed =
+      isLocalHost &&
+      (process.env.NODE_ENV !== 'production' ||
+        process.env.LOCAL_OTP_TEST_MODE === 'true');
+    if (
+      !localFallbackAllowed
+    ) {
+      discardCampusOtp(cleanEmail);
+      return NextResponse.json(
+        { ok: false, error: 'Email delivery is unavailable. Please try again later.' },
+        { status: 502 }
+      );
+    }
+
     console.info(`[StudySquad Campus OTP] ${cleanEmail} -> ${issued.otp}`);
     return attachChallenge(
       NextResponse.json({

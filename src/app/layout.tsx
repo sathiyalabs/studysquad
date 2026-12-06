@@ -31,9 +31,8 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: 'StudySquad — Global Interactive Engineering Campus',
-  description:
-    '100% Free worldwide interactive 3D engineering campus & 4-floor architectural study library: 4-seat voice-isolated tables, open-access textbooks, drivable campus fleet, synced Pomodoro, and real-time study spaces.',
+  title: 'StudySquad | The Library',
+  description: 'StudySquad. The Library.',
 };
 
 export default function RootLayout({

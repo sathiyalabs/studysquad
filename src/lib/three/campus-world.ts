@@ -23,7 +23,7 @@ export interface CampusLandmarkSpec {
 export const CAMPUS_LANDMARKS: CampusLandmarkSpec[] = [
   {
     id: 'library',
-    name: 'Central Engineering Library',
+    name: 'The Library',
     shortLabel: 'Library',
     subtitle: '4-Floor Silent Stacks & 24 Study Tables',
     x: 0,
@@ -85,7 +85,7 @@ export const CAMPUS_PARK_BENCHES: CampusBenchAnchor[] = [
   { id: 'bench-park-w', label: 'Botanical Fountain · West Bench', x: -38.5, z: 6.0, facingAngle: Math.PI / 2 },
   { id: 'bench-park-n', label: 'Botanical Fountain · North Bench', x: -32.0, z: -0.5, facingAngle: 0 },
   { id: 'bench-park-s', label: 'Botanical Fountain · South Bench', x: -32.0, z: 12.5, facingAngle: Math.PI },
-  { id: 'bench-quad-ne', label: 'Innovation Quad · Plaza Bench', x: 25.5, z: -22.5, facingAngle: Math.PI * 0.25 },
+  { id: 'bench-quad-ne', label: 'Innovation Quad · Plaza Bench', x: 25.5, z: -22.5, facingAngle: computeSeatFacingYaw(25.5, -22.5, 32, -29) },
 ];
 
 export interface CampusRectCollider {

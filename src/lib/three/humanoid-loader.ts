@@ -39,7 +39,9 @@ export interface HumanoidInstance {
   speakingHalo: THREE.Mesh;
   perfumeMist: THREE.Points;
   perfumeMistUntil: number;
-  heldBookMesh: THREE.Mesh;
+  heldBookMesh: THREE.Group;
+  heldBookCoverMaterial: THREE.MeshStandardMaterial;
+  proceduralSpineOffset: { x: number; z: number };
   gender: AvatarGender;
   appliedOutfitId: string;
   appliedAppearanceKey: string;
@@ -228,11 +230,11 @@ export function setHumanoidHeldBook(
   inst: HumanoidInstance,
   spineColorHex: string | null
 ): void {
-  if (!spineColorHex) {
+  if (!spineColorHex || !inst.bones.rightHand) {
     inst.heldBookMesh.visible = false;
     return;
   }
-  (inst.heldBookMesh.material as THREE.MeshStandardMaterial).color.set(spineColorHex);
+  inst.heldBookCoverMaterial.color.set(spineColorHex);
   inst.heldBookMesh.visible = true;
 }
 
@@ -417,17 +419,46 @@ export async function createHumanoidInstance(
   perfumeMist.visible = false;
   root.add(perfumeMist);
 
-  const heldBookMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.17, 0.028, 0.23),
-    new THREE.MeshStandardMaterial({ color: 0x7c2d22, roughness: 0.72, metalness: 0.04 })
+  const heldBookMesh = new THREE.Group();
+  const heldBookCoverMaterial = new THREE.MeshStandardMaterial({
+    color: 0x7c2d22,
+    roughness: 0.72,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+  });
+  const pages = new THREE.Mesh(
+    new THREE.BoxGeometry(0.154, 0.014, 0.204),
+    new THREE.MeshStandardMaterial({ color: 0xe9dfca, roughness: 0.9 })
   );
+  heldBookMesh.add(pages);
+
+  const coverShape = new THREE.Shape();
+  const halfWidth = 0.085;
+  const halfLength = 0.115;
+  const cornerRadius = 0.012;
+  coverShape.moveTo(-halfWidth + cornerRadius, -halfLength);
+  coverShape.lineTo(halfWidth - cornerRadius, -halfLength);
+  coverShape.quadraticCurveTo(halfWidth, -halfLength, halfWidth, -halfLength + cornerRadius);
+  coverShape.lineTo(halfWidth, halfLength - cornerRadius);
+  coverShape.quadraticCurveTo(halfWidth, halfLength, halfWidth - cornerRadius, halfLength);
+  coverShape.lineTo(-halfWidth + cornerRadius, halfLength);
+  coverShape.quadraticCurveTo(-halfWidth, halfLength, -halfWidth, halfLength - cornerRadius);
+  coverShape.lineTo(-halfWidth, -halfLength + cornerRadius);
+  coverShape.quadraticCurveTo(-halfWidth, -halfLength, -halfWidth + cornerRadius, -halfLength);
+  const coverGeometry = new THREE.ShapeGeometry(coverShape);
+  coverGeometry.rotateX(Math.PI / 2);
+  for (const y of [-0.01, 0.01]) {
+    const cover = new THREE.Mesh(coverGeometry.clone(), heldBookCoverMaterial);
+    cover.position.y = y;
+    heldBookMesh.add(cover);
+  }
+  coverGeometry.dispose();
   heldBookMesh.visible = false;
   if (bones.rightHand) {
     heldBookMesh.position.set(0.025, 0.015, 0.035);
     heldBookMesh.rotation.set(0.28, 0.1, Math.PI / 2);
     bones.rightHand.add(heldBookMesh);
   } else {
-    heldBookMesh.position.set(0.22, 0.86, 0.12);
     root.add(heldBookMesh);
   }
 
@@ -443,6 +474,8 @@ export async function createHumanoidInstance(
     perfumeMist,
     perfumeMistUntil: 0,
     heldBookMesh,
+    heldBookCoverMaterial,
+    proceduralSpineOffset: { x: 0, z: 0 },
     gender: config.gender,
     appliedOutfitId: '',
     appliedAppearanceKey: '',
@@ -468,6 +501,8 @@ export function updateHumanoidAnimation(
   turnDelta = 0
 ): void {
   void _emote;
+  const poseBlend = 1 - Math.exp(-Math.max(0, dt) * 12);
+  const bankBlend = 1 - Math.exp(-Math.max(0, dt) * 10);
   const desiredClip: 'idle' | 'walk' | 'jog' =
     state === 'jog'
       ? 'jog'
@@ -507,12 +542,23 @@ export function updateHumanoidAnimation(
     }
   }
 
+  if (inst.bones.spine) {
+    // Undo the previous procedural pose before the mixer advances any keyed tracks.
+    inst.bones.spine.rotation.x -= inst.proceduralSpineOffset.x;
+    inst.bones.spine.rotation.z -= inst.proceduralSpineOffset.z;
+  }
+  inst.proceduralSpineOffset = { x: 0, z: 0 };
   inst.mixer.update(state === 'seated' ? dt * 0.7 : dt);
 
   // Subtle living chest breathing & organic micro weight shift when idle or seated
   if ((state === 'idle' || state === 'seated') && inst.bones.spine) {
-    inst.bones.spine.rotation.x += Math.sin(timeSec * 1.85) * 0.015;
-    inst.bones.spine.rotation.z += Math.sin(timeSec * 0.92) * 0.008;
+    const offset = {
+      x: Math.sin(timeSec * 1.85) * 0.015,
+      z: Math.sin(timeSec * 0.92) * 0.008,
+    };
+    inst.bones.spine.rotation.x += offset.x;
+    inst.bones.spine.rotation.z += offset.z;
+    inst.proceduralSpineOffset = offset;
   }
 
   // Smooth Turn Banking
@@ -523,26 +569,26 @@ export function updateHumanoidAnimation(
   inst.modelGroup.rotation.z = THREE.MathUtils.lerp(
     inst.modelGroup.rotation.z,
     bankTarget,
-    0.18
+    bankBlend
   );
 
   // Seated study posture only overrides leg pitch when no active locomotion gait plays
   if (state === 'seated') {
-    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, -0.36, 0.24);
+    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, -0.36, poseBlend);
     if (inst.bones.leftUpLeg) {
-      inst.bones.leftUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftUpLeg.rotation.x, -1.36, 0.26);
+      inst.bones.leftUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftUpLeg.rotation.x, -1.36, poseBlend);
     }
     if (inst.bones.rightUpLeg) {
-      inst.bones.rightUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightUpLeg.rotation.x, -1.36, 0.26);
+      inst.bones.rightUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightUpLeg.rotation.x, -1.36, poseBlend);
     }
     if (inst.bones.leftLeg) {
-      inst.bones.leftLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftLeg.rotation.x, 1.32, 0.26);
+      inst.bones.leftLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftLeg.rotation.x, 1.32, poseBlend);
     }
     if (inst.bones.rightLeg) {
-      inst.bones.rightLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightLeg.rotation.x, 1.32, 0.26);
+      inst.bones.rightLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightLeg.rotation.x, 1.32, poseBlend);
     }
   } else {
-    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, 0, 0.26);
+    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, 0, poseBlend);
   }
 
   // Speaking Halo

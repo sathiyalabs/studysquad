@@ -3,6 +3,12 @@ import { NextResponse } from 'next/server';
 import {
   CAMPUS_OTP_CHALLENGE_COOKIE,
   CAMPUS_SESSION_COOKIE,
+  checkEmailRateLimit,
+  checkIpRateLimit,
+  extractClientIp,
+  hasCampusSessionSecret,
+  isValidCampusEmail,
+  normalizeCampusEmail,
   signCampusSessionToken,
   verifyCampusOtp,
   verifyRequestOrigin,
@@ -17,25 +23,76 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!hasCampusSessionSecret()) {
+      return NextResponse.json(
+        { ok: false, error: 'Campus authentication is not configured.' },
+        { status: 503 }
+      );
+    }
+
+    const ipRate = checkIpRateLimit(extractClientIp(request), Date.now(), 'verify');
+    if (!ipRate.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Too many verification attempts. Please wait ${ipRate.retryAfterSec}s.`,
+          retryAfterSec: ipRate.retryAfterSec,
+        },
+        { status: 429 }
+      );
+    }
+
     const body = (await request.json()) as {
       email?: string;
       otp?: string;
     };
+    const email = typeof body.email === 'string' ? normalizeCampusEmail(body.email) : '';
+    const otp = typeof body.otp === 'string' ? body.otp : '';
+    if (!isValidCampusEmail(email)) {
+      return NextResponse.json(
+        { ok: false, error: 'Enter a valid Gmail address.' },
+        { status: 400 }
+      );
+    }
+
+    const emailRate = checkEmailRateLimit(email, 'verify');
+    if (!emailRate.allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Too many verification attempts for this email. Please wait ${emailRate.retryAfterSec}s.`,
+          retryAfterSec: emailRate.retryAfterSec,
+        },
+        { status: 429 }
+      );
+    }
 
     const cookieStore = await cookies();
     const challengeToken = cookieStore.get(CAMPUS_OTP_CHALLENGE_COOKIE)?.value;
 
     const result = verifyCampusOtp({
-      email: body.email ?? '',
-      otp: body.otp ?? '',
+      email,
+      otp,
       challengeToken,
     });
 
     if (!result.ok) {
-      return NextResponse.json(
+      const response = NextResponse.json(
         { ok: false, error: result.error },
         { status: 400 }
       );
+      if (result.challengeToken) {
+        response.cookies.set(CAMPUS_OTP_CHALLENGE_COOKIE, result.challengeToken, {
+          httpOnly: true,
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 60 * 5,
+          secure:
+            request.url.startsWith('https://') ||
+            request.headers.get('x-forwarded-proto') === 'https',
+        });
+      }
+      return response;
     }
 
     const token = signCampusSessionToken(result.session);

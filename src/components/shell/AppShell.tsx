@@ -43,7 +43,7 @@ interface AppShellProps {
 
 export function AppShell({
   pageTitle,
-  pageSubtitle = 'Global Engineering Campus · Studio',
+  pageSubtitle = 'The Library · Study',
   profile,
   isConfigured = false,
   activeRoute,
@@ -377,7 +377,7 @@ export function AppShell({
 
         <footer className="border-t border-white/[0.06] px-6 py-3 text-[11px] text-white/40 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>StudySquad · Global Engineering Campus · Free for students worldwide</span>
+            <span>StudySquad · The Library</span>
             <Link href="/room/SEM1-7K2" className="hover:text-white/70">
               Live Table: SEM1-7K2
             </Link>

@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 const outDir = path.join(process.cwd(), 'audit-screenshots', 'local-flagship-10x10');
 
 test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
-  test('verifies Lettra hero & zero SRM branding, universal email OTP into /common-room, aligned chairs + VFX, ground-floor exit to outdoor campus, drivable car & motorcycle, real Range PDFs, campus map, unanimous YouTube veto & screen share', async ({
+  test('verifies StudySquad branding, Gmail OTP into /common-room, aligned chairs + VFX, ground-floor exit to outdoor campus, drivable car & motorcycle, real Range PDFs, campus map, unanimous YouTube veto & screen share', async ({
     page,
     context,
     request,
@@ -79,7 +79,7 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
     await editorialDrawer.getByRole('button', { name: 'Close drawer' }).click();
     await expect(editorialDrawer).toBeHidden();
 
-    // 3. Scroll to Chapter 4 Entrance Desk + Worldwide Email OTP & Direct /common-room Entry
+    // 3. Scroll to Chapter 4 Entrance Desk + Gmail OTP & Direct /common-room Entry
     await page.evaluate(() => {
       document.getElementById('campus-entrance-otp')?.scrollIntoView({ behavior: 'instant', block: 'center' });
     });
@@ -88,14 +88,14 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
     await expect(page.getByTestId('landing-scroll-section')).toBeVisible();
 
     await page.getByLabel('Full Name').fill('Alex Chen');
-    await page.getByLabel('Email Address (Worldwide)').fill('bad@nodot');
+    await page.getByLabel('Gmail address').fill('bad@nodot');
     await page.getByRole('button', { name: /Send Verification Code/i }).click();
     await expect(page.getByTestId('campus-auth-error')).toContainText(
-      'valid worldwide email'
+      'valid Gmail address'
     );
 
     const uniqueEmail = `alex.chen.${Date.now()}@gmail.com`;
-    await page.getByLabel('Email Address (Worldwide)').fill(uniqueEmail);
+    await page.getByLabel('Gmail address').fill(uniqueEmail);
     await page.getByRole('button', { name: /Send Verification Code/i }).click();
 
     const devBanner = page.getByTestId('dev-otp-banner');

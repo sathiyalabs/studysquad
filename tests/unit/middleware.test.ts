@@ -5,6 +5,8 @@ import {
   isProtectedPath,
   resolveRouteAccess,
 } from '@/lib/supabase/middleware';
+import { sanitizeNextPath } from '@/lib/auth-redirect';
+import { signCampusSessionToken } from '@/lib/campus-otp';
 
 describe('Auth Middleware Protection & Redirect Flow', () => {
   it('identifies protected /dashboard, /room/*, and /common-room routes', () => {
@@ -31,12 +33,35 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
     expect(redirectUrl.searchParams.get('next')).toBe('/common-room');
   });
 
-  it('allows verified universal Campus OTP session or Supabase authenticated users', () => {
-    const encoded = Buffer.from(
-      JSON.stringify({ email: 'alex.chen@gmail.com', verifiedAt: 1700000000000 })
-    ).toString('base64url');
-    expect(hasValidCampusSessionCookie(`${encoded}.validSignatureHere123`)).toBe(true);
+  it('defaults post-auth navigation to the Common Room and rejects external destinations', () => {
+    expect(sanitizeNextPath(null)).toBe('/common-room');
+    expect(sanitizeNextPath('/dashboard')).toBe('/dashboard');
+    expect(sanitizeNextPath('/common-room?floor=1')).toBe('/common-room?floor=1');
+    expect(sanitizeNextPath('//example.com')).toBe('/common-room');
+    expect(sanitizeNextPath('/\\example.com')).toBe('/common-room');
+    expect(sanitizeNextPath('/common-room\r\nSet-Cookie: x')).toBe('/common-room');
+  });
+
+  it('allows only a valid signed Gmail Campus session on protected routes', () => {
+    const token = signCampusSessionToken({
+      email: 'alex.chen@gmail.com',
+      name: 'Alex',
+      gender: 'male',
+      verifiedAt: Date.now(),
+    });
+    expect(hasValidCampusSessionCookie(token)).toBe(true);
+    expect(hasValidCampusSessionCookie(`${token}tampered`)).toBe(false);
     expect(hasValidCampusSessionCookie('invalid')).toBe(false);
+    expect(
+      hasValidCampusSessionCookie(
+        signCampusSessionToken({
+          email: 'alex@outlook.com',
+          name: 'Alex',
+          gender: 'male',
+          verifiedAt: Date.now(),
+        })
+      )
+    ).toBe(false);
 
     expect(
       resolveRouteAccess({
@@ -54,6 +79,6 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
         isAuthenticated: true,
         hasCampusSession: false,
       })
-    ).toBe('allow');
+    ).toBe('redirect_login');
   });
 });
