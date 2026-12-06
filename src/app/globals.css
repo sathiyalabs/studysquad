@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #060913;
+  --color-surface: rgba(12, 18, 34, 0.74);
+  --color-amber-glow: #F59E0B;
+  --color-amber-bright: #FBBF24;
+  --color-sage: #34D399;
+  --color-crimson: #F87171;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+  --bg-base: #050814;
+  --bg-mesh-1: rgba(37, 99, 235, 0.22);
+  --bg-mesh-2: rgba(245, 158, 11, 0.16);
+  --glass-bg: rgba(10, 16, 34, 0.78);
+  --glass-border: rgba(147, 197, 253, 0.18);
+  --specular-top: rgba(251, 191, 36, 0.35);
+  --card-radius: 20px;
+  --card-clip: none;
+  --heading-italic: normal;
+  --heading-tracking: -0.04em;
+  --accent-primary: #F59E0B;
+  --accent-secondary: #3B82F6;
+  --accent-fg: #090D16;
+  --ring-focus: #F59E0B;
+  --ring-break: #34D399;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-base);
+  color: #F4F5F7;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+.theme-heading {
+  font-style: var(--heading-italic);
+  letter-spacing: var(--heading-tracking);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layer 2: Theme-Responsive Surface Geometry & Specular Rim */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--card-radius);
+  clip-path: var(--card-clip);
+  box-shadow:
+    inset 0 1px 0 var(--specular-top),
+    0 24px 60px rgba(0, 0, 0, 0.48);
+  transition: background 0.4s ease, border-color 0.4s ease, border-radius 0.35s ease;
+}
+
+.glass-panel-hover {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.glass-panel-hover:hover {
+  border-color: var(--accent-primary);
+}
+
+.btn-theme-primary {
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+.btn-theme-primary:hover {
+  filter: brightness(1.1);
+}
+
+/* 8 Distinct Theme Background Motifs */
+.motif-campus-grid {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.motif-vice-horizon {
+  background-image:
+    linear-gradient(180deg, transparent 58%, rgba(255, 46, 147, 0.12) 78%, rgba(0, 240, 255, 0.08) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 4px);
+}
+
+.motif-bluelock-hex {
+  background-image:
+    radial-gradient(circle at 20px 20px, rgba(0, 102, 255, 0.14) 1.5px, transparent 0),
+    linear-gradient(120deg, rgba(34, 211, 238, 0.04) 25%, transparent 25%);
+  background-size: 36px 36px;
+}
+
+.motif-naruto-embers {
+  background-image:
+    radial-gradient(circle at 18% 72%, rgba(255, 107, 0, 0.16) 2px, transparent 0),
+    radial-gradient(circle at 78% 28%, rgba(251, 191, 36, 0.14) 1.5px, transparent 0),
+    radial-gradient(circle at 52% 84%, rgba(255, 107, 0, 0.12) 1.5px, transparent 0);
+  background-size: 180px 180px;
+}
+
+.motif-football-pitch {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, transparent 118px, rgba(16, 185, 129, 0.08) 119px, transparent 121px);
+  background-size: 96px 100%, 100% 100%;
+}
+
+.motif-cricket-floodlight {
+  background-image:
+    conic-gradient(from 210deg at 12% 0%, rgba(251, 191, 36, 0.1), transparent 30deg),
+    conic-gradient(from 120deg at 88% 0%, rgba(59, 130, 246, 0.12), transparent 30deg);
+}
+
+.motif-cyber-hud {
+  background-image:
+    linear-gradient(to right, rgba(168, 85, 247, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.motif-zen-arch {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
