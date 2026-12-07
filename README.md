@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. If no mail provider is configured, local development displays a temporary OTP helper and writes the code to the server log. This fallback is restricted to localhost and is disabled in production.
+Open `http://localhost:3000`. Without a mail provider, localhost displays a temporary OTP helper; the code is also written to the server log. This fallback is restricted to localhost and disabled in production.
 
 ## Email OTP configuration
 
