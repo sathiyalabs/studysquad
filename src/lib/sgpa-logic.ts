@@ -107,7 +107,13 @@ export const DEFAULT_SGPA_COURSES: SgpaCourseInput[] = [
   },
 ];
 
+function clampFinite(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.min(max, Math.max(min, value));
+}
+
 export function mapTotalToGrade(total: number): { letter: string; point: number } {
+  if (!Number.isFinite(total)) return { letter: 'F', point: 0 };
   if (total >= 91) return { letter: 'O', point: 10 };
   if (total >= 81) return { letter: 'A+', point: 9 };
   if (total >= 71) return { letter: 'A', point: 8 };
@@ -118,9 +124,10 @@ export function mapTotalToGrade(total: number): { letter: string; point: number 
 }
 
 export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection {
-  const ca1 = Math.min(course.ca1Max, Math.max(0, course.ca1Score));
-  const ca2 = Math.min(course.ca2Max, Math.max(0, course.ca2Score));
-  const ca3 = Math.min(course.ca3Max, Math.max(0, course.ca3Score));
+  const credits = Number.isFinite(course.credits) ? Math.max(0, course.credits) : 0;
+  const ca1 = clampFinite(course.ca1Score, 0, course.ca1Max);
+  const ca2 = clampFinite(course.ca2Score, 0, course.ca2Max);
+  const ca3 = clampFinite(course.ca3Score, 0, course.ca3Max);
   const caSum = Math.round((ca1 + ca2 + ca3) * 10) / 10;
 
   if (course.isPureCla) {
@@ -128,7 +135,7 @@ export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection
     return {
       code: course.code,
       name: course.name,
-      credits: course.credits,
+      credits,
       isPureCla: true,
       caTotalOutOf50Or100: caSum,
       projectedTotalOutOf100: caSum,
@@ -138,7 +145,8 @@ export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection
     };
   }
 
-  const endSemWeighted = Math.min(50, Math.max(0, (course.endSemExpected / 100) * 50));
+  const endSemRaw = Number.isFinite(course.endSemExpected) ? course.endSemExpected : 0;
+  const endSemWeighted = clampFinite((endSemRaw / 100) * 50, 0, 50);
   const projectedTotalOutOf100 = Math.round((caSum + endSemWeighted) * 10) / 10;
   const { letter, point } = mapTotalToGrade(projectedTotalOutOf100);
 
@@ -148,7 +156,7 @@ export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection
   return {
     code: course.code,
     name: course.name,
-    credits: course.credits,
+    credits,
     isPureCla: false,
     caTotalOutOf50Or100: caSum,
     projectedTotalOutOf100,
