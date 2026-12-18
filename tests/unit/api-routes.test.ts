@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
 import { GET as proxyBook } from '@/app/api/books/proxy/route';
+import { POST as moderate } from '@/app/api/moderate/route';
+import { CAMPUS_SESSION_COOKIE, signCampusSessionToken } from '@/lib/campus-otp';
 
 function upstream(body: string, init: { status?: number; type: string; url: string }) {
   const res = new Response(body, { status: init.status ?? 200, headers: { 'content-type': init.type } });
@@ -10,6 +13,7 @@ function upstream(body: string, init: { status?: number; type: string; url: stri
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('textbook proxy', () => {
@@ -35,5 +39,36 @@ describe('textbook proxy', () => {
     vi.stubGlobal('fetch', vi.fn(async () => upstream('%PDF-1.7', { type: 'application/pdf', url: 'https://evil.example/x.pdf' })));
     const res = await proxyBook(new Request(`http://localhost/api/books/proxy?url=${encodeURIComponent(start)}`));
     expect(res.status).toBe(403);
+  });
+});
+
+describe('moderation endpoint', () => {
+  const body = JSON.stringify({ text: 'hello table' });
+
+  it('does not call the paid classifier for anonymous callers', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'test-key');
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const res = await moderate(new NextRequest('https://studysquad.example/api/moderate', { method: 'POST', body }));
+    expect(res.status).toBe(401);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('still classifies text for a signed-in student', async () => {
+    const token = await signCampusSessionToken({
+      email: 'student@gmail.com',
+      name: 'Student',
+      gender: 'female',
+      verifiedAt: Date.now() - 1000,
+    });
+    const res = await moderate(
+      new NextRequest('https://studysquad.example/api/moderate', {
+        method: 'POST',
+        body,
+        headers: { cookie: `${CAMPUS_SESSION_COOKIE}=${token}` },
+      })
+    );
+    expect(res.status).toBe(200);
+    expect((await res.json()).flagged).toBe(false);
   });
 });
