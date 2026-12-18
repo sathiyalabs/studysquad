@@ -105,6 +105,7 @@ export async function POST(request: Request) {
       gender,
       otp: issued.otp,
       expiresAt: issued.expiresAt,
+      nonce: issued.nonce,
       allowLocalFallback,
     });
     const isHttps =
