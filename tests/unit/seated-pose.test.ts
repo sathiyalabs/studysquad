@@ -5,6 +5,7 @@ import {
   updateHumanoidAnimation,
   type HumanoidInstance,
 } from '@/lib/three/humanoid-loader';
+import { ALL_LIBRARY_SEATS, ALL_LIBRARY_TABLES } from '@/lib/three/library-architecture';
 
 // A minimal leg rig laid out like the ReadyPlayerMe models: each UpLeg is turned
 // half a circle about Z so its children hang down along the bone's +Y axis.
@@ -115,4 +116,14 @@ describe('seated avatar leg pose', () => {
     expect(modelGroup.position.y).toBeCloseTo(0, 3);
   });
 
+  it('leaves room between each chair and the table edge for a seated torso', () => {
+    // A seated adult's chest reaches about 0.2 m in front of the hips at table-top height.
+    // With chairs 0.15 m from the edge the bodies passed through the table top.
+    const tables = new Map(ALL_LIBRARY_TABLES.map((table) => [table.id, table]));
+    for (const seat of ALL_LIBRARY_SEATS) {
+      const table = tables.get(seat.tableId)!;
+      const gap = Math.abs(seat.seatZ - table.z) - table.depth / 2;
+      expect(gap).toBeGreaterThanOrEqual(0.22);
+    }
+  });
 });
