@@ -13,16 +13,18 @@
 - `src/app/common-room/page.tsx` — Shared StudySquad library rendered via `<PlayableLibraryHall isCommonHall />`
 - `src/app/room/[code]/page.tsx` — Private 4-seat 3D Library study room rendered via `<PlayableLibraryHall />` wrapped in `<Suspense>`
 - `src/app/dashboard/page.tsx` — 2026 Academic Planner & Telemetry Dashboard inside `<AppShell>`
-- `src/app/api/moderate/route.ts` — Server-side AI moderation endpoint
+- `src/app/api/moderate/route.ts` — Server-side AI moderation endpoint (requires a campus session)
+- `src/app/api/auth/{send-otp,verify-otp,me,logout}/route.ts` — Campus email OTP sign-in and session cookie
+- `src/app/api/books/proxy/route.ts` — Allowlisted PDF relay for open textbooks
 - `src/app/auth/callback/route.ts` — Supabase Google OAuth callback handler
-- `src/app/layout.tsx`, `src/app/globals.css`, `src/middleware.ts` — Root layout, theme variables, and auth middleware
+- `src/app/layout.tsx`, `src/app/globals.css`, `src/proxy.ts` — Root layout, theme variables, and the Next.js proxy that guards `/common-room`, `/room/*` and `/dashboard`
 
 ### 3D World, Avatars & Audio (`src/components/world/`, `src/lib/three/`, `src/lib/sfx-engine.ts`)
 - `src/components/world/LibraryWorld.tsx` — Full-viewport Three.js library world (AgX tone mapping, PCF soft shadows, eight levels, tables, bookshelves, GPU particles, WASD movement + AABB collision sliding, `[E]` Sit/Stand, follow/seated camera, screen-projected table/player labels)
 - `src/components/world/AvatarPreview3D.tsx` — Live rotating 3D collectible avatar preview inside the `/` Scholar Entry card
 - `src/components/world/PlayableLibraryHall.tsx` — Minimal game HUD, Seated Table Dock (synced Pomodoro, Mic/Deafen, Table Chat/Notes/Study Reader), and slide-over drawers (`Syllabus & Vault`, `SGPA`, `Mod`)
-- `src/lib/three/avatar-builder.ts` — Articulated Male/Female 3D avatar builder (styled hair, hoodie, backpack, sneakers, glasses/headphones, speaking halo) + idle/walk/seated procedural animations
-- `src/lib/three/library-layout.ts` — Hall bounds, 4 study table specs (`table-1`..`table-4`), 16 seat anchors, and AABB collision solver
+- `src/lib/three/humanoid-loader.ts` — Loads the rigged Male/Female GLB avatars, plays idle/walk/jog/climb clips, and holds the seated leg pose and seat drop
+- `src/lib/three/library-architecture.ts` — Floors, hall bounds, staircases, doors, study tables and seat anchors, seat facing, and movement/collision
 - `src/lib/three/library-themes.ts` — 3D lighting, skybox, fog, desk-lamp color, particle mode, and hex-grid configs for all 8 themes
 - `src/lib/sfx-engine.ts` — Action-triggered Web Audio API sound effects (footsteps, chair slide/stand, table join chime, UI clicks, and Pomodoro bell)
 - `src/lib/world-sync.ts` — Real-time multi-tab (`BroadcastChannel`) + optional Supabase Realtime 3D player position/state sync
@@ -65,6 +67,6 @@
 All checks ran cleanly after the final edit:
 - **Typecheck (`npm.cmd run typecheck`):** Passed (`0` errors)
 - **Lint (`npm.cmd run lint`):** Passed (`0` errors, `0` warnings)
-- **Unit Tests (`npm.cmd test` — Vitest):** `5` test files, `17` tests passed (`room`, `voice`, `middleware`, `planner`, `flagship`)
+- **Unit Tests (`npm.cmd test` — Vitest):** `12` test files, `59` tests passed (Dec 2026 review)
 - **Production Build (`npm.cmd run build`):** Passed (all routes `/`, `/common-room`, `/dashboard`, `/room/[code]`, `/api/moderate`, `/auth/callback` compiled cleanly)
 - **Playwright E2E (`npx.cmd playwright test --reporter=list`):** `1 passed (2.6m)` with `0` console errors and `0` page errors; verified 3D login & avatar creator, WASD movement, `[E]` sitting, table chat, 3D theme switching, SGPA drawer, multi-tab sync, AI auto-disqualification/reinstatement, and `1440x900` screenshots in `audit-screenshots/3d-library/`.
