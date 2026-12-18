@@ -23,6 +23,8 @@ const ALLOWED_BOOK_HOSTS = new Set([
   'www3.nd.edu',
 ]);
 
+const PDF_CONTENT_TYPES = new Set(['application/pdf', 'application/x-pdf', 'application/octet-stream']);
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const target = searchParams.get('url');
@@ -55,6 +57,19 @@ export async function GET(request: Request) {
       signal: AbortSignal.timeout(12_000),
     });
 
+    // Redirects are followed, so check where we ended up, not just where we started.
+    let finalHost = parsed.hostname;
+    try {
+      const finalUrl = new URL(upstream.url || parsed.toString());
+      if (finalUrl.protocol !== 'https:') finalHost = '';
+      else finalHost = finalUrl.hostname;
+    } catch {
+      finalHost = '';
+    }
+    if (!ALLOWED_BOOK_HOSTS.has(finalHost)) {
+      return NextResponse.json({ error: 'Redirected off the open-license allowlist' }, { status: 403 });
+    }
+
     if (!upstream.ok && upstream.status !== 206) {
       return NextResponse.json(
         { error: `Upstream returned ${upstream.status}` },
@@ -62,9 +77,18 @@ export async function GET(request: Request) {
       );
     }
 
+    // The reader only loads PDFs. Several allowlisted hosts also serve personal pages
+    // (~user directories), so never relay HTML or scripts onto this site's origin.
+    const upstreamType = (upstream.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
+    if (upstreamType && !PDF_CONTENT_TYPES.has(upstreamType)) {
+      return NextResponse.json({ error: 'Textbook proxy only serves PDFs' }, { status: 415 });
+    }
+
     const headers = new Headers();
+    headers.set('Content-Type', 'application/pdf');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Content-Security-Policy', "sandbox; default-src 'none'");
     const copyKeys = [
-      'content-type',
       'content-length',
       'content-range',
       'accept-ranges',

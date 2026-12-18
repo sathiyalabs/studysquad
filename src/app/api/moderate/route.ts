@@ -1,12 +1,30 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { classifyTextLocally } from '@/lib/ai-moderation';
+import {
+  CAMPUS_SESSION_COOKIE,
+  isLocalhostRequest,
+  verifyCampusSessionToken,
+} from '@/lib/campus-otp';
 
 const ModerateBodySchema = z.object({
   text: z.string().max(4000),
 });
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  // Only signed-in students reach the chat that calls this, and the Gemini key is paid,
+  // so refuse anonymous callers instead of classifying text for anyone on the internet.
+  const session = await verifyCampusSessionToken(
+    request.cookies.get(CAMPUS_SESSION_COOKIE)?.value,
+    isLocalhostRequest(request)
+  );
+  if (!session) {
+    return NextResponse.json(
+      { flagged: false, reason: 'unauthenticated', confidence: 0 },
+      { status: 401 }
+    );
+  }
+
   try {
     const json = await request.json();
     const parsed = ModerateBodySchema.safeParse(json);

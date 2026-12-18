@@ -40,6 +40,10 @@ export interface HumanoidInstance {
     rightFoot?: THREE.Object3D;
   };
   baseHipsY: number | null;
+  /** How far the model drops when seated so the bent legs' shoe soles touch the floor. */
+  seatedDropY: number;
+  /** 0 when standing, 1 when fully seated; eases between the two. */
+  seatedBlend: number;
   speakingHalo: THREE.Mesh;
   perfumeMist: THREE.Points;
   perfumeMistUntil: number;
@@ -60,6 +64,90 @@ function getLoader(): GLTFLoader {
   draco.setDecoderPath('/draco/');
   loader.setDRACOLoader(draco);
   return loader;
+}
+
+export const SEATED_UPPER_LEG_PITCH = -1.36;
+export const SEATED_LOWER_LEG_PITCH = -1.32;
+export const DEFAULT_SEATED_DROP_Y = 0.36;
+/** Top of the library chair cushion above the floor (chair placed at +0.45, cushion top at +0.052). */
+export const SEAT_SURFACE_HEIGHT = 0.502;
+/** How far a seated body may press into the cushion. */
+const SEAT_CUSHION_SINK = 0.02;
+/** Half-size of the cushion footprint in the avatar's local frame. */
+const SEAT_HALF_WIDTH = 0.2;
+const SEAT_HALF_DEPTH = 0.19;
+
+type LegBones = Pick<HumanoidInstance['bones'], 'leftUpLeg' | 'rightUpLeg' | 'leftLeg' | 'rightLeg'>;
+
+/**
+ * Bends the legs into the seated pose: thighs forward, shins down toward the floor.
+ * The animation mixer rewrites these bones every frame, so this must run after
+ * mixer.update() with the full blend weight (0 = mixer pose, 1 = seated pose).
+ */
+export function applySeatedLegPose(bones: LegBones, weight: number): void {
+  if (!(weight > 0)) return;
+  const w = Math.min(1, weight);
+  for (const bone of [bones.leftUpLeg, bones.rightUpLeg]) {
+    if (bone) bone.rotation.x = THREE.MathUtils.lerp(bone.rotation.x, SEATED_UPPER_LEG_PITCH, w);
+  }
+  for (const bone of [bones.leftLeg, bones.rightLeg]) {
+    if (bone) bone.rotation.x = THREE.MathUtils.lerp(bone.rotation.x, SEATED_LOWER_LEG_PITCH, w);
+  }
+}
+
+function updateSkeletons(model: THREE.Object3D): void {
+  model.updateMatrixWorld(true);
+  model.traverse((obj) => {
+    if (obj instanceof THREE.SkinnedMesh) obj.skeleton.update();
+  });
+}
+
+/**
+ * Measures how far the grounded model can drop into the seated pose without clipping:
+ * the shoe soles must stay on or above the floor and the body over the cushion must not
+ * press into it by more than a soft-cushion allowance. Taking the smaller drop means the
+ * feet may hover a little on a high seat, but nothing passes through the chair or floor.
+ */
+export function measureSeatedDropY(model: THREE.Object3D, bones: LegBones): number {
+  const legs = [bones.leftUpLeg, bones.rightUpLeg, bones.leftLeg, bones.rightLeg].filter(
+    (bone): bone is THREE.Object3D => Boolean(bone)
+  );
+  if (legs.length < 4) return DEFAULT_SEATED_DROP_Y;
+
+  const saved = legs.map((bone) => bone.quaternion.clone());
+  applySeatedLegPose(bones, 1);
+  updateSkeletons(model);
+
+  const inverseModel = new THREE.Matrix4().copy(model.parent?.matrixWorld ?? new THREE.Matrix4()).invert();
+  const vertex = new THREE.Vector3();
+  let lowest = Infinity;
+  let lowestOverSeat = Infinity;
+  model.traverse((obj) => {
+    if (!(obj instanceof THREE.SkinnedMesh) || !obj.visible) return;
+    const position = obj.geometry.getAttribute('position');
+    if (!position) return;
+    for (let index = 0; index < position.count; index++) {
+      obj.getVertexPosition(index, vertex);
+      vertex.applyMatrix4(obj.matrixWorld).applyMatrix4(inverseModel);
+      if (vertex.y < lowest) lowest = vertex.y;
+      if (
+        Math.abs(vertex.x) < SEAT_HALF_WIDTH &&
+        Math.abs(vertex.z) < SEAT_HALF_DEPTH &&
+        vertex.y < lowestOverSeat
+      ) {
+        lowestOverSeat = vertex.y;
+      }
+    }
+  });
+
+  legs.forEach((bone, index) => bone.quaternion.copy(saved[index]!));
+  updateSkeletons(model);
+
+  if (!Number.isFinite(lowest) || lowest <= 0 || lowest >= 1) return DEFAULT_SEATED_DROP_Y;
+  const seatDrop = Number.isFinite(lowestOverSeat)
+    ? lowestOverSeat - (SEAT_SURFACE_HEIGHT - SEAT_CUSHION_SINK)
+    : lowest;
+  return Math.max(0, Math.min(lowest, seatDrop));
 }
 
 /**
@@ -387,6 +475,7 @@ export async function createHumanoidInstance(
   cloned.updateMatrixWorld(true);
 
   const baseHipsY = bones.hips ? bones.hips.position.y : null;
+  const seatedDropY = measureSeatedDropY(cloned, bones);
 
   // Crisp flat ring around overhead nameplate region only when actively speaking (hidden otherwise)
   const speakingHalo = new THREE.Mesh(
@@ -478,6 +567,8 @@ export async function createHumanoidInstance(
     activeActionName: actions.idle ? 'idle' : null,
     bones,
     baseHipsY,
+    seatedDropY,
+    seatedBlend: 0,
     speakingHalo,
     perfumeMist,
     perfumeMistUntil: 0,
@@ -580,24 +671,12 @@ export function updateHumanoidAnimation(
     bankBlend
   );
 
-  // Seated study posture only overrides leg pitch when no active locomotion gait plays
-  if (state === 'seated') {
-    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, -0.36, poseBlend);
-    if (inst.bones.leftUpLeg) {
-      inst.bones.leftUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftUpLeg.rotation.x, -1.36, poseBlend);
-    }
-    if (inst.bones.rightUpLeg) {
-      inst.bones.rightUpLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightUpLeg.rotation.x, -1.36, poseBlend);
-    }
-    if (inst.bones.leftLeg) {
-      inst.bones.leftLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.leftLeg.rotation.x, 1.32, poseBlend);
-    }
-    if (inst.bones.rightLeg) {
-      inst.bones.rightLeg.rotation.x = THREE.MathUtils.lerp(inst.bones.rightLeg.rotation.x, 1.32, poseBlend);
-    }
-  } else {
-    inst.modelGroup.position.y = THREE.MathUtils.lerp(inst.modelGroup.position.y, 0, poseBlend);
-  }
+  // Seated study posture. The idle clip keys the leg bones, so the mixer resets them every
+  // frame; blend from that pose with the accumulated weight so the seated pose actually holds.
+  inst.seatedBlend = THREE.MathUtils.lerp(inst.seatedBlend, state === 'seated' ? 1 : 0, poseBlend);
+  if (inst.seatedBlend < 0.001) inst.seatedBlend = 0;
+  inst.modelGroup.position.y = -inst.seatedDropY * inst.seatedBlend;
+  applySeatedLegPose(inst.bones, inst.seatedBlend);
 
   // Speaking Halo
   const haloMat = inst.speakingHalo.material as THREE.MeshBasicMaterial;

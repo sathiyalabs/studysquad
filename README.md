@@ -29,6 +29,8 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'
 
 Gmail SMTP is used first; `RESEND_API_KEY` and optionally `RESEND_FROM_EMAIL` can be set as a fallback. Production requires a configured mail provider and session secret.
 
+Set `GEMINI_API_KEY` to add Gemini classification to `/api/moderate`; without it only the built-in word filter runs.
+
 Supabase Realtime is optional. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to enable cross-device synchronization; local tabs synchronize without them.
 
 ## Verification
