@@ -40,23 +40,32 @@ const PRESETS = [
   { label: 'C Pointers', url: 'https://www.youtube.com/watch?v=zuegQmMdy8M' },
 ];
 
+const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
+
+/**
+ * Returns the 11-character video id, or null. The URL can arrive from another player over
+ * the table sync channel, so only a real YouTube host and a well-formed id are accepted;
+ * anything else could steer the embed to another YouTube path.
+ */
 export function extractYoutubeId(rawUrl: string | null): string | null {
   if (!rawUrl) return null;
+  let candidate: string | null = null;
   try {
     const parsed = new URL(rawUrl.trim());
-    if (parsed.hostname.includes('youtu.be')) {
-      return parsed.pathname.slice(1) || null;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'youtu.be') {
+      candidate = parsed.pathname.slice(1).split('/')[0] ?? null;
+    } else if (YOUTUBE_HOSTS.has(host)) {
+      candidate = parsed.pathname.startsWith('/embed/')
+        ? parsed.pathname.slice('/embed/'.length).split('/')[0] ?? null
+        : parsed.searchParams.get('v');
     }
-    if (parsed.hostname.includes('youtube.com')) {
-      if (parsed.pathname.startsWith('/embed/')) {
-        return parsed.pathname.replace('/embed/', '').split('/')[0] || null;
-      }
-      return parsed.searchParams.get('v');
-    }
-    return null;
   } catch {
     return null;
   }
+  return candidate && YOUTUBE_VIDEO_ID.test(candidate) ? candidate : null;
 }
 
 export function StudyDock({
