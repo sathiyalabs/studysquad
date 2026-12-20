@@ -92,7 +92,7 @@ export function DailyPlanPanel({
               </>
             ) : (
               <>
-                <Plus className="h-3.5 w-3.5" strokeWidth={1.6} /> Add Task
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.6} /> Add task
               </>
             )}
           </button>
@@ -167,7 +167,7 @@ export function DailyPlanPanel({
         <div className="divide-y divide-white/[0.06]">
           {plan.tasks_json.length === 0 ? (
             <div className="py-12 text-center text-xs text-white/45">
-              No tasks scheduled for today. Click + Add Task above.
+              Nothing planned for today yet. Add a task to start.
             </div>
           ) : (
             plan.tasks_json.map((task) => (

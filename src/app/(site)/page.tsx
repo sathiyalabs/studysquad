@@ -7,7 +7,7 @@ import { LIBRARY_RESOURCES, getResourceById } from '@/config/library-catalog';
 import { ResourceCard } from '@/components/library/ResourceCard';
 import { Lozenge, WovenBand } from '@/components/site/WovenBand';
 import libraryShot from '../../../public/media/library-hall.webp';
-import seatedShot from '../../../public/media/film-seated.webp';
+import seatedShot from '../../../public/media/hall-table.webp';
 import overviewShot from '../../../public/media/app-overview.webp';
 import sgpaShot from '../../../public/media/app-grades.webp';
 import posterShot from '../../../public/media/film-poster.webp';
@@ -20,7 +20,7 @@ const FEATURES = [
     body: 'Walk through a calm 3D study hall and sit at a four-seat table. Your voice only reaches the people at your table, and everyone shares one focus timer.',
     points: ['Quiet four-seat tables', 'Voice stays at your table', 'Shared Pomodoro timer'],
     image: seatedShot,
-    alt: 'A student seated at a study table in the StudySquad 3D library, with a 25-minute focus timer at the bottom.',
+    alt: 'A student walks up to Table 2 in the StudySquad 3D library, with bookcases and tall windows behind and the table labels and minimap on screen.',
   },
   {
     icon: CalendarClock,
@@ -29,7 +29,7 @@ const FEATURES = [
     body: 'Add your exams and the days count down by themselves. Track each subject unit by unit, and plan what to study today.',
     points: ['Exam countdowns', 'Unit-by-unit syllabus tracker', 'Daily study plan'],
     image: overviewShot,
-    alt: 'The StudySquad overview with a 9-day countdown to a Data Structures exam, today’s focus list and four upcoming exams.',
+    alt: 'Your desk in StudySquad with sample data: a 9-day countdown to a Data Structures exam, today’s focus list and four upcoming exams.',
   },
   {
     icon: Calculator,
@@ -38,7 +38,7 @@ const FEATURES = [
     body: 'Enter your internal marks and see the end-semester score you need for the grade you want. Change the courses, credits and weights to match your college.',
     points: ['Works on a 10-point or 4-point scale', 'Editable courses and weights', 'Shows the marks you still need'],
     image: sgpaShot,
-    alt: 'The StudySquad grade predictor with a sample course list, internal marks and the end-semester score each course needs.',
+    alt: 'The StudySquad grade predictor with a sample first-year course list, internal marks and the end-semester score each course needs.',
   },
 ] as const;
 

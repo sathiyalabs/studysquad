@@ -239,7 +239,7 @@ export function SgpaPredictor() {
                 <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12">
                   <div className="lg:col-span-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-[var(--accent-primary)]">{course.code}</span>
+                      <span className="font-mono text-xs font-semibold text-amber-400">{course.code}</span>
                       <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[12.5px] text-zinc-300">
                         {course.credits} credits
                       </span>
