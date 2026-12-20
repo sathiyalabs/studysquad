@@ -75,8 +75,8 @@ export function AvatarPreview3D({
     pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 20);
-    camera.position.set(0, 1.04, 3.28);
-    camera.lookAt(0, 0.85, 0);
+    camera.position.set(0, 0.98, 3.75);
+    camera.lookAt(0, 0.88, 0);
 
     const hemi = new THREE.HemisphereLight(0xfff5e4, 0x5c4738, 1.15);
     scene.add(hemi);
@@ -210,7 +210,7 @@ export function AvatarPreview3D({
     <div
       ref={containerRef}
       data-testid="avatar-preview-3d"
-      className="h-72 w-full overflow-hidden rounded-2xl border border-[#DFD5C3]/70 bg-gradient-to-b from-[#EDE6D8]/45 via-[#E4DAC7]/25 to-[#D9CEB8]/55"
+      className="h-72 w-full overflow-hidden rounded-xl border border-[#d5d9e2] bg-[radial-gradient(ellipse_at_50%_85%,#fbefd5_0%,#eef0f5_55%,#e1e5ee_100%)]"
     />
   );
 }

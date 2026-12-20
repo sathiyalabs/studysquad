@@ -281,7 +281,7 @@ export function LibraryMinimap({
         ctx.lineWidth = 1;
         ctx.strokeRect(stl.cx, stl.cy, sw, shH);
 
-        const colors = ['#1D2F47', '#7C2D22', '#1C3D2E', '#C8A464'];
+        const colors = ['#1D2F47', '#7C2D22', '#1C3D2E', '#D9A441'];
         for (let k = 0; k < 5; k++) {
           ctx.fillStyle = colors[k % colors.length];
           ctx.fillRect(stl.cx + 1, stl.cy + 2 + k * ((shH - 4) / 5), Math.max(2, sw - 2), 1.8);
@@ -479,7 +479,7 @@ export function LibraryMinimap({
     <div
       data-testid="gta-minimap"
       data-floor={floorSpec.label}
-      className="pointer-events-auto fixed bottom-4 left-14 z-30 origin-bottom-left overflow-hidden max-sm:left-3 max-sm:scale-[0.72] rounded-2xl border border-[#C8A464]/28 bg-zinc-950/92 shadow-2xl backdrop-blur-md"
+      className="pointer-events-auto fixed bottom-4 left-14 z-30 origin-bottom-left overflow-hidden max-sm:left-3 max-sm:scale-[0.72] rounded-2xl border border-[#D9A441]/28 bg-zinc-950/92 shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center justify-between border-b border-white/10 px-2.5 py-1.5">
         <div className="flex items-center gap-1.5">

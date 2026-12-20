@@ -42,6 +42,18 @@ export const HAIR_STYLE_OPTIONS: StyleOption<HairStyleId>[] = [
   { id: 'voluminous-curls', label: 'Voluminous Curls', detail: 'Rich textured halo curls', gender: 'female' },
 ];
 
+/**
+ * Skin tones, applied as a tint over the character's skin texture so the cast can look like
+ * the students who use it. Light leaves the texture as it is.
+ */
+export const SKIN_TONE_SWATCHES = [
+  { id: 'light', label: 'Light', hex: '#FFFFFF' },
+  { id: 'wheatish', label: 'Wheatish', hex: '#EECBA8' },
+  { id: 'medium', label: 'Medium', hex: '#D6A57D' },
+  { id: 'brown', label: 'Brown', hex: '#B07A52' },
+  { id: 'deep', label: 'Deep', hex: '#845838' },
+] as const;
+
 export const HAIR_COLOR_SWATCHES = [
   { id: 'espresso', label: 'Obsidian Espresso', hex: '#1B1817' },
   { id: 'walnut', label: 'Dark Walnut', hex: '#3B261C' },
@@ -500,6 +512,7 @@ export function getAvatarAppearanceKey(config: AvatarConfig): string {
   const r = resolveAvatarAppearance(config);
   return [
     config.gender,
+    config.skinTone ?? '',
     r.outfitSpec.id,
     r.hairStyleId,
     r.hairColorHex,

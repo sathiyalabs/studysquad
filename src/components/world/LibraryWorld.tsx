@@ -3763,7 +3763,7 @@ export function LibraryWorld({
               type="button"
               data-testid="vehicle-interact-btn"
               onClick={() => attemptInteractE(null)}
-              className="flex items-center gap-2 rounded-2xl border border-[#D4AF6E]/50 bg-[var(--panel-deep)]/90 px-4 py-2.5 text-xs font-semibold text-[#FAF5EE] shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
+              className="flex items-center gap-2 rounded-2xl border border-[#E8A831]/50 bg-[var(--panel-deep)]/90 px-4 py-2.5 text-xs font-semibold text-[#FAF5EE] shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
             >
               <kbd className="rounded-md border border-white/30 bg-white/15 px-1.5 py-0.5 font-mono text-[12.5px]">
                 E

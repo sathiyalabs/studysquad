@@ -868,28 +868,30 @@ export function createBookSpineAtlasTexture(anisotropy = 4): THREE.CanvasTexture
     ctx.fillStyle = '#EFE7D6';
     ctx.fillRect(x + 24, y, 8, cellH);
 
+    // Gilt bands and a small lozenge, like a cloth binding. No lettering: at shelf distance it
+    // would only be a smudge, so titles are shown as real text in the shelf picker instead.
+    ctx.fillStyle = '#D9A441';
+    ctx.fillRect(x + 1, y + 3, 22, 1.5);
+    ctx.fillRect(x + 1, y + 6, 22, 0.8);
+    ctx.fillRect(x + 1, y + cellH - 7, 22, 0.8);
+    ctx.fillRect(x + 1, y + cellH - 4.5, 22, 1.5);
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y + 11);
+    ctx.lineTo(x + 15.5, y + 15.5);
+    ctx.lineTo(x + 12, y + 20);
+    ctx.lineTo(x + 8.5, y + 15.5);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = book.accentColor;
-    ctx.fillRect(x + 2, y + 3, 20, 2);
-    ctx.fillRect(x + 2, y + cellH - 8, 20, 1.5);
-    ctx.fillStyle = '#F7F3EA';
-    ctx.fillRect(x + 4, y + cellH - 6, 16, 4);
-
-    ctx.save();
-    ctx.translate(x + 12, y + 14);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#FAF6ED';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const rawLabel = book.shortSpineTitle;
-    let fontSize = 4.6;
-    ctx.font = `bold ${fontSize}px sans-serif`;
-    const measured = ctx.measureText(rawLabel).width;
-    if (measured > 20) {
-      fontSize = Math.max(2.6, (20 / measured) * fontSize);
-      ctx.font = `bold ${fontSize.toFixed(2)}px sans-serif`;
-    }
-    ctx.fillText(rawLabel, 0, 0);
-    ctx.restore();
+    ctx.fillRect(x + 4, y + 23, 16, 2.5);
+    // Soft shading across the rounded spine.
+    const shade = ctx.createLinearGradient(x, 0, x + 24, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.28)');
+    shade.addColorStop(0.35, 'rgba(255,255,255,0.06)');
+    shade.addColorStop(0.7, 'rgba(0,0,0,0.04)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(x, y, 24, cellH);
   }
 
   const tex = finishTexture(c, true, 1, 1, anisotropy, true);

@@ -924,7 +924,7 @@ export function PlayableLibraryHall({
                   setTimeout(() => setCopiedCode(false), 1400);
                 }}
                 title="Copy the room code to invite friends"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[12.5px] text-[#D4AF6E] hover:bg-white/15 tabular-nums"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[12.5px] text-[#E8A831] hover:bg-white/15 tabular-nums"
               >
                 {roomCode}
                 {copiedCode ? (
@@ -947,7 +947,7 @@ export function PlayableLibraryHall({
                   type="button"
                   data-testid="open-held-book-btn"
                   onClick={() => setReaderOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8A464]/45 bg-[#C8A464]/20 px-2 py-0.5 text-[12.5px] font-medium text-[#E5C98E] hover:bg-[#C8A464]/30"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D9A441]/45 bg-[#D9A441]/20 px-2 py-0.5 text-[12.5px] font-medium text-[#F0C46A] hover:bg-[#D9A441]/30"
                 >
                   <BookOpen className="h-3 w-3" />
                   Read Book
@@ -965,7 +965,7 @@ export function PlayableLibraryHall({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'syllabus'
-                    ? 'border-[#C8A464]/50 bg-white/15 text-white'
+                    ? 'border-[#D9A441]/50 bg-white/15 text-white'
                     : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/85 hover:text-white'
                 }`}
               >
@@ -981,7 +981,7 @@ export function PlayableLibraryHall({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'sgpa'
-                    ? 'border-[#C8A464]/50 bg-white/15 text-white'
+                    ? 'border-[#D9A441]/50 bg-white/15 text-white'
                     : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/85 hover:text-white'
                 }`}
               >
@@ -1003,7 +1003,7 @@ export function PlayableLibraryHall({
                   type="button"
                   onClick={() => setActiveDrawer((d) => (d === 'mod' ? null : 'mod'))}
                   title="Reports to review"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C8A464]/45 bg-[#C8A464]/20 px-2.5 py-1.5 text-xs font-medium text-[#E5C98E] backdrop-blur-md transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D9A441]/45 bg-[#D9A441]/20 px-2.5 py-1.5 text-xs font-medium text-[#F0C46A] backdrop-blur-md transition"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
                   <span className="hidden lg:inline">Reports ({incidents.length})</span>

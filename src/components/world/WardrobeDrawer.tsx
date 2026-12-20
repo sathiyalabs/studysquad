@@ -8,6 +8,7 @@ import {
   BLAZER_STYLE_OPTIONS,
   FABRIC_WEAVE_OPTIONS,
   HAIR_COLOR_SWATCHES,
+  SKIN_TONE_SWATCHES,
   HAIR_STYLE_OPTIONS,
   LUXURY_OUTFITS,
   LUXURY_PERFUMES,
@@ -32,8 +33,8 @@ interface WardrobeDrawerProps {
 }
 
 const TABS: { id: WardrobeTab; label: string }[] = [
-  { id: 'outfits', label: '10 Brands' },
-  { id: 'hair', label: 'Hair' },
+  { id: 'outfits', label: 'Outfits' },
+  { id: 'hair', label: 'Skin and hair' },
   { id: 'shirt', label: 'Shirt' },
   { id: 'blazer', label: 'Blazer' },
   { id: 'pants', label: 'Pants' },
@@ -174,8 +175,37 @@ export function WardrobeDrawer({
             {tab === 'hair' && (
               <div className="space-y-3">
                 <div>
+                  <p className="mb-1.5 text-[12.5px] font-semibold text-white/70">Skin tone</p>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Skin tone">
+                    {SKIN_TONE_SWATCHES.map((sw) => {
+                      const active = (avatar.skinTone ?? '#FFFFFF').toLowerCase() === sw.hex.toLowerCase();
+                      return (
+                        <button
+                          key={sw.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            sfx.playUiClick();
+                            onUpdateAvatar({ skinTone: sw.hex });
+                          }}
+                          className={`flex min-h-10 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12.5px] ${
+                            active ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-white/12 bg-black/35 text-white/75'
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full border border-white/30"
+                            style={{ background: `linear-gradient(135deg, #f3d6bd, #f3d6bd) , ${sw.hex}`, backgroundBlendMode: 'multiply' }}
+                          />
+                          {sw.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
                   <p className="mb-1.5 text-[12px] font-semibold text-white/55">
-                    Hair Shade
+                    Hair colour
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {HAIR_COLOR_SWATCHES.map((sw) => {

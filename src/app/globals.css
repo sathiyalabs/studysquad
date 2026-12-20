@@ -426,6 +426,12 @@ html[data-surface='night'] {
   --color-rose-300: #e4968b;
   --color-rose-400: #d76f61;
 }
+.night-vars .glass-panel {
+  background: rgba(28, 39, 71, 0.96);
+  border-color: rgba(233, 223, 203, 0.16);
+  backdrop-filter: none;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
+}
 html[data-surface='night'] .motif-campus-grid {
   background-image: none;
 }

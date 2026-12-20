@@ -202,6 +202,21 @@ export function applyWardrobeToHumanoid(
       });
     };
 
+    // Skin tone: tint the head and body skin. Clone the material first, because cloned
+    // characters share materials with the template.
+    if (lower === 'wolf3d_head' || lower === 'wolf3d_body') {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const tinted = mats.map((m) => {
+        if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+        const own = m.userData.__skinOwned === true ? m : m.clone();
+        own.userData.__skinOwned = true;
+        own.userData.__isSharedPbr = true;
+        own.color.set(cfg.skinTone && /^#[0-9a-f]{6}$/i.test(cfg.skinTone) ? cfg.skinTone : '#FFFFFF');
+        return own;
+      });
+      obj.material = Array.isArray(obj.material) ? tinted : tinted[0];
+    }
+
     if (lower.includes('outfit_top')) {
       disposeOldMat(obj.material);
       obj.material = makePhysicalClothMat(effectiveTopHex, anisotropy, matTopRough, 0.35);

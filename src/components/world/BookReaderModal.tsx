@@ -66,11 +66,11 @@ export function ShelfBookPickerModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-3xl rounded-2xl border border-[#C8A464]/30 bg-[var(--panel-deep)]/96 text-[#F5EFE6] shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl rounded-2xl border border-[#D9A441]/30 bg-[var(--panel-deep)]/96 text-[#F5EFE6] shadow-2xl overflow-hidden"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#141720]">
           <div>
-            <div className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#C8A464]">
+            <div className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#D9A441]">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Global Engineering Stack · Open Catalog</span>
             </div>
@@ -96,7 +96,7 @@ export function ShelfBookPickerModal({
               <div
                 key={book.id}
                 data-testid={`shelf-book-card-${book.id}`}
-                className="flex gap-3.5 p-3.5 rounded-xl border border-white/10 bg-[#151821] hover:border-[#C8A464]/45 transition-colors"
+                className="flex gap-3.5 p-3.5 rounded-xl border border-white/10 bg-[#151821] hover:border-[#D9A441]/45 transition-colors"
               >
                 {/* Academic Cloth/Leather Spine Swatch */}
                 <div
@@ -119,7 +119,7 @@ export function ShelfBookPickerModal({
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-white/8 text-[#D4AF6E]">
+                      <span className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-white/8 text-[#E8A831]">
                         {book.courseCode}
                       </span>
                       <span className="text-[12px] font-mono text-white/55 tabular-nums">
@@ -149,7 +149,7 @@ export function ShelfBookPickerModal({
                         href={book.opacUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[12.5px] text-white/55 hover:text-[#D4AF6E]"
+                        className="inline-flex items-center gap-1 text-[12.5px] text-white/55 hover:text-[#E8A831]"
                       >
                         Source
                         <ExternalLink className="w-2.5 h-2.5" />
@@ -162,7 +162,7 @@ export function ShelfBookPickerModal({
                           <button
                             type="button"
                             onClick={() => onOpenReader(book)}
-                            className="px-2.5 py-1 rounded-md text-xs font-medium bg-[#D4AF6E] text-[#14100C] hover:bg-[#E2C58E] transition-colors"
+                            className="px-2.5 py-1 rounded-md text-xs font-medium bg-[#E8A831] text-[#14100C] hover:bg-[#F0C46A] transition-colors"
                           >
                             Read
                           </button>
@@ -180,7 +180,7 @@ export function ShelfBookPickerModal({
                           disabled={heldByOther}
                           data-testid={`take-book-${book.id}`}
                           onClick={() => onPickupBook(book)}
-                          className="px-3 py-1 rounded-md text-xs font-medium bg-[#D4AF6E] text-[#14100C] hover:bg-[#E2C58E] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="px-3 py-1 rounded-md text-xs font-medium bg-[#E8A831] text-[#14100C] hover:bg-[#F0C46A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           Take Book
                         </button>
@@ -468,11 +468,11 @@ export function BookReaderModal({
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/94 text-[#F5EFE6]">
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-3 h-7 rounded-sm border border-[#C8A464]/50 shrink-0"
+              className="w-3 h-7 rounded-sm border border-[#D9A441]/50 shrink-0"
               style={{ backgroundColor: book.spineColor }}
             />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#D4AF6E]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E8A831]">
                 <span className="font-mono">{book.courseCode}</span>
                 <span>·</span>
                 <span>{book.department}</span>
@@ -482,7 +482,7 @@ export function BookReaderModal({
                   href={book.opacUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#D4AF6E]"
+                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#E8A831]"
                 >
                   Source
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -491,7 +491,7 @@ export function BookReaderModal({
                   href={book.nptelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#D4AF6E]"
+                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#E8A831]"
                 >
                   Licence and details
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -534,7 +534,7 @@ export function BookReaderModal({
               }
               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-white/15 bg-white/6 text-white/80 hover:bg-white/12"
             >
-              <ZoomIn className="w-3.5 h-3.5 text-[#D4AF6E]" />
+              <ZoomIn className="w-3.5 h-3.5 text-[#E8A831]" />
               {zoomMode === 'fit' ? 'Fit' : `${zoomMode}%`}
             </button>
             <button
@@ -543,7 +543,7 @@ export function BookReaderModal({
               onClick={() => setTocOpen((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition-colors ${
                 tocOpen
-                  ? 'border-[#C8A464]/60 bg-[#C8A464]/20 text-[#E5C98E]'
+                  ? 'border-[#D9A441]/60 bg-[#D9A441]/20 text-[#F0C46A]'
                   : 'border-white/15 bg-white/6 text-white/80 hover:bg-white/12'
               }`}
             >
@@ -551,7 +551,7 @@ export function BookReaderModal({
               Contents
             </button>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/8 text-white/80 font-mono tabular-nums">
-              <Clock className="w-3.5 h-3.5 text-[#D4AF6E]" />
+              <Clock className="w-3.5 h-3.5 text-[#E8A831]" />
               {remMin}:{remSec.toString().padStart(2, '0')}
             </span>
             <button
@@ -579,7 +579,7 @@ export function BookReaderModal({
                 data-testid="book-toc-sidebar"
               >
                 <div className="overflow-y-auto space-y-1.5 pr-1 max-h-[400px]">
-                  <p className="text-[12px] font-semibold text-[#C8A464] px-1">
+                  <p className="text-[12px] font-semibold text-[#D9A441] px-1">
                     Table of Contents
                   </p>
                   {toc.map((entry) => {
@@ -591,7 +591,7 @@ export function BookReaderModal({
                         onClick={() => jumpToPage(entry.startPage)}
                         className={`w-full text-left rounded-lg px-2.5 py-2 text-xs transition-colors ${
                           active
-                            ? 'bg-[#C8A464]/20 border border-[#C8A464]/45 text-[#F6E5C0]'
+                            ? 'bg-[#D9A441]/20 border border-[#D9A441]/45 text-[#F6E5C0]'
                             : 'bg-white/5 hover:bg-white/10 text-white/75'
                         }`}
                       >
@@ -876,7 +876,7 @@ export function BookReaderModal({
               data-testid="book-next-page"
               disabled={!canGoNext || isFlipping}
               onClick={() => handleTurnSpread('next')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D4AF6E] text-[#14100C] hover:bg-[#E2C58E] disabled:opacity-35 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E8A831] text-[#14100C] hover:bg-[#F0C46A] disabled:opacity-35 text-xs font-semibold transition-colors"
             >
               Next
               <ArrowRight className="w-3.5 h-3.5" />
@@ -885,7 +885,7 @@ export function BookReaderModal({
 
           {/* Interactive Page Scrubber Slider & Direct Page Input */}
           <div className="flex flex-1 min-w-[220px] max-w-md items-center gap-3">
-            <span className="font-mono text-xs text-[#D4AF6E] whitespace-nowrap tabular-nums" data-testid="book-page-indicator">
+            <span className="font-mono text-xs text-[#E8A831] whitespace-nowrap tabular-nums" data-testid="book-page-indicator">
               Page {readerMode === 'pdf' ? oddAnchor : leftPage.pageNumber} / {totalPages}
             </span>
             <input
@@ -895,7 +895,7 @@ export function BookReaderModal({
               max={totalPages}
               value={readerMode === 'pdf' ? oddAnchor : leftPage.pageNumber}
               onChange={(e) => jumpToPage(Number(e.target.value))}
-              className="flex-1 accent-[#D4AF6E] cursor-pointer"
+              className="flex-1 accent-[#E8A831] cursor-pointer"
             />
             <form
               className="flex items-center gap-1"
@@ -916,7 +916,7 @@ export function BookReaderModal({
                 onChange={(e) => setGotoInput(e.target.value)}
                 data-testid="book-goto-page-input"
                 placeholder="Go"
-                className="w-14 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-center font-mono text-xs text-white placeholder:text-white/40 focus:border-[#D4AF6E] focus:outline-none"
+                className="w-14 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-center font-mono text-xs text-white placeholder:text-white/40 focus:border-[#E8A831] focus:outline-none"
               />
             </form>
           </div>
@@ -929,7 +929,7 @@ export function BookReaderModal({
                 onPlaceOnDesk(book.id);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C8A464]/45 bg-[#C8A464]/14 text-[#E5C98E] hover:bg-[#C8A464]/22 text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9A441]/45 bg-[#D9A441]/14 text-[#F0C46A] hover:bg-[#D9A441]/22 text-xs font-medium transition-colors"
             >
               <MapPin className="w-3.5 h-3.5" />
               {isSeated ? 'Place on Desk' : 'Keep in Hand'}
