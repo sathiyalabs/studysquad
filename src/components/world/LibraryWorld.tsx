@@ -3433,7 +3433,6 @@ export function LibraryWorld({
               .filter((p) => p.floor === myFloor)
               .forEach((p) => {
                 const isSelf = p.id === lp.id;
-                const scent = p.avatar.perfumeId ? getPerfumeById(p.avatar.perfumeId) : null;
                 projVec.set(p.x, (p.y ?? 0) + 2.08, p.z).project(camera);
                 if (projVec.z < 1) {
                   nextLabels.push({
@@ -3441,7 +3440,7 @@ export function LibraryWorld({
                     x: Math.round((projVec.x * 0.5 + 0.5) * cw),
                     y: Math.round((-projVec.y * 0.5 + 0.5) * ch),
                     text: isSelf ? `${p.name} (You)` : p.name,
-                    subtext: scent ? scent.name : undefined,
+                    subtext: undefined,
                     isSpeaking: p.isSpeaking,
                     kind: 'player',
                   });

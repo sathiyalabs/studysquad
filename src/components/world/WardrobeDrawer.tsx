@@ -38,7 +38,6 @@ const TABS: { id: WardrobeTab; label: string }[] = [
   { id: 'blazer', label: 'Blazer' },
   { id: 'pants', label: 'Pants' },
   { id: 'shoes', label: 'Shoes' },
-  { id: 'fragrance', label: 'Scent' },
 ];
 
 export function WardrobeDrawer({
@@ -74,11 +73,11 @@ export function WardrobeDrawer({
               </div>
               <div>
                 <h2 className="font-display text-base font-semibold tracking-tight text-white">
-                  Luxury Style Studio
+                  Your look
                 </h2>
                 <p className="inline-flex items-center gap-1 text-[10px] text-emerald-300/90">
                   <ShieldCheck className="h-3 w-3" />
-                  Modest Campus Atelier · Full Outfits Only
+                  Campus outfits, hair and shoes
                 </p>
               </div>
             </div>

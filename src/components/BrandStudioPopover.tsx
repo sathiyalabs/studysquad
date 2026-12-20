@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, Palette, RotateCcw, Upload, X } from 'lucide-react';
+import { Check, ChevronDown, Palette, X } from 'lucide-react';
 import { TEMPLATE_CONFIG, THEME_CATALOG } from '@/config/template.config';
 import { useThemeStudio } from '@/components/ThemeProvider';
 
@@ -35,30 +35,15 @@ export function BrandLogoMonogram({ customLogoUrl }: { customLogoUrl: string | n
 }
 
 export function BrandStudioButton() {
-  const { themeId, theme, customLogoUrl, setThemeId, setCustomLogoUrl } =
-    useThemeStudio();
+  const { themeId, theme, setThemeId } = useThemeStudio();
   const [open, setOpen] = useState(false);
-  const [logoUrlInput, setLogoUrlInput] = useState('');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setCustomLogoUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
 
   return (
     <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Open Theme and Brand Studio"
+        aria-label="Change the look of the library"
         data-testid="brand-studio-btn"
         className="group flex items-center gap-2.5 rounded-2xl border border-white/14 bg-[var(--panel-deep)]/85 px-3 py-1.5 text-left shadow-xl backdrop-blur-md transition hover:border-white/30 hover:bg-[#141720]/90"
       >
@@ -70,7 +55,7 @@ export function BrandStudioButton() {
             boxShadow: `0 0 18px ${theme.accentPrimary}30`,
           }}
         >
-          <BrandLogoMonogram customLogoUrl={customLogoUrl} />
+          <BrandLogoMonogram customLogoUrl={null} />
         </div>
         <div className="hidden sm:block">
           <div className="flex items-center gap-2">
@@ -85,7 +70,7 @@ export function BrandStudioButton() {
                 color: theme.accentPrimary,
               }}
             >
-              Themes &amp; Logo
+              Theme
               <ChevronDown
                 className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`}
                 strokeWidth={1.75}
@@ -122,17 +107,17 @@ export function BrandStudioButton() {
                   />
                   <div>
                     <h3 className="font-display text-sm font-semibold text-white">
-                      Theme &amp; Brand Studio
+                      Look of the library
                     </h3>
                     <p className="text-[11px] text-zinc-400">
-                      {THEME_CATALOG.length} themes and your own logo
+                      {THEME_CATALOG.length} looks. Your choice stays on this device.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close theme studio"
+                  aria-label="Close the theme picker"
                   className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-4 w-4" strokeWidth={1.5} />
@@ -174,61 +159,6 @@ export function BrandStudioButton() {
                 })}
               </div>
 
-              {/* Custom Logo Upload / Paste */}
-              <div className="mt-4 border-t border-white/[0.08] pt-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-zinc-300">
-                    Custom Campus / Club Logo (PNG / SVG)
-                  </span>
-                  {customLogoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setCustomLogoUrl(null)}
-                      className="inline-flex items-center gap-1 text-[10px] text-rose-300 hover:underline"
-                    >
-                      <RotateCcw className="h-3 w-3" strokeWidth={1.5} />
-                      Reset Default
-                    </button>
-                  )}
-                </div>
-
-                <div className="mt-2 flex gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/svg+xml,image/jpeg,image/webp"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-medium text-white hover:border-white/25"
-                  >
-                    <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    Upload
-                  </button>
-                  <input
-                    type="url"
-                    value={logoUrlInput}
-                    onChange={(e) => setLogoUrlInput(e.target.value)}
-                    placeholder="Or paste logo image URL..."
-                    className="flex-1 rounded-xl border border-white/10 bg-black/40 px-2.5 py-1.5 text-[11px] text-white placeholder:text-zinc-500 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (logoUrlInput.trim()) {
-                        setCustomLogoUrl(logoUrlInput.trim());
-                        setLogoUrlInput('');
-                      }
-                    }}
-                    className="rounded-xl border border-white/10 bg-white/[0.08] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-white/15"
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
             </motion.div>
           </>
         )}

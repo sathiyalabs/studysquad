@@ -756,15 +756,6 @@ export function PlayableLibraryHall({
     setChapters([...db.chapters]);
   }
 
-  function handleToggleModerator() {
-    if (!profile) return;
-    const db = loadDemoDatabase();
-    const nextRole = isModerator ? 'student' : 'moderator';
-    db.profile = { ...db.profile, role: nextRole };
-    saveDemoDatabase(db);
-    setProfile(db.profile);
-    sfx.playUiClick();
-  }
 
   function handleSelectPreset(p: '25/5' | '50/10' | '90/15') {
     setPreset(p);
@@ -923,6 +914,7 @@ export function PlayableLibraryHall({
             {/* Top-Center: Room Name & Invite Code Pill */}
             <div className="pointer-events-auto hidden items-center gap-2.5 rounded-2xl border border-white/14 bg-[var(--panel-deep)]/84 px-3.5 py-1.5 backdrop-blur-md shadow-xl md:flex">
               <span className="text-xs font-semibold text-white">{roomTitle}</span>
+{!isCommonHall && (
               <button
                 type="button"
                 onClick={() => {
@@ -931,6 +923,7 @@ export function PlayableLibraryHall({
                   sfx.playUiClick();
                   setTimeout(() => setCopiedCode(false), 1400);
                 }}
+                title="Copy the room code to invite friends"
                 className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[11px] text-[#D4AF6E] hover:bg-white/15 tabular-nums"
               >
                 {roomCode}
@@ -940,6 +933,7 @@ export function PlayableLibraryHall({
                   <Copy className="h-3 w-3" />
                 )}
               </button>
+              )}
               <span
                 data-testid="online-count-badge"
                 data-online-count={onlineCount}
@@ -976,7 +970,7 @@ export function PlayableLibraryHall({
                 }`}
               >
                 <BookMarked className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span className="hidden sm:inline">Subjects &amp; Vault</span>
+                <span className="hidden sm:inline">Subjects</span>
               </button>
 
               <button
@@ -1004,23 +998,17 @@ export function PlayableLibraryHall({
                 </Link>
               )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isModerator) handleToggleModerator();
-                  setActiveDrawer((d) => (d === 'mod' ? null : 'mod'));
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition ${
-                  isModerator
-                    ? 'border-[#C8A464]/45 bg-[#C8A464]/20 text-[#E5C98E]'
-                    : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/80 hover:text-white'
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span className="hidden lg:inline">
-                  {isModerator ? `Mod (${incidents.length})` : 'Mod'}
-                </span>
-              </button>
+              {isModerator && (
+                <button
+                  type="button"
+                  onClick={() => setActiveDrawer((d) => (d === 'mod' ? null : 'mod'))}
+                  title="Reports to review"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#C8A464]/45 bg-[#C8A464]/20 px-2.5 py-1.5 text-xs font-medium text-[#E5C98E] backdrop-blur-md transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span className="hidden lg:inline">Reports ({incidents.length})</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1048,7 +1036,7 @@ export function PlayableLibraryHall({
                   }`}
                 />
                 <span>
-                  Graphics:{' '}
+                  <span className="hidden xl:inline">3D: </span>
                   <strong className="text-white">
                     {graphicsTier === 'ultra-lite'
                       ? 'Ultra-Lite'
@@ -1105,8 +1093,8 @@ export function PlayableLibraryHall({
           <button
             type="button"
             data-testid="wardrobe-floating-btn"
-            aria-label="Open Wardrobe & Fragrance Studio"
-            title="Luxury Wardrobe & Fragrance Studio"
+            aria-label="Change your character's look"
+            title="Change your character's look"
             onClick={() => {
               sfx.playUiClick();
               setActiveDrawer((d) => (d === 'wardrobe' ? null : 'wardrobe'));
@@ -1546,22 +1534,11 @@ export function PlayableLibraryHall({
 
               {activeDrawer === 'mod' && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/35 p-3">
-                    <span className="text-xs text-white/80">
-                      Moderator Role: <strong>{isModerator ? 'Active' : 'Student'}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleToggleModerator}
-                      className="rounded-xl border border-amber-400/40 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200"
-                    >
-                      {isModerator ? 'Disable Mod View' : 'Enable Mod View'}
-                    </button>
-                  </div>
+
 
                   {incidents.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-xs text-white/50">
-                      No AI toxicity incidents recorded.
+                      Nothing to review.
                     </div>
                   ) : (
                     incidents.map((inc) => (
