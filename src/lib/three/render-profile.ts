@@ -11,3 +11,13 @@ export function forceFullRendering(): boolean {
     return false;
   }
 }
+
+/** `?render=direct` keeps shadows but skips post-processing, to compare the two. */
+export function skipPostProcessing(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('render') === 'direct';
+  } catch {
+    return false;
+  }
+}

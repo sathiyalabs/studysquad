@@ -54,8 +54,17 @@ export function createPostFx(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
-  tier: GraphicsTier
+  tier: GraphicsTier,
+  options: { watchdog?: boolean } = {}
 ): PostFx | null {
+  const watchdog = options.watchdog ?? true;
+  // Review switch: ?fx=noao,nobloom,nograde turns single passes off to compare.
+  let fxOff = '';
+  try {
+    fxOff = new URLSearchParams(window.location.search).get('fx') ?? '';
+  } catch {
+    fxOff = '';
+  }
   const gl = renderer.getContext();
   const isWebGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
   if (!isWebGL2) return null;
@@ -79,7 +88,7 @@ export function createPostFx(
   ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
   composer.addPass(ao);
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.28, 0.6, 0.86);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.16, 0.35, 2.4);
   composer.addPass(bloom);
 
   const grade = new ShaderPass(GradeShader);
@@ -93,16 +102,17 @@ export function createPostFx(
 
   function applyTier(t: GraphicsTier) {
     manualTier = t;
-    ao.enabled = degraded < 1;
+    ao.enabled = degraded < 1 && !fxOff.includes('noao');
     ao.updateGtaoMaterial({ samples: t === '4k-studio' ? 16 : 10 });
-    bloom.enabled = degraded < 2;
-    bloom.strength = t === '4k-studio' ? 0.32 : 0.26;
+    bloom.enabled = degraded < 2 && !fxOff.includes('nobloom');
+    grade.enabled = !fxOff.includes('nograde');
+    bloom.strength = t === '4k-studio' ? 0.2 : 0.16;
   }
   applyTier(tier);
 
   return {
     render(dtMs: number) {
-      if (dtMs > 0 && dtMs < 1000) {
+      if (watchdog && dtMs > 0 && dtMs < 1000) {
         slowMs = dtMs > 25 ? slowMs + dtMs : Math.max(0, slowMs - dtMs * 0.5);
         if (slowMs > 2000 && degraded < 2) {
           degraded += 1;

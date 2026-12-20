@@ -897,41 +897,233 @@ export function createBookSpineAtlasTexture(anisotropy = 4): THREE.CanvasTexture
   return tex;
 }
 
+/**
+ * Lays the CC0 wool photo over a drawn rug design: the design gives the colours and motifs,
+ * the photo (multiplied, finely tiled) gives the woven fibre, and its roughness photo goes
+ * into the alpha channel for configurePackedRoughnessAlpha.
+ */
+function bindWovenDesign(tex: THREE.CanvasTexture, diffuseUrl: string, roughnessUrl: string, tiles: number): void {
+  if (typeof Image === 'undefined') return;
+  const target = tex.image as HTMLCanvasElement | undefined;
+  if (!target) return;
+  const design = document.createElement('canvas');
+  design.width = target.width;
+  design.height = target.height;
+  design.getContext('2d')?.drawImage(target, 0, 0);
+  const images: { diffuse?: HTMLImageElement; roughness?: HTMLImageElement } = {};
+  const tileOver = (c: CanvasRenderingContext2D, img: HTMLImageElement) => {
+    const step = target.height / tiles;
+    for (let y = 0; y < target.height; y += step) {
+      for (let x = 0; x < target.width; x += step) c.drawImage(img, x, y, step, step);
+    }
+  };
+  const upload = () => {
+    if (!images.diffuse || !images.roughness) return;
+    const ctx = target.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(design, 0, 0);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.85;
+    tileOver(ctx, images.diffuse);
+    ctx.restore();
+    // Keep the design's own transparency (round rugs) by restoring its alpha mask afterwards.
+    const colorData = ctx.getImageData(0, 0, target.width, target.height);
+    const rough = document.createElement('canvas');
+    rough.width = target.width;
+    rough.height = target.height;
+    const rctx = rough.getContext('2d');
+    if (!rctx) return;
+    tileOver(rctx, images.roughness);
+    const roughData = rctx.getImageData(0, 0, target.width, target.height);
+    for (let i = 0; i < colorData.data.length; i += 4) {
+      colorData.data[i + 3] = Math.max(150, roughData.data[i]);
+    }
+    ctx.putImageData(colorData, 0, 0);
+    tex.needsUpdate = true;
+  };
+  for (const [channel, url] of [
+    ['diffuse', diffuseUrl],
+    ['roughness', roughnessUrl],
+  ] as const) {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      images[channel] = image;
+      upload();
+    };
+    image.onerror = () => console.error(`Unable to load rug ${channel} map: ${url}`);
+    image.src = url;
+  }
+}
+
+// Rug palette: indigo field, madder red, ivory, turmeric ochre, deep green. Hand-loomed dhurrie colours.
+const RUG = {
+  indigo: '#26355A',
+  indigoDeep: '#1B2643',
+  madder: '#9C3A2C',
+  ivory: '#E9DFCB',
+  ochre: '#CF9A3E',
+  green: '#2F5A47',
+};
+
+function drawLozenge(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string) {
+  c.fillStyle = fill;
+  c.beginPath();
+  c.moveTo(x, y - ry);
+  c.lineTo(x + rx, y);
+  c.lineTo(x, y + ry);
+  c.lineTo(x - rx, y);
+  c.closePath();
+  c.fill();
+}
+
+/** A long flat-woven runner for the reading-table rows (the plane is 20 m x 4.4 m). */
 export function createWovenRugPbr(anisotropy = 4): PbrTextureSet {
   const cached = pbrSetCache.get('woven-rug');
   if (cached) return cached;
 
-  const [albedoC, aCtx] = makeCanvas(512, 512);
+  const W = 2048;
+  const H = 448;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const c = canvas.getContext('2d') as CanvasRenderingContext2D;
 
-  // Heritage Slate-Navy center (#1F2833) framed by Warm Oatmeal border (#C8B9A6)
-  aCtx.fillStyle = '#1F2833';
-  aCtx.fillRect(0, 0, 512, 512);
-  aCtx.strokeStyle = '#C8B9A6';
-  aCtx.lineWidth = 36;
-  aCtx.strokeRect(22, 22, 468, 468);
-  aCtx.strokeStyle = '#C8A464';
-  aCtx.lineWidth = 5;
-  aCtx.strokeRect(48, 48, 416, 416);
+  // Field and borders.
+  c.fillStyle = RUG.madder;
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = RUG.ivory;
+  c.fillRect(14, 14, W - 28, H - 28);
+  c.fillStyle = RUG.madder;
+  c.fillRect(24, 24, W - 48, H - 48);
+  const fieldInset = 70;
+  c.fillStyle = RUG.ivory;
+  c.fillRect(fieldInset - 8, fieldInset - 8, W - (fieldInset - 8) * 2, H - (fieldInset - 8) * 2);
+  c.fillStyle = RUG.indigo;
+  c.fillRect(fieldInset, fieldInset, W - fieldInset * 2, H - fieldInset * 2);
 
-  for (let y = 0; y < 512; y += 8) {
-    aCtx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)';
-    aCtx.fillRect(0, y, 512, 4);
+  // Border: a running chain of small ochre diamonds.
+  for (let x = 48; x < W - 40; x += 30) {
+    drawLozenge(c, x, 47, 9, 12, RUG.ochre);
+    drawLozenge(c, x, H - 47, 9, 12, RUG.ochre);
+  }
+  for (let y = 78; y < H - 70; y += 30) {
+    drawLozenge(c, 47, y, 12, 9, RUG.ochre);
+    drawLozenge(c, W - 47, y, 12, 9, RUG.ochre);
   }
 
-  const map = finishTexture(albedoC, true, 1, 1, anisotropy);
-  bindCC0DiffuseAndRoughness(map, '/textures/wool/diffuse.webp', '/textures/wool/roughness.webp');
+  // Field: stepped lozenge medallions alternating with smaller ivory stars.
+  const cy = H / 2;
+  const span = W - fieldInset * 2;
+  const count = 7;
+  for (let i = 0; i < count; i++) {
+    const x = fieldInset + span * ((i + 0.5) / count);
+    drawLozenge(c, x, cy, 118, 130, RUG.ivory);
+    drawLozenge(c, x, cy, 104, 116, RUG.madder);
+    drawLozenge(c, x, cy, 74, 84, RUG.ochre);
+    drawLozenge(c, x, cy, 52, 60, RUG.indigoDeep);
+    drawLozenge(c, x, cy, 22, 26, RUG.ivory);
+    if (i < count - 1) {
+      const mx = fieldInset + span * ((i + 1) / count);
+      drawLozenge(c, mx, cy - 92, 16, 18, RUG.green);
+      drawLozenge(c, mx, cy + 92, 16, 18, RUG.green);
+      drawLozenge(c, mx, cy, 26, 30, RUG.ivory);
+      drawLozenge(c, mx, cy, 12, 14, RUG.madder);
+    }
+  }
+  // Faint abrash: hand-dyed wool varies slightly along the length.
+  for (let x = 0; x < W; x += 64) {
+    c.fillStyle = `rgba(${x % 128 ? '255,240,220' : '10,10,30'}, 0.025)`;
+    c.fillRect(x, 0, 64, H);
+  }
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  map.wrapS = THREE.ClampToEdgeWrapping;
+  map.wrapT = THREE.ClampToEdgeWrapping;
+  bindWovenDesign(map, '/textures/wool/diffuse.webp', '/textures/wool/roughness.webp', 6);
   const set: PbrTextureSet = {
     map,
-    normalMap: createFlatNormalTexture(
-      'cc0-wool-nor',
-      '/textures/wool/normal-gl.webp',
-      1,
-      1,
-      anisotropy
-    ),
+    normalMap: createFlatNormalTexture('cc0-wool-nor', '/textures/wool/normal-gl.webp', 18, 4, anisotropy),
     roughnessMap: map,
   };
   pbrSetCache.set('woven-rug', set);
+  return set;
+}
+
+/** A round medallion rug for the centre of the atrium, under the chandelier. */
+export function createMedallionRugPbr(anisotropy = 4): PbrTextureSet {
+  const cached = pbrSetCache.get('medallion-rug');
+  if (cached) return cached;
+
+  const S = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = S;
+  canvas.height = S;
+  const c = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const r0 = S / 2;
+  const ring = (r: number, fill: string) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(r0, r0, r, 0, Math.PI * 2);
+    c.fill();
+  };
+  ring(r0 - 2, RUG.madder);
+  ring(r0 - 26, RUG.ivory);
+  ring(r0 - 36, RUG.indigo);
+  // Ring of ochre petals in the outer band.
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    c.save();
+    c.translate(r0 + Math.cos(a) * (r0 - 82), r0 + Math.sin(a) * (r0 - 82));
+    c.rotate(a);
+    drawLozenge(c, 0, 0, 30, 14, i % 2 ? RUG.ochre : RUG.ivory);
+    c.restore();
+  }
+  ring(r0 - 126, RUG.ivory);
+  ring(r0 - 136, RUG.madder);
+  ring(r0 - 176, RUG.indigoDeep);
+  // Eight-point star medallion.
+  const star = (outer: number, inner: number, fill: string, rot = 0) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = rot + (i / 16) * Math.PI * 2;
+      const r = i % 2 === 0 ? outer : inner;
+      const px = r0 + Math.cos(a) * r;
+      const py = r0 + Math.sin(a) * r;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fill();
+  };
+  star(r0 - 196, r0 - 270, RUG.ochre);
+  star(r0 - 226, r0 - 290, RUG.madder, Math.PI / 8);
+  ring(140, RUG.ivory);
+  ring(126, RUG.green);
+  star(112, 64, RUG.ivory);
+  ring(30, RUG.madder);
+  // Transparent outside the circle so the plank floor shows through.
+  c.globalCompositeOperation = 'destination-in';
+  c.beginPath();
+  c.arc(r0, r0, r0 - 2, 0, Math.PI * 2);
+  c.fill();
+  c.globalCompositeOperation = 'source-over';
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  bindWovenDesign(map, '/textures/wool/diffuse.webp', '/textures/wool/roughness.webp', 8);
+  const set: PbrTextureSet = {
+    map,
+    normalMap: createFlatNormalTexture('cc0-wool-nor-round', '/textures/wool/normal-gl.webp', 8, 8, anisotropy),
+    roughnessMap: map,
+  };
+  pbrSetCache.set('medallion-rug', set);
   return set;
 }
 

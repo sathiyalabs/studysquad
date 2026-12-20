@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { createDadoPanellingGeo } from '@/lib/three/dado-panelling';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   buildOutdoorCampusGroup,
@@ -72,7 +73,7 @@ import {
 } from '@/lib/three/library-architecture';
 import { LIBRARY_3D_THEMES } from '@/lib/three/library-themes';
 import { WEBGL_FAILED_EVENT } from '@/lib/library-view';
-import { forceFullRendering } from '@/lib/three/render-profile';
+import { forceFullRendering, skipPostProcessing } from '@/lib/three/render-profile';
 import { createPostFx, type PostFx } from '@/lib/three/post-fx';
 import {
   createDustMotesShaderMaterial,
@@ -89,6 +90,7 @@ import {
   createVeinedMarblePbr,
   createWarmPlasterPbr,
   createWovenRugPbr,
+  createMedallionRugPbr,
   disposePbrTextureCache,
   getBrushedBrassNormalTexture,
   getSharedFabricAlbedoTexture,
@@ -448,7 +450,7 @@ export function LibraryWorld({
     graphicsRef.current = graphicsTier;
     const renderer = rendererRef.current;
     if (renderer) {
-      const isSoft = !forceFullRendering() && typeof navigator !== 'undefined' && Boolean(navigator.webdriver);
+      const isSoft = !forceFullRendering() && !skipPostProcessing() && typeof navigator !== 'undefined' && Boolean(navigator.webdriver);
       const cap =
         previewOnly && isSoft
           ? 0.6
@@ -728,9 +730,9 @@ export function LibraryWorld({
     refs.scene.fog = new THREE.FogExp2('#161311', Math.min(0.016, t.fogDensity + 0.004));
     refs.hemi.color.set('#FFEBD2');
     refs.hemi.groundColor.set('#1C1612');
-    refs.hemi.intensity = 0.48;
-    refs.sun.color.set('#FFD9A6');
-    refs.sun.intensity = 1.35;
+    refs.hemi.intensity = refs.sun.castShadow ? 0.5 : 0.48;
+    refs.sun.color.set('#FFD3A0');
+    refs.sun.intensity = refs.sun.castShadow ? 3.1 : 1.2;
     refs.deskLamps.forEach((l) => {
       l.color.set('#FFBE73');
       l.intensity = 1.05;
@@ -768,7 +770,7 @@ export function LibraryWorld({
       ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || '')
       : String(gl.getParameter(gl.RENDERER) || '');
     const isSoftwareWebGL =
-      !forceFullRendering() &&
+      !forceFullRendering() && !skipPostProcessing() &&
       (/SwiftShader|llvmpipe|Software/i.test(rendererStr) ||
         (typeof navigator !== 'undefined' && Boolean(navigator.webdriver)));
 
@@ -787,7 +789,7 @@ export function LibraryWorld({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierCap));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 0.9;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -844,18 +846,23 @@ export function LibraryWorld({
     const hemi = new THREE.HemisphereLight('#FFEBD2', '#443225', 0.72);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#FFD9A6', 1.35);
-    sun.position.set(15, 19, -15);
-    sun.castShadow = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
+    // Low golden-hour sun from the north-west, so it pours through the tall north
+    // windows and lays long window shafts across the floor. When real shadows are
+    // available the walls block it, so it can be much stronger without washing out.
+    const sunCastsShadow = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
+    const sun = new THREE.DirectionalLight('#FFD3A0', sunCastsShadow ? 3.1 : 1.2);
+    sun.position.set(-7, 10.5, -19);
+    sun.castShadow = sunCastsShadow;
+    if (sunCastsShadow) hemi.intensity = 0.5;
     const shadowSize =
       graphicsRef.current === 'ultra-lite' ? 1024 : graphicsRef.current === '4k-studio' ? 4096 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 48;
-    sun.shadow.camera.left = -16;
-    sun.shadow.camera.right = 16;
-    sun.shadow.camera.top = 16;
-    sun.shadow.camera.bottom = -16;
+    sun.shadow.camera.left = -19;
+    sun.shadow.camera.right = 19;
+    sun.shadow.camera.top = 17;
+    sun.shadow.camera.bottom = -17;
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.025;
     scene.add(sun);
@@ -877,7 +884,8 @@ export function LibraryWorld({
       normalMap: europeanOakPbr.normalMap,
       roughnessMap: europeanOakPbr.roughnessMap,
       normalScale: new THREE.Vector2(0.75, 0.75),
-      color: new THREE.Color('#FFFFFF'),
+      // Honey-toned oak: the photo alone reads pale and flat under warm light.
+      color: new THREE.Color('#C7A98A'),
       roughness: 0.72,
       metalness: 0.02,
     });
@@ -888,7 +896,7 @@ export function LibraryWorld({
       map: warmPlasterPbr.map,
       normalMap: warmPlasterPbr.normalMap,
       roughnessMap: warmPlasterPbr.roughnessMap,
-      color: new THREE.Color('#FFFFFF'),
+      color: new THREE.Color('#E4D6C4'),
       roughness: 0.9,
       metalness: 0.01,
     });
@@ -902,6 +910,17 @@ export function LibraryWorld({
       metalness: 0.04,
     });
     configurePackedRoughnessAlpha(oakFurnitureMat);
+    // Darker oiled walnut for the wall panelling, so it reads as wood and not as a painted stripe.
+    const walnutDadoMat = new THREE.MeshStandardMaterial({
+      map: walnutPbr.map,
+      normalMap: walnutPbr.normalMap,
+      roughnessMap: walnutPbr.roughnessMap,
+      color: new THREE.Color('#5E4332'),
+      roughness: 0.52,
+      metalness: 0.02,
+    });
+    configurePackedRoughnessAlpha(walnutDadoMat);
+    const dadoGeo = createDadoPanellingGeo(29.3, 0.62, [{ from: -2.05, to: 2.05 }]);
     const doorWoodBrassMat = new THREE.MeshStandardMaterial({
       map: walnutPbr.map,
       vertexColors: true,
@@ -958,6 +977,18 @@ export function LibraryWorld({
       metalness: 0.0,
     });
     configurePackedRoughnessAlpha(rugMat);
+    const medallionRugPbr = createMedallionRugPbr(maxAniso);
+    const medallionRugMat = new THREE.MeshStandardMaterial({
+      map: medallionRugPbr.map,
+      normalMap: medallionRugPbr.normalMap,
+      roughnessMap: medallionRugPbr.roughnessMap,
+      normalScale: new THREE.Vector2(0.6, 0.6),
+      roughness: 0.95,
+      metalness: 0.0,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    configurePackedRoughnessAlpha(medallionRugMat);
     const foliageMat = new THREE.MeshStandardMaterial({
       color: 0x2a4b34,
       roughness: 0.68,
@@ -1209,6 +1240,7 @@ export function LibraryWorld({
     if (wallsMerged) {
       const mesh = new THREE.Mesh(wallsMerged, wallMat);
       mesh.receiveShadow = true;
+      mesh.castShadow = sunCastsShadow;
       scene.add(mesh);
     }
 
@@ -1259,6 +1291,13 @@ export function LibraryWorld({
         vestFloor.position.set(0, fy - 0.125, 13.4);
         vestFloor.receiveShadow = true;
         fg.add(vestFloor);
+
+        // Round medallion rug under the chandelier, so the open atrium reads as a place to gather.
+        const medallion = new THREE.Mesh(new THREE.CircleGeometry(3.05, 96), medallionRugMat);
+        medallion.rotation.x = -Math.PI / 2;
+        medallion.position.set(0, fy + 0.012, -0.2);
+        medallion.receiveShadow = true;
+        fg.add(medallion);
 
         const vestCeil = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 4.6), alabasterCeilingMat);
         vestCeil.position.set(0, fy + FLOOR_HEIGHT - 0.07, 13.4);
@@ -1341,10 +1380,14 @@ export function LibraryWorld({
         });
       }
 
-      // Dark-walnut Wainscoting along North & South perimeter walls
-      [-GRAND_HALL_BOUNDS.minZ + 0.34, -GRAND_HALL_BOUNDS.maxZ - 0.34].forEach((wz) => {
-        dummy.position.set(0, fy + 0.52, -wz);
-        dummy.rotation.set(0, 0, 0);
+      // Raised-panel walnut dado along the north wall (under the window sills) and
+      // the south wall (open at the entrance doors).
+      [
+        { z: GRAND_HALL_BOUNDS.minZ - 0.33, rotY: 0 },
+        { z: GRAND_HALL_BOUNDS.maxZ + 0.34, rotY: Math.PI },
+      ].forEach(({ z, rotY }) => {
+        dummy.position.set(0, fy, z);
+        dummy.rotation.set(0, rotY, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         fb.wainscot.push(dummy.matrix.clone());
@@ -1999,7 +2042,6 @@ export function LibraryWorld({
         [
           { geo: new THREE.CylinderGeometry(0.24, 0.25, FLOOR_HEIGHT, 16), matrices: fb.cols },
           { geo: createColumnCapitalLatheGeo(), matrices: fb.colCaps },
-          { geo: new THREE.BoxGeometry(29.4, 1.05, 0.08), matrices: fb.wainscot },
           { geo: new THREE.BoxGeometry(29.2, 0.34, 0.42), matrices: fb.beams },
           { geo: new THREE.BoxGeometry(0.58, 3.7, 4.2), matrices: fb.shelfFrames },
           { geo: new THREE.BoxGeometry(0.52, 0.045, 4.05), matrices: fb.shelfPlanks },
@@ -2013,6 +2055,11 @@ export function LibraryWorld({
         oakFurnitureMat,
         { castShadow: graphicsRef.current !== 'ultra-lite', receiveShadow: true }
       );
+
+      addMergedBatchTo(fg, [{ geo: dadoGeo, matrices: fb.wainscot }], [], walnutDadoMat, {
+        castShadow: false,
+        receiveShadow: true,
+      });
 
       // Grounded Baked Contact Shadows under every table, chair, bookcase, column & planter
       addInstancedTo(fg, sharedShadowGeo, contactShadowMat, fb.contactShadows, {
@@ -2034,6 +2081,8 @@ export function LibraryWorld({
         }
       }
     });
+
+    dadoGeo.dispose();
 
     // Active Taken Book Placed on Seated Desk
     const deskBookMesh = new THREE.Mesh(
@@ -3424,10 +3473,11 @@ export function LibraryWorld({
         const frameDt = now - lastRenderMs;
         lastRenderMs = now;
         // Smooth and 4K Studio get the post-processed look; Ultra-Lite and software GL render direct.
-        const wantFx = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL && !previewOnly;
+        const wantFx =
+          graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL && !previewOnly && !skipPostProcessing();
         if (wantFx && !postFx && !postFxFailed) {
           try {
-            postFx = createPostFx(renderer, scene, camera, graphicsRef.current);
+            postFx = createPostFx(renderer, scene, camera, graphicsRef.current, { watchdog: !forceFullRendering() });
           } catch (err) {
             console.warn('Post-processing unavailable, rendering directly.', err);
           }
