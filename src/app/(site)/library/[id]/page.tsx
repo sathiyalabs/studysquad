@@ -11,6 +11,7 @@ import {
   type LibraryResource,
   type ResourceSection,
 } from '@/config/library-catalog';
+import { BookCover } from '@/components/library/BookCover';
 import { LicenseBadge, ResourceCard } from '@/components/library/ResourceCard';
 import { PracticeQuestions } from '@/components/library/PracticeQuestions';
 import { RecordResourceVisit } from '@/components/library/RecordResourceVisit';
@@ -86,7 +87,7 @@ function Facts({ r }: { r: LibraryResource }) {
     [
       'Licence',
       r.license.url ? (
-        <a href={r.license.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+        <a href={r.license.url} target="_blank" rel="noreferrer" className="site-link">
           {r.license.name}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -99,7 +100,7 @@ function Facts({ r }: { r: LibraryResource }) {
       r.source.url.startsWith('/') ? (
         r.source.name
       ) : (
-        <a href={r.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+        <a href={r.source.url} target="_blank" rel="noreferrer" className="site-link">
           {r.source.name}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -109,7 +110,7 @@ function Facts({ r }: { r: LibraryResource }) {
   return (
     <dl className="divide-y divide-line">
       {rows.map(([k, v]) => (
-        <div key={k} className="grid grid-cols-[96px_1fr] gap-3 py-3 text-sm">
+        <div key={k} className="grid grid-cols-[92px_1fr] gap-3 py-3 text-[0.95rem]">
           <dt className="text-muted">{k}</dt>
           <dd className="text-ink">{v}</dd>
         </div>
@@ -134,34 +135,39 @@ export default async function ResourcePage({ params }: Props) {
   return (
     <article className="mx-auto max-w-6xl px-5 pb-24 pt-8 sm:px-8 md:pt-12">
       <RecordResourceVisit id={r.id} />
-      <Link href="/library" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-2 hover:text-ink">
+      <Link href="/library" className="inline-flex min-h-11 items-center gap-2 text-[0.98rem] font-medium text-ink-2 hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to the library
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <LicenseBadge resource={r} />
-            {r.sample && (
-              <span className="inline-flex items-center rounded-full border border-[#f3c3a6] bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand-ink">
-                Sample content
-              </span>
-            )}
+          <div className="grid gap-7 sm:grid-cols-[168px_1fr] sm:items-start">
+            <BookCover resource={r} className="w-[132px] sm:w-[168px]" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <LicenseBadge resource={r} />
+                {r.sample && (
+                  <span className="inline-flex items-center rounded-md bg-madder-soft px-2 py-0.5 text-[0.82rem] font-medium text-madder">
+                    Sample content
+                  </span>
+                )}
+              </div>
+              <h1 className="site-display mt-4 text-[2.3rem] text-ink sm:text-[2.9rem]">{r.title}</h1>
+              <p className="mt-3 text-[1.1rem] text-ink-2">{r.authors.join(', ')}</p>
+            </div>
           </div>
-          <h1 className="site-display mt-4 text-4xl text-ink sm:text-5xl">{r.title}</h1>
-          <p className="mt-3 text-lg text-ink-2">{r.authors.join(', ')}</p>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-ink-2">{r.summary}</p>
+          <p className="mt-8 max-w-2xl text-[1.12rem] leading-8 text-ink-2">{r.summary}</p>
 
           {external && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href={r.readUrl} target="_blank" rel="noreferrer" className="site-btn site-btn-primary h-12 px-6 text-base">
+              <a href={r.readUrl} target="_blank" rel="noreferrer" className="site-btn site-btn-primary h-[50px] px-6 text-[1.02rem]">
                 {actionLabel}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
               {r.readerPdfUrl && (
-                <Link href="/sign-in?next=/common-room" className="site-btn site-btn-secondary h-12 px-6 text-base">
+                <Link href="/sign-in?next=/common-room" className="site-btn site-btn-secondary h-[50px] px-6 text-[1.02rem]">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   Read it in the 3D library
                 </Link>
@@ -170,14 +176,14 @@ export default async function ResourcePage({ params }: Props) {
           )}
 
           {r.license.kind === 'free-to-read' && (
-            <p className="mt-6 flex max-w-2xl items-start gap-2 rounded-2xl border border-line bg-card p-4 text-sm leading-6 text-ink-2">
+            <p className="mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-line bg-card p-4 text-[0.95rem] leading-7 text-ink-2">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               The author or publisher shares this for free on their own site but keeps all rights. StudySquad only links to
               it and never stores a copy.
             </p>
           )}
           {r.license.kind === 'public-domain' && (
-            <p className="mt-6 flex max-w-2xl items-start gap-2 rounded-2xl border border-line bg-card p-4 text-sm leading-6 text-ink-2">
+            <p className="mt-6 flex max-w-2xl items-start gap-2 rounded-xl border border-line bg-card p-4 text-[0.95rem] leading-7 text-ink-2">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               Project Gutenberg lists this book as public domain in the USA. Copyright terms differ between countries, so
               check the rules where you live before sharing copies.
@@ -201,13 +207,13 @@ export default async function ResourcePage({ params }: Props) {
 
         <aside className="h-fit space-y-5 lg:sticky lg:top-24">
           <div className="site-card p-5">
-            <h2 className="site-label text-muted">About this resource</h2>
+            <h2 className="site-title text-[1.15rem] text-ink">About this item</h2>
             <div className="mt-2">
               <Facts r={r} />
             </div>
           </div>
           {r.sample && (
-            <p className="rounded-2xl border border-line bg-card p-4 text-sm leading-6 text-ink-2">
+            <p className="rounded-xl border border-line bg-card p-4 text-[0.95rem] leading-7 text-ink-2">
               StudySquad wrote this sample to show how notes and practice sets work. Check anything important against your
               own course material.
             </p>
@@ -217,7 +223,7 @@ export default async function ResourcePage({ params }: Props) {
 
       {related.length > 0 && (
         <section className="mt-20 border-t border-line pt-12" aria-labelledby="related-heading">
-          <h2 id="related-heading" className="text-2xl font-semibold tracking-[-0.02em] text-ink">
+          <h2 id="related-heading" className="site-display text-[1.9rem] text-ink">
             More on {SUBJECT_LABELS[r.subjects[0]].toLowerCase()}
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

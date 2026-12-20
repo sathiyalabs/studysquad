@@ -15,7 +15,7 @@ import {
   type ResourceKind,
   type SubjectKey,
 } from '@/config/library-catalog';
-import { ResourceCard } from './ResourceCard';
+import { KIND_SPINE, ResourceCard } from './ResourceCard';
 
 function pick<T extends string>(value: string | null, allowed: readonly T[]): T | 'all' {
   return value && (allowed as readonly string[]).includes(value) ? (value as T) : 'all';
@@ -108,6 +108,7 @@ export function LibraryBrowser() {
           </button>
           {KINDS.map((k) => (
             <button key={k} type="button" className="site-chip" aria-pressed={kind === k} onClick={() => setParam('kind', k)}>
+              <span aria-hidden="true" className="h-4 w-1.5 rounded-sm" style={{ background: KIND_SPINE[k] }} />
               {KIND_LABELS[k]}
             </button>
           ))}
@@ -117,11 +118,11 @@ export function LibraryBrowser() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
         <aside
           id="library-filters"
-          className={`${showFilters ? 'block' : 'hidden'} site-card h-fit space-y-5 p-5 lg:sticky lg:top-24 lg:block`}
+          className={`${showFilters ? 'block' : 'hidden'} h-fit space-y-5 rounded-xl border border-line bg-card p-5 lg:sticky lg:top-24 lg:block`}
           aria-label="Filters"
         >
           <div>
-            <label htmlFor="filter-subject" className="text-sm font-semibold text-ink">
+            <label htmlFor="filter-subject" className="text-[0.95rem] font-semibold text-ink">
               Subject
             </label>
             <div className="relative mt-1.5"><select id="filter-subject" value={subject} onChange={(e) => setParam('subject', e.target.value)} className="site-input appearance-none pr-10">
@@ -134,7 +135,7 @@ export function LibraryBrowser() {
             </select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" /></div>
           </div>
           <div>
-            <label htmlFor="filter-level" className="text-sm font-semibold text-ink">
+            <label htmlFor="filter-level" className="text-[0.95rem] font-semibold text-ink">
               Level
             </label>
             <div className="relative mt-1.5"><select id="filter-level" value={level} onChange={(e) => setParam('level', e.target.value)} className="site-input appearance-none pr-10">
@@ -147,7 +148,7 @@ export function LibraryBrowser() {
             </select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" /></div>
           </div>
           <div>
-            <label htmlFor="filter-license" className="text-sm font-semibold text-ink">
+            <label htmlFor="filter-license" className="text-[0.95rem] font-semibold text-ink">
               Licence
             </label>
             <div className="relative mt-1.5"><select id="filter-license" value={license} onChange={(e) => setParam('license', e.target.value)} className="site-input appearance-none pr-10">
@@ -165,14 +166,14 @@ export function LibraryBrowser() {
               Clear search and filters
             </button>
           )}
-          <p className="border-t border-line pt-4 text-xs leading-5 text-muted">
-            Items marked <span className="font-medium text-brand-ink">Sample</span> are short notes and practice sets written
+          <p className="border-t border-line pt-4 text-[0.88rem] leading-6 text-muted">
+            Items marked <span className="rounded-md bg-madder-soft px-1.5 font-medium text-madder">Sample</span> are short notes and practice sets written
             for StudySquad to show how the library works.
           </p>
         </aside>
 
         <div>
-          <p className="text-sm text-muted" role="status" aria-live="polite">
+          <p className="text-[0.95rem] text-muted" role="status" aria-live="polite">
             {results.length === LIBRARY_RESOURCES.length
               ? `Showing all ${results.length} resources`
               : `${results.length} of ${LIBRARY_RESOURCES.length} resources match`}
@@ -186,9 +187,15 @@ export function LibraryBrowser() {
               ))}
             </ul>
           ) : (
-            <div className="site-card mt-4 px-6 py-14 text-center">
-              <p className="text-lg font-semibold text-ink">Nothing matches yet</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+            <div className="mt-4 rounded-xl border border-dashed border-[#b9bfcd] bg-card px-6 py-14 text-center">
+              <div aria-hidden="true" className="mx-auto flex h-16 w-24 items-end justify-center gap-1">
+                <span className="h-10 w-3 rounded-sm bg-ink" />
+                <span className="h-14 w-3 rounded-sm bg-ok" />
+                <span className="h-8 w-3 -rotate-12 rounded-sm bg-brand" />
+                <span className="ml-2 h-12 w-3 rounded-sm bg-madder" />
+              </div>
+              <p className="site-title mt-5 text-[1.35rem] text-ink">Nothing on the shelf matches that</p>
+              <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-7 text-muted">
                 Try a shorter search, or clear the filters. The library is still growing; you can suggest a free, legal
                 resource on GitHub.
               </p>

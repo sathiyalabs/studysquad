@@ -49,7 +49,7 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
   return (
     <section aria-labelledby="questions-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="questions-heading" className="scroll-mt-24 text-xl font-semibold tracking-[-0.02em] text-ink">
+        <h2 id="questions-heading" className="site-display scroll-mt-24 text-[1.7rem] text-ink">
           {questions.length} questions
         </h2>
         <button
@@ -60,10 +60,10 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
           {allShown ? 'Hide all answers' : 'Show all answers'}
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted">Try each one first, check the answer, then mark how you did.</p>
+      <p className="mt-2 text-[0.98rem] text-muted">Try each one first, check the answer, then mark how you did.</p>
 
       <div className="mt-5" aria-live="polite">
-        <div className="flex items-center justify-between text-xs font-medium text-muted">
+        <div className="flex items-center justify-between text-[0.88rem] font-medium text-muted">
           <span>
             {answered} of {questions.length} marked
           </span>
@@ -90,12 +90,12 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
             <li
               key={i}
               className={`site-card p-5 transition-colors duration-300 ${
-                verdict === 'got' ? 'border-[#bfe0cb]' : verdict === 'review' ? 'border-[#f3c3a6]' : ''
+                verdict === 'got' ? 'border-[#b7d6c6]' : verdict === 'review' ? 'border-[#e3c27e]' : ''
               }`}
             >
               <div className="flex gap-4">
                 <span
-                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold transition-colors duration-300 ${
+                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-[0.9rem] font-semibold transition-colors duration-300 ${
                     verdict === 'got'
                       ? 'bg-ok text-[#ffffff]'
                       : verdict === 'review'
@@ -106,24 +106,24 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
                   {verdict === 'got' ? <Check className="h-3.5 w-3.5" aria-label="Got it" /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium leading-7 text-ink [overflow-wrap:anywhere]">{q.question}</p>
+                  <p className="text-[1.05rem] font-medium leading-7 text-ink [overflow-wrap:anywhere]">{q.question}</p>
                   <button
                     type="button"
-                    className="mt-3 inline-flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink-2 hover:border-ink hover:text-ink"
+                    className="mt-3 inline-flex min-h-10 items-center rounded-lg border border-[#b9bfcd] px-3.5 text-[0.95rem] font-medium text-ink-2 hover:border-ink hover:text-ink"
                     aria-expanded={open}
                     aria-controls={answerId}
                     onClick={() => reveal(i)}
                   >
                     {open ? 'Hide answer' : 'Show answer'}
                   </button>
-                  <div id={answerId} hidden={!open} className="mt-3 rounded-xl bg-[#f1f9f4] p-4 text-[0.95rem] leading-7 text-ink">
+                  <div id={answerId} hidden={!open} className="mt-3 rounded-lg bg-ok-soft p-4 text-[0.95rem] leading-7 text-ink">
                     {q.answer}
                     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`How did question ${i + 1} go?`}>
                       <button
                         type="button"
                         aria-pressed={verdict === 'got'}
                         onClick={() => mark(i, 'got')}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#bfe0cb] bg-card px-3 text-sm font-medium text-ok aria-pressed:bg-ok aria-pressed:text-[#ffffff]"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#b7d6c6] bg-card px-3 text-[0.95rem] font-medium text-ok aria-pressed:bg-ok aria-pressed:text-[#ffffff]"
                       >
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />I got it
                       </button>
@@ -131,7 +131,7 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
                         type="button"
                         aria-pressed={verdict === 'review'}
                         onClick={() => mark(i, 'review')}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#f3c3a6] bg-card px-3 text-sm font-medium text-brand-ink aria-pressed:bg-brand aria-pressed:text-ink"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#e3c27e] bg-card px-3 text-[0.95rem] font-medium text-brand-ink aria-pressed:bg-brand aria-pressed:text-night"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         Review later
@@ -148,10 +148,10 @@ export function PracticeQuestions({ questions, resourceId }: { questions: Practi
       {finished && (
         <div className="site-card mt-6 flex flex-wrap items-center justify-between gap-4 p-5" role="status">
           <div>
-            <p className="text-lg font-semibold text-ink">
+            <p className="site-title text-[1.25rem] text-ink">
               You got {got} of {questions.length}.
             </p>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-[0.95rem] text-muted">
               {got === questions.length
                 ? 'Every one. Come back in a few days to keep it fresh.'
                 : 'The ones to review are marked in orange.'}
