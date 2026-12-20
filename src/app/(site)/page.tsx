@@ -134,7 +134,7 @@ export default function HomePage() {
             <div className="h-full overflow-hidden border-white/10 sm:rounded-t-xl sm:border sm:border-b-0 lg:min-h-[560px]">
               <Image
                 src={libraryShot}
-                alt="The StudySquad 3D library: a student stands on a round woven rug, with labelled study tables, tall bookcases and evening light from the windows behind."
+                alt="The StudySquad 3D library: a student stands on a round woven rug, with a staircase, tall bookcases and labelled study tables behind."
                 priority
                 placeholder="blur"
                 sizes="(min-width: 1024px) 760px, 100vw"
