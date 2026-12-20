@@ -1,3 +1,4 @@
+import { MilestoneToaster } from '@/components/feedback/MilestoneToaster';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Cormorant_Garamond } from 'next/font/google';
 import { SITE } from '@/config/site.config';
@@ -68,7 +69,10 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} ${cormorant.variable}`}
     >
-      <body className="relative min-h-screen antialiased">{children}</body>
+      <body className="relative min-h-screen antialiased">
+        {children}
+        <MilestoneToaster />
+      </body>
     </html>
   );
 }

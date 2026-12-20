@@ -1,5 +1,6 @@
 'use client';
 
+import { recordChapterDone, recordFocus } from '@/lib/progress';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -45,6 +46,7 @@ import { AppShell, type DashboardTab } from '@/components/shell/AppShell';
 import { RollingNumber } from '@/components/ui/RollingNumber';
 import { AudioWaveform } from '@/components/ui/AudioWaveform';
 import { DailyPlanPanel } from '@/components/dashboard/DailyPlanPanel';
+import { ProgressPanel } from '@/components/dashboard/ProgressPanel';
 import { SyllabusTracker } from '@/components/dashboard/SyllabusTracker';
 import { StudyHeatmap } from '@/components/dashboard/StudyHeatmap';
 import { ExamCountdown } from '@/components/dashboard/ExamCountdown';
@@ -231,6 +233,7 @@ function DashboardContent() {
 
     if (newSession) {
       setSessions((prev) => [newSession, ...prev]);
+      recordFocus(newSession.duration_minutes);
     }
 
     if (!cloud) {
@@ -355,6 +358,10 @@ function DashboardContent() {
   async function handleUpdateChapterStatus(chapterId: string, status: ChapterStatus) {
     const completedAt =
       status === 'Completed' || status === 'Revised' ? new Date().toISOString() : null;
+    const before = chapters.find((c) => c.id === chapterId);
+    if (completedAt && before && before.status !== 'Completed' && before.status !== 'Revised') {
+      recordChapterDone();
+    }
     setChapters((prev) =>
       prev.map((c) => (c.id === chapterId ? { ...c, status, completed_at: completedAt } : c))
     );
@@ -768,7 +775,7 @@ function DashboardContent() {
 
           {/* ROW 2: Balanced 12-Column Equal-Height Grid (Zero Dead Space) */}
           <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7" id="todays-focus">
               <ErrorBoundary title="Today's Focus">
                 <DailyPlanPanel
                   plan={dailyPlan}
@@ -790,6 +797,10 @@ function DashboardContent() {
               </ErrorBoundary>
             </div>
           </div>
+
+          <ErrorBoundary title="Your progress">
+            <ProgressPanel />
+          </ErrorBoundary>
         </motion.div>
       )}
 

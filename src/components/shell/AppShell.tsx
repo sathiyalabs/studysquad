@@ -242,7 +242,7 @@ export function AppShell({
       <div className="space-y-2 border-t border-white/[0.07] pt-4 pb-14">
         {profile && (
           <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2 text-xs text-white/75">
-            <span className="font-mono tabular-nums">{profile.streak_count}d streak</span>
+            <span>Focus time</span>
             <span className="inline-flex items-center gap-1 font-mono tabular-nums text-white/65">
               <Clock className="h-3.5 w-3.5 text-white/50" strokeWidth={1.6} />
               {hours}h

@@ -33,7 +33,7 @@ export function ExamCountdown({
               Upcoming Exams
             </h2>
             <p className="mt-1 text-xs text-white/45">
-              4 core courses + selected language
+              {visibleSubjects.length > 0 ? 'Set a date on any subject to count down to it' : 'Your subjects and exam dates appear here'}
             </p>
           </div>
           <span className="font-mono text-xs text-white/45">
@@ -42,6 +42,19 @@ export function ExamCountdown({
         </div>
 
         {/* Clean Hairline-Divided Rows (Zero Box-Inside-Box) */}
+        {visibleSubjects.length === 0 && (
+          <div className="flex flex-col items-center gap-2 py-10 text-center">
+            <svg viewBox="0 0 48 48" className="h-10 w-10 text-zinc-400" aria-hidden="true">
+              <rect x="8" y="10" width="32" height="30" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M8 18h32M16 6v8M32 6v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="31" cy="30" r="3.5" fill="#e8590c" />
+            </svg>
+            <p className="text-sm font-medium text-white">No exams yet</p>
+            <p className="max-w-[16rem] text-xs leading-5 text-zinc-400">
+              Add your subjects under Syllabus and notes, then give each one an exam date.
+            </p>
+          </div>
+        )}
         <div className="divide-y divide-white/[0.06]">
           {visibleSubjects.map((subj) => {
             const daysLeft = subj.target_exam_date

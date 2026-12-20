@@ -13,6 +13,7 @@ import {
 } from '@/config/library-catalog';
 import { LicenseBadge, ResourceCard } from '@/components/library/ResourceCard';
 import { PracticeQuestions } from '@/components/library/PracticeQuestions';
+import { RecordResourceVisit } from '@/components/library/RecordResourceVisit';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -132,6 +133,7 @@ export default async function ResourcePage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-6xl px-5 pb-24 pt-8 sm:px-8 md:pt-12">
+      <RecordResourceVisit id={r.id} />
       <Link href="/library" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-2 hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to the library
@@ -192,7 +194,7 @@ export default async function ResourcePage({ params }: Props) {
 
           {r.questions && (
             <div className="mt-10 max-w-2xl">
-              <PracticeQuestions questions={r.questions} />
+              <PracticeQuestions questions={r.questions} resourceId={r.id} />
             </div>
           )}
         </div>

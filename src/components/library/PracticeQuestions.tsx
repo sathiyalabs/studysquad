@@ -1,25 +1,55 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Check, RotateCcw } from 'lucide-react';
 import type { PracticeQuestion } from '@/config/library-catalog';
+import { recordAnswerChecked, recordPracticeSetFinished } from '@/lib/progress';
 
-export function PracticeQuestions({ questions }: { questions: PracticeQuestion[] }) {
+type Verdict = 'got' | 'review';
+
+export function PracticeQuestions({ questions, resourceId }: { questions: PracticeQuestion[]; resourceId: string }) {
   const [shown, setShown] = useState<Set<number>>(new Set());
+  const [verdicts, setVerdicts] = useState<Map<number, Verdict>>(new Map());
+  const checkedOnce = useRef<Set<number>>(new Set());
   const allShown = shown.size === questions.length;
+  const answered = verdicts.size;
+  const got = [...verdicts.values()].filter((v) => v === 'got').length;
+  const finished = answered === questions.length;
 
-  function toggle(i: number) {
+  function reveal(i: number) {
     setShown((prev) => {
       const next = new Set(prev);
       if (next.has(i)) next.delete(i);
       else next.add(i);
       return next;
     });
+    if (!checkedOnce.current.has(i)) {
+      checkedOnce.current.add(i);
+      recordAnswerChecked();
+    }
   }
+
+  function mark(i: number, v: Verdict) {
+    setVerdicts((prev) => {
+      const next = new Map(prev);
+      next.set(i, v);
+      if (next.size === questions.length) recordPracticeSetFinished(resourceId);
+      return next;
+    });
+  }
+
+  function restart() {
+    setShown(new Set());
+    setVerdicts(new Map());
+    document.getElementById('questions-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const pct = Math.round((answered / Math.max(1, questions.length)) * 100);
 
   return (
     <section aria-labelledby="questions-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="questions-heading" className="text-xl font-semibold tracking-[-0.02em] text-ink">
+        <h2 id="questions-heading" className="scroll-mt-24 text-xl font-semibold tracking-[-0.02em] text-ink">
           {questions.length} questions
         </h2>
         <button
@@ -30,16 +60,50 @@ export function PracticeQuestions({ questions }: { questions: PracticeQuestion[]
           {allShown ? 'Hide all answers' : 'Show all answers'}
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted">Try each one first, then check your answer.</p>
+      <p className="mt-2 text-sm text-muted">Try each one first, check the answer, then mark how you did.</p>
+
+      <div className="mt-5" aria-live="polite">
+        <div className="flex items-center justify-between text-xs font-medium text-muted">
+          <span>
+            {answered} of {questions.length} marked
+          </span>
+          {answered > 0 && <span>{got} got it</span>}
+        </div>
+        <div
+          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper-2"
+          role="progressbar"
+          aria-label="Questions marked"
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={answered}
+        >
+          <div className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+
       <ol className="mt-6 space-y-4">
         {questions.map((q, i) => {
           const open = shown.has(i);
           const answerId = `answer-${i}`;
+          const verdict = verdicts.get(i);
           return (
-            <li key={i} className="site-card p-5">
+            <li
+              key={i}
+              className={`site-card p-5 transition-colors duration-300 ${
+                verdict === 'got' ? 'border-[#bfe0cb]' : verdict === 'review' ? 'border-[#f3c3a6]' : ''
+              }`}
+            >
               <div className="flex gap-4">
-                <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-paper-2 font-mono text-xs font-semibold text-ink">
-                  {i + 1}
+                <span
+                  className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold transition-colors duration-300 ${
+                    verdict === 'got'
+                      ? 'bg-ok text-[#ffffff]'
+                      : verdict === 'review'
+                        ? 'bg-brand text-ink'
+                        : 'bg-paper-2 text-ink'
+                  }`}
+                >
+                  {verdict === 'got' ? <Check className="h-3.5 w-3.5" aria-label="Got it" /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium leading-7 text-ink [overflow-wrap:anywhere]">{q.question}</p>
@@ -48,12 +112,31 @@ export function PracticeQuestions({ questions }: { questions: PracticeQuestion[]
                     className="mt-3 inline-flex min-h-10 items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink-2 hover:border-ink hover:text-ink"
                     aria-expanded={open}
                     aria-controls={answerId}
-                    onClick={() => toggle(i)}
+                    onClick={() => reveal(i)}
                   >
                     {open ? 'Hide answer' : 'Show answer'}
                   </button>
                   <div id={answerId} hidden={!open} className="mt-3 rounded-xl bg-[#f1f9f4] p-4 text-[0.95rem] leading-7 text-ink">
                     {q.answer}
+                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`How did question ${i + 1} go?`}>
+                      <button
+                        type="button"
+                        aria-pressed={verdict === 'got'}
+                        onClick={() => mark(i, 'got')}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#bfe0cb] bg-card px-3 text-sm font-medium text-ok aria-pressed:bg-ok aria-pressed:text-[#ffffff]"
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />I got it
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={verdict === 'review'}
+                        onClick={() => mark(i, 'review')}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#f3c3a6] bg-card px-3 text-sm font-medium text-brand-ink aria-pressed:bg-brand aria-pressed:text-ink"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Review later
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -61,6 +144,25 @@ export function PracticeQuestions({ questions }: { questions: PracticeQuestion[]
           );
         })}
       </ol>
+
+      {finished && (
+        <div className="site-card mt-6 flex flex-wrap items-center justify-between gap-4 p-5" role="status">
+          <div>
+            <p className="text-lg font-semibold text-ink">
+              You got {got} of {questions.length}.
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {got === questions.length
+                ? 'Every one. Come back in a few days to keep it fresh.'
+                : 'The ones to review are marked in orange.'}
+            </p>
+          </div>
+          <button type="button" onClick={restart} className="site-btn site-btn-secondary">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Try the set again
+          </button>
+        </div>
+      )}
     </section>
   );
 }

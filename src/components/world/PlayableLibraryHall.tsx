@@ -1,5 +1,6 @@
 'use client';
 
+import { recordBookOpened, recordSeatTaken } from '@/lib/progress';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -388,10 +389,15 @@ export function PlayableLibraryHall({
     };
   }, []);
 
+  useEffect(() => {
+    if (readerOpen && activeBookId) recordBookOpened(activeBookId);
+  }, [readerOpen, activeBookId]);
+
   const handleSeatChange = useCallback(
     (seat: SeatAnchor | null, members: WorldPlayerState[]) => {
       setSeatedSeat(seat);
       setTableMembers(members);
+      if (seat) recordSeatTaken();
       if (!seat) {
         setApprovedYoutubeUrl(null);
         setPendingMediaReq(null);
