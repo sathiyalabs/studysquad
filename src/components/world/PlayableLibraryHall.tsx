@@ -959,6 +959,8 @@ export function PlayableLibraryHall({
                   sfx.playUiClick();
                   setActiveDrawer((d) => (d === 'syllabus' ? null : 'syllabus'));
                 }}
+                aria-label="Subjects and notes"
+                aria-pressed={activeDrawer === 'syllabus'}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'syllabus'
                     ? 'border-[#D9A441]/50 bg-white/15 text-white'
@@ -975,6 +977,8 @@ export function PlayableLibraryHall({
                   sfx.playUiClick();
                   setActiveDrawer((d) => (d === 'sgpa' ? null : 'sgpa'));
                 }}
+                aria-label="Grade predictor"
+                aria-pressed={activeDrawer === 'sgpa'}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'sgpa'
                     ? 'border-[#D9A441]/50 bg-white/15 text-white'
@@ -982,7 +986,7 @@ export function PlayableLibraryHall({
                 }`}
               >
                 <Calculator className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span className="hidden sm:inline">SGPA</span>
+                <span className="hidden sm:inline">Grades</span>
               </button>
 
               {!isCommonHall && (
@@ -1076,11 +1080,12 @@ export function PlayableLibraryHall({
               <Link
                 href="/dashboard"
                 data-testid="open-sgpa-dashboard-link"
-                title="Open SGPA Dashboard & 2026 Planner"
+                title="Back to your desk"
+                aria-label="Your desk"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md hover:text-white"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span className="hidden 2xl:inline">SGPA Dashboard</span>
+                <span className="hidden 2xl:inline">Your desk</span>
               </Link>
             </div>
           </header>
@@ -1105,8 +1110,8 @@ export function PlayableLibraryHall({
           </button>
 
           {/* Bottom-Left Understated Control Line (clean clearance strictly above GTA Minimap) */}
-          <div className="pointer-events-none fixed bottom-[252px] left-14 z-20 hidden rounded-xl border border-white/12 bg-black/62 px-3 py-1 font-mono text-[12px] text-white/75 backdrop-blur-md sm:block">
-            WASD Walk · Shift Jog · E Sit / Door · Tab Map
+          <div className="pointer-events-none fixed bottom-[252px] left-14 z-20 hidden rounded-lg border border-white/12 bg-black/70 px-3 py-1 text-[13px] text-white/85 sm:block pointer-coarse:hidden">
+            W A S D to walk · Shift to jog · E to sit · M for the map
           </div>
         </>
       )}

@@ -211,6 +211,8 @@ body {
   letter-spacing: -0.012em;
   line-height: 1.08;
   font-optical-sizing: auto;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .site-title {
   font-family: var(--font-literata), Georgia, serif;

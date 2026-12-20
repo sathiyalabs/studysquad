@@ -142,9 +142,9 @@ export default async function ResourcePage({ params }: Props) {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
-          <div className="grid gap-7 sm:grid-cols-[168px_1fr] sm:items-start">
-            <BookCover resource={r} className="w-[132px] sm:w-[168px]" />
-            <div>
+          <div className="grid gap-7 md:grid-cols-[168px_1fr] md:items-start">
+            <BookCover resource={r} className="w-[132px] md:w-[168px]" />
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <LicenseBadge resource={r} />
                 {r.sample && (
@@ -160,7 +160,7 @@ export default async function ResourcePage({ params }: Props) {
           <p className="mt-8 max-w-2xl text-[1.12rem] leading-8 text-ink-2">{r.summary}</p>
 
           {external && (
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a href={r.readUrl} target="_blank" rel="noreferrer" className="site-btn site-btn-primary h-[50px] px-6 text-[1.02rem]">
                 {actionLabel}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

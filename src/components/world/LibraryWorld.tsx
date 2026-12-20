@@ -2661,6 +2661,27 @@ export function LibraryWorld({
     window.addEventListener('mouseup', onMouseUp);
     mountEl.addEventListener('wheel', onWheel, { passive: true });
 
+    // One finger dragged across the view looks around, like the mouse.
+    const onTouchStart = (e: TouchEvent) => {
+      if (previewOnly || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      simRef.current.isDragging = true;
+      simRef.current.lastMouseX = t.clientX;
+      simRef.current.lastMouseY = t.clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      onMouseMove({ clientX: t.clientX, clientY: t.clientY } as MouseEvent);
+    };
+    const onTouchEnd = () => {
+      simRef.current.isDragging = false;
+    };
+    mountEl.addEventListener('touchstart', onTouchStart, { passive: true });
+    mountEl.addEventListener('touchmove', onTouchMove, { passive: true });
+    mountEl.addEventListener('touchend', onTouchEnd);
+    mountEl.addEventListener('touchcancel', onTouchEnd);
+
     const onResize = () => {
       if (!mountEl) return;
       const w = mountEl.clientWidth || window.innerWidth;
@@ -3566,6 +3587,10 @@ export function LibraryWorld({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       mountEl.removeEventListener('wheel', onWheel);
+      mountEl.removeEventListener('touchstart', onTouchStart);
+      mountEl.removeEventListener('touchmove', onTouchMove);
+      mountEl.removeEventListener('touchend', onTouchEnd);
+      mountEl.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onResize);
       if (bridge) {
         bridge.leave(localPlayerRef.current.id);
@@ -3614,8 +3639,54 @@ export function LibraryWorld({
       <div
         ref={mountRef}
         data-testid={previewOnly ? 'library-world-preview-canvas' : 'library-world-canvas'}
-        className="h-full w-full"
+        className="h-full w-full touch-none"
       />
+
+      {/* Touch walking: shown only on touch screens, where there is no keyboard. Drag the
+          view with one finger to look around. */}
+      {!previewOnly && !seatedAnchor && !waitingConsent && (
+        <div
+          role="group"
+          aria-label="Walk"
+          className="pointer-events-auto absolute bottom-6 right-4 z-20 hidden grid-cols-3 gap-1.5 pointer-coarse:grid"
+        >
+          {(
+            [
+              ['', ''],
+              ['arrowup', 'Walk forward'],
+              ['', ''],
+              ['arrowleft', 'Walk left'],
+              ['arrowdown', 'Walk back'],
+              ['arrowright', 'Walk right'],
+            ] as const
+          ).map(([key, label], i) =>
+            key ? (
+              <button
+                key={key}
+                type="button"
+                aria-label={label}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  simRef.current.keys.add(key);
+                }}
+                onPointerUp={() => simRef.current.keys.delete(key)}
+                onPointerCancel={() => simRef.current.keys.delete(key)}
+                onLostPointerCapture={() => simRef.current.keys.delete(key)}
+                onContextMenu={(e) => e.preventDefault()}
+                className="flex h-14 w-14 touch-none items-center justify-center rounded-xl border border-white/20 bg-[rgba(18,26,51,0.82)] text-white shadow-lg active:bg-[#e8a831] active:text-[#121a33]"
+              >
+                <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+                  style={{ transform: `rotate(${key === 'arrowup' ? 0 : key === 'arrowright' ? 90 : key === 'arrowdown' ? 180 : 270}deg)` }}
+                >
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            ) : (
+              <span key={`gap-${i}`} aria-hidden="true" />
+            )
+          )}
+        </div>
+      )}
 
       {!previewOnly && (
         <div
@@ -3744,7 +3815,7 @@ export function LibraryWorld({
 
       {/* Interactive Proximity Controls (Sit / Vehicle / Inspect Shelf / Door) */}
       {!previewOnly && !seatedAnchor && !waitingConsent && (activeVehicle || nearestVehicle || nearestSeat || nearestShelf || nearestDoor) && (
-        <div className="pointer-events-auto fixed bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+        <div className="pointer-events-auto fixed bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 pointer-coarse:bottom-44">
           {activeVehicle && (
             <button
               type="button"

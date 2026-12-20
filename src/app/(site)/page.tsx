@@ -111,7 +111,7 @@ export default function HomePage() {
               Sit at a four-seat table with your friends, count down to your exams, and read open
               textbooks. Free, and it works on your phone.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link href="/sign-in?mode=join" className="site-btn site-btn-primary h-[52px] px-7 text-[1.05rem]">
                 Join free
               </Link>
@@ -318,7 +318,7 @@ export default function HomePage() {
               Free for every student. Bring your friends, or find a quiet table on your own.
             </p>
           </div>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             <Link href="/sign-in?mode=join" className="site-btn site-btn-ink h-[52px] px-7 text-[1.05rem]">
               Join free
             </Link>
