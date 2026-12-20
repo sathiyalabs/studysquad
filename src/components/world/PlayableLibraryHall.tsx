@@ -1220,7 +1220,7 @@ export function PlayableLibraryHall({
               onClick={() => setStandTrigger((n) => n + 1)}
               className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/20"
             >
-              Stand Up
+              Stand up
             </button>
           </motion.div>
         )}
@@ -1233,26 +1233,30 @@ export function PlayableLibraryHall({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,26,51,0.7)] p-4"
           >
             <div
               data-testid="campus-blueprint-modal"
-              className="glass-panel max-h-[86vh] w-full max-w-4xl overflow-y-auto rounded-3xl p-6 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Map of the library"
+              className="glass-panel max-h-[86vh] w-full max-w-4xl overflow-y-auto rounded-xl p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-white">
-                    Eight-Level Library &amp; Global Campus Directory
+                  <h2 className="font-display text-[1.4rem] font-semibold text-white">
+                    Map of the library
                   </h2>
-                  <p className="text-xs text-white/60">
-                    Click any campus landmark or study table to project a 3D GPS trail, or fast-jump floors.
+                  <p className="mt-1 text-[0.95rem] text-white/75">
+                    Pick a table or a place outside to see a path to it, or take the lift to another floor.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setBlueprintOpen(false)}
-                    className="rounded-xl p-1.5 text-white/65 hover:bg-white/10 hover:text-white"
+                    aria-label="Close map"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 text-white/80 hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1261,9 +1265,7 @@ export function PlayableLibraryHall({
 
               {/* Global Outdoor Campus Landmarks & Vehicle Plaza */}
               <div className="mt-4">
-                <p className="font-mono text-[12px] font-semibold tracking-[0.2em] text-amber-300/90">
-                  Outdoor Global Campus · 5 Landmarks &amp; Parking Fleet
-                </p>
+                <h3 className="text-[1rem] font-semibold text-white">Around the library</h3>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                   {CAMPUS_LANDMARKS.map((lm) => (
                     <button
@@ -1273,14 +1275,14 @@ export function PlayableLibraryHall({
                         setGpsTarget({ x: lm.x, z: lm.z, floor: 0, label: lm.name });
                         setBlueprintOpen(false);
                       }}
-                      className="rounded-2xl border border-white/12 bg-black/45 p-2.5 text-left transition hover:border-amber-400/50 hover:bg-white/[0.06]"
+                      className="min-h-14 rounded-lg border border-white/15 p-2.5 text-left transition hover:border-amber-400"
                     >
                       <span
                         className="inline-block h-2 w-2 rounded-full"
                         style={{ backgroundColor: lm.accentHex }}
                       />
-                      <p className="mt-1 text-xs font-semibold text-white">{lm.shortLabel}</p>
-                      <p className="line-clamp-1 text-[12px] text-white/55">{lm.subtitle}</p>
+                      <p className="mt-1 text-[0.9rem] font-semibold text-white">{lm.shortLabel}</p>
+                      <p className="line-clamp-2 text-[13px] text-white/70">{lm.subtitle}</p>
                     </button>
                   ))}
                   <button
@@ -1289,11 +1291,11 @@ export function PlayableLibraryHall({
                       setGpsTarget({ x: 0, z: 26.8, floor: 0, label: 'Campus Vehicle Parking Plaza' });
                       setBlueprintOpen(false);
                     }}
-                    className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-2.5 text-left transition hover:border-amber-400/60"
+                    className="min-h-14 rounded-lg border border-white/15 p-2.5 text-left transition hover:border-amber-400"
                   >
                     <span className="inline-block h-2 w-2 rounded-full bg-amber-300" />
-                    <p className="mt-1 text-xs font-semibold text-amber-100">Vehicle Bay</p>
-                    <p className="line-clamp-1 text-[12px] text-amber-200/70">2 Coupes · 2 Bikes</p>
+                    <p className="mt-1 text-[0.9rem] font-semibold text-white">Parking</p>
+                    <p className="line-clamp-2 text-[13px] text-white/70">Two cars and two bikes to ride</p>
                   </button>
                 </div>
               </div>
@@ -1304,17 +1306,17 @@ export function PlayableLibraryHall({
                   return (
                     <div
                       key={fl.index}
-                      className="rounded-2xl border border-white/12 bg-black/40 p-4"
+                      className="rounded-lg border border-white/15 p-4"
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[12px] font-bold text-amber-300">
+                          <span className="mr-1.5 inline-flex min-w-8 justify-center rounded bg-amber-500 px-1.5 py-0.5 text-[13px] font-semibold text-[#121a33]">
                             {fl.label}
-                          </span>{' '}
-                          <span className="text-sm font-semibold text-white">
+                          </span>
+                          <span className="text-[0.95rem] font-semibold text-white">
                             {fl.name}
                           </span>
-                          <p className="text-[12.5px] text-white/50">{fl.subtitle}</p>
+                          <p className="mt-0.5 text-[13px] text-white/70">{fl.subtitle}</p>
                         </div>
                         <button
                           type="button"
@@ -1322,9 +1324,10 @@ export function PlayableLibraryHall({
                             setTeleportFloor(fl.index);
                             setBlueprintOpen(false);
                           }}
-                          className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[12.5px] font-medium text-white hover:bg-white/20"
+                          aria-label={`Take the lift to ${fl.label}`}
+                          className="min-h-11 shrink-0 rounded-lg border border-white/20 px-3 text-[13px] font-semibold text-white hover:border-amber-400"
                         >
-                          Elevator → {fl.label}
+                          Take the lift
                         </button>
                       </div>
 
@@ -1344,12 +1347,12 @@ export function PlayableLibraryHall({
                                 });
                                 setBlueprintOpen(false);
                               }}
-                              className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-left transition hover:border-emerald-400/50"
+                              className="min-h-14 rounded-lg border border-white/15 p-2 text-left transition hover:border-amber-400"
                             >
-                              <p className="font-mono text-[12px] font-bold text-white">
-                                T{tb.tableNumber} · {occ}/4
+                              <p className="text-[13px] font-semibold text-white">
+                                Table {tb.tableNumber} <span className="font-normal text-white/70">{occ}/4</span>
                               </p>
-                              <p className="truncate text-[12px] text-white/60">
+                              <p className="truncate text-[13px] text-white/70">
                                 {zoneLabel(tb.zone)}
                               </p>
                             </button>

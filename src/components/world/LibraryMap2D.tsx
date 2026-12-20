@@ -71,7 +71,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#2f3a5a] hover:text-[#1c2747]">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Dashboard
+            Your desk
           </Link>
           {webglAvailable ? (
             <button
@@ -90,7 +90,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
       </header>
 
       <main id="main" className="mx-auto max-w-6xl px-5 pb-24 pt-8 sm:px-8">
-        <p className="font-mono text-[12.5px] tracking-[0.18em] text-[#8a5a00]">Simple view</p>
+        <p className="text-[14px] font-semibold text-[#8a5a00]">Simple view</p>
         <h1 className="mt-2 text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{roomTitle}</h1>
         <p className="mt-2 max-w-2xl text-[#2f3a5a]">
           {reason === 'no-webgl' || reason === 'webgl-failed'
@@ -168,8 +168,10 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                       className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition ${
                         active
                           ? 'border-[#1c2747] bg-[#1c2747] text-[#ffffff]'
-                          : 'border-[#d5d9e2] bg-[#ffffff] hover:border-[#1c2747]'
-                      } ${allowed ? '' : 'opacity-60'}`}
+                          : allowed
+                            ? 'border-[#d5d9e2] bg-[#ffffff] hover:border-[#1c2747]'
+                            : 'border-dashed border-[#b9bfcc] bg-[#eceef3] text-[#2f3a5a]'
+                      }`}
                     >
                       <span>
                         <span className="block text-sm font-semibold">
@@ -177,10 +179,10 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                         </span>
                         <span className={`block text-xs ${active ? 'text-[#cfcac3]' : 'text-[#4e5670]'}`}>
                           {zoneLabel(t.zone)}
-                          {!allowed && ' · not for your avatar'}
+                          
                         </span>
                       </span>
-                      <span className="text-xs font-semibold">{active ? 'Your seat' : 'Sit here'}</span>
+                      <span className="text-xs font-semibold">{active ? 'Your seat' : allowed ? 'Sit here' : 'Not open to you'}</span>
                     </button>
                   </li>
                 );
@@ -188,7 +190,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
             </ul>
           </div>
           {notice && (
-            <p role="alert" className="mt-4 rounded-xl border border-[#f3c3a6] bg-[#fbefd5] px-4 py-3 text-sm text-[#7c2d05]">
+            <p role="alert" className="mt-4 rounded-xl border border-[#e7c1b9] bg-[#f6e3df] px-4 py-3 text-sm text-[#85291f]">
               {notice}
             </p>
           )}
@@ -216,7 +218,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
           <div className="mt-6 space-y-8">
             {shelves.map(([subject, books]) => (
               <div key={subject}>
-                <h3 className="font-mono text-[12.5px] tracking-[0.16em] text-[#4e5670]">{subject}</h3>
+                <h3 className="text-[14px] font-semibold text-[#4e5670]">{subject}</h3>
                 <ul className="mt-3 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
                   {books.map((b, i) => (
                     <li key={b.id} className="shrink-0">
@@ -225,9 +227,9 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                         className="group flex h-44 w-32 flex-col justify-between rounded-r-lg rounded-l-sm border-l-[6px] p-3 text-[#ffffff] shadow-[inset_-8px_0_12px_-10px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 motion-reduce:transform-none"
                         style={{ background: SPINES[i % SPINES.length], borderLeftColor: 'rgba(0,0,0,0.25)' }}
                       >
-                        <span className="text-[12px] font-medium text-[#ffffff]/70">{KIND_SINGULAR[b.kind]}</span>
+                        <span className="text-[12.5px] font-medium text-[#ffffff]/90">{KIND_SINGULAR[b.kind]}</span>
                         <span className="text-sm font-semibold leading-snug">{b.title}</span>
-                        <span className="text-[12px] text-[#ffffff]/70">{b.license.name}</span>
+                        <span className="text-[12.5px] text-[#ffffff]/90">{b.license.name}</span>
                       </Link>
                     </li>
                   ))}
@@ -292,7 +294,7 @@ const FocusTimer = forwardRef<HTMLElement, { tableName: string; onLeave: () => v
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[12.5px] tracking-[0.16em] text-[#4e5670]">You’re at {tableName}</p>
+          <p className="text-[14px] font-semibold text-[#4e5670]">You’re at {tableName}</p>
           <h2 id="timer-heading" className="mt-1 text-lg font-semibold">Focus block</h2>
         </div>
         <button type="button" onClick={onLeave} className="text-sm font-medium text-[#2f3a5a] underline-offset-4 hover:underline">

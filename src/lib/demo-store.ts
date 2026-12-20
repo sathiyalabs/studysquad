@@ -218,9 +218,9 @@ function buildInitialDemoDatabase(): DemoDatabase {
     {
       id: 'cm-1',
       user_id: 'mod-campus',
-      sender_name: 'Campus Moderator',
+      sender_name: 'StudySquad',
       content:
-        'Welcome to the StudySquad 3D Engineering Library & Global Campus. Only live verified scholars appear here. AI moderation is active.',
+        'Welcome to the library. Keep it kind and keep voices low.',
       channel: 'general-campus',
       is_pinned: true,
       created_at: nowIso,

@@ -275,7 +275,7 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
       path: path.join(outDir, '07-campus-map-and-real-book-reader.png'),
       fullPage: false,
     });
-    await blueprint.getByRole('button', { name: 'Elevator → G' }).click();
+    await blueprint.getByRole('button', { name: 'Take the lift to G' }).click();
     await expect(blueprint).toBeHidden();
 
     // Walk inside Ground Floor toward West Bookshelf for Book Reader check
@@ -354,7 +354,7 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
     // 7. Fast-Elevator to 1F -> Sit at 1F Table 1 Co-Ed -> Capture 07b / Multi-Tab Seat Consent & YouTube Veto
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
     await page.keyboard.press('m');
-    await page.getByRole('button', { name: 'Elevator → 1F' }).click();
+    await page.getByRole('button', { name: 'Take the lift to 1F' }).click();
     await expect(world).toHaveAttribute('data-player-floor', '1');
 
     // 1F spawn (0, 4.6) is already 1.46m from 1F Table 5 chairs
@@ -380,7 +380,7 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
     await page2.getByTestId('graphics-tier-btn').click();
     await page2.getByTestId('graphics-tier-btn').click();
     await page2.keyboard.press('m');
-    await page2.getByRole('button', { name: 'Elevator → 1F' }).click();
+    await page2.getByRole('button', { name: 'Take the lift to 1F' }).click();
     await expect(world2).toHaveAttribute('data-player-floor', '1', { timeout: 15_000 });
 
     const sitPrompt2 = page2.getByTestId('seat-interact-btn');

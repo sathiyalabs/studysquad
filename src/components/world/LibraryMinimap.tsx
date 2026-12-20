@@ -118,8 +118,8 @@ export function LibraryMinimap({
 
       // Warm dark obsidian architectural backdrop
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, '#14110E');
-      bgGrad.addColorStop(1, '#0C0A08');
+      bgGrad.addColorStop(0, '#1c2747');
+      bgGrad.addColorStop(1, '#121a33');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
@@ -176,7 +176,7 @@ export function LibraryMinimap({
           const src = outdoorToCanvas(state.playerX, state.playerZ);
           const dst = outdoorToCanvas(state.gpsTarget.x, state.gpsTarget.z);
           ctx.save();
-          ctx.strokeStyle = '#34D399';
+          ctx.strokeStyle = '#5FB08C';
           ctx.lineWidth = 1.6;
           ctx.setLineDash([4, 3]);
           ctx.lineDashOffset = -(tSec * 18) % 14;
@@ -185,7 +185,7 @@ export function LibraryMinimap({
           ctx.lineTo(dst.cx, dst.cy);
           ctx.stroke();
           ctx.restore();
-          ctx.fillStyle = '#34D399';
+          ctx.fillStyle = '#5FB08C';
           ctx.beginPath();
           ctx.arc(dst.cx, dst.cy, 3.2, 0, Math.PI * 2);
           ctx.fill();
@@ -213,7 +213,7 @@ export function LibraryMinimap({
       // Subtle warm oak floorplan zone inside hall walls
       const wallTL = worldToCanvas(GRAND_HALL_BOUNDS.minX, GRAND_HALL_BOUNDS.minZ);
       const wallBR = worldToCanvas(GRAND_HALL_BOUNDS.maxX, GRAND_HALL_BOUNDS.maxZ);
-      ctx.fillStyle = 'rgba(72, 52, 36, 0.28)';
+      ctx.fillStyle = 'rgba(199, 169, 138, 0.16)';
       ctx.fillRect(wallTL.cx, wallTL.cy, wallBR.cx - wallTL.cx, wallBR.cy - wallTL.cy);
 
       // Subtle architectural grid
@@ -262,7 +262,7 @@ export function LibraryMinimap({
       if (fl > 0) {
         const tl = worldToCanvas(ATRIUM_OPENING.minX, ATRIUM_OPENING.minZ);
         const br = worldToCanvas(ATRIUM_OPENING.maxX, ATRIUM_OPENING.maxZ);
-        ctx.fillStyle = 'rgba(6, 5, 4, 0.85)';
+        ctx.fillStyle = 'rgba(18, 26, 51, 0.9)';
         ctx.fillRect(tl.cx, tl.cy, br.cx - tl.cx, br.cy - tl.cy);
         ctx.strokeStyle = 'rgba(200, 164, 100, 0.45)';
         ctx.strokeRect(tl.cx, tl.cy, br.cx - tl.cx, br.cy - tl.cy);
@@ -317,7 +317,7 @@ export function LibraryMinimap({
         const { cx, cy } = worldToCanvas(tb.x, tb.z);
         const occ = state.otherPlayers.filter((p) => p.tableId === tb.id).length;
         const zoneColor =
-          tb.zone === 'coed' ? '#F59E0B' : tb.zone === 'women' ? '#FB7185' : '#38BDF8';
+          tb.zone === 'coed' ? '#E8A831' : tb.zone === 'women' ? '#D76F61' : '#8EAEE0';
 
         // 4 real chair indicators
         tb.seats.forEach((seat) => {
@@ -325,7 +325,7 @@ export function LibraryMinimap({
           const taken = state.otherPlayers.some(
             (p) => p.tableId === tb.id && p.seatIndex === seat.seatIndex
           );
-          ctx.fillStyle = taken ? '#34D399' : 'rgba(214, 198, 174, 0.5)';
+          ctx.fillStyle = taken ? '#5FB08C' : 'rgba(214, 198, 174, 0.5)';
           ctx.beginPath();
           ctx.arc(sc.cx, sc.cy, taken ? 2.1 : 1.5, 0, Math.PI * 2);
           ctx.fill();
@@ -351,7 +351,7 @@ export function LibraryMinimap({
         ctx.save();
         ctx.setLineDash([4, 4]);
         ctx.lineDashOffset = -(tSec * 22) % 16;
-        ctx.strokeStyle = '#34D399';
+        ctx.strokeStyle = '#5FB08C';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(me.cx, me.cy);
@@ -360,13 +360,13 @@ export function LibraryMinimap({
         ctx.restore();
 
         const pPulse = 4 + (Math.sin(tSec * 5) + 1) * 2.2;
-        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.strokeStyle = 'rgba(95, 176, 140, 0.55)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(dst.cx, dst.cy, pPulse, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = '#34D399';
+        ctx.fillStyle = '#5FB08C';
         ctx.beginPath();
         ctx.arc(dst.cx, dst.cy, 3.2, 0, Math.PI * 2);
         ctx.fill();
@@ -378,13 +378,13 @@ export function LibraryMinimap({
         .forEach((p) => {
           const { cx, cy } = worldToCanvas(p.x, p.z);
           if (p.isSpeaking) {
-            ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+            ctx.strokeStyle = 'rgba(95, 176, 140, 0.65)';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.arc(cx, cy, 4 + Math.sin(tSec * 7) * 1.6, 0, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.fillStyle = p.isSpeaking ? '#34D399' : '#F8FAFC';
+          ctx.fillStyle = p.isSpeaking ? '#5FB08C' : '#F8FAFC';
           ctx.beginPath();
           ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
           ctx.fill();
@@ -516,18 +516,18 @@ export function LibraryMinimap({
         {gpsTarget ? (
           <span className="flex items-center gap-1 text-emerald-300">
             <Navigation className="h-2.5 w-2.5" />
-            GPS → {gpsTarget.label}
+            Path to {gpsTarget.label}
           </span>
         ) : (
           <span className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> T1 Co-Ed
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> T1 all
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-400" /> T2-3 Women
+              <span className="h-1.5 w-1.5 rounded-full bg-rose-400" /> T2–3 women
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" /> T4-6 Men
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" /> T4–6 men
             </span>
           </span>
         )}

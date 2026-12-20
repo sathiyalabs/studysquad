@@ -81,7 +81,7 @@ export function AcademicVaultPanel({
       </div>
 
       <div className="space-y-2">
-        <p className="text-[12px] font-semibold tracking-[0.14em] text-zinc-500">From the library</p>
+        <p className="text-sm font-semibold text-white">From the library</p>
         {picks.map((res) => (
           <Link
             key={res.id}

@@ -7,14 +7,14 @@ export type TableGenderZone = 'coed' | 'women' | 'men';
 export const FLOOR_HEIGHT = 4.4;
 
 const FLOOR_DETAILS: { label: FloorLabel; name: string; subtitle: string }[] = [
-  { label: 'G', name: 'Main Library Atrium', subtitle: 'Grand Atrium & General Reference' },
-  { label: '1F', name: 'Engineering & Applied Mechanics', subtitle: 'Engineering, Robotics & Thermodynamics' },
-  { label: '2F', name: 'Computer Science, AI & Systems', subtitle: 'Algorithms, Networks & Machine Learning' },
-  { label: '3F', name: 'Medicine & Life Sciences', subtitle: 'Anatomy, Biochemistry & Neuroscience' },
-  { label: '4F', name: 'Mathematics & Physical Sciences', subtitle: 'Mathematics, Physics & Chemistry' },
-  { label: '5F', name: 'Arts, Literature & History', subtitle: 'Arts, Philosophy, Design & World History' },
-  { label: '6F', name: 'Economics, Business & Psychology', subtitle: 'Finance, Management & Psychology' },
-  { label: '7F', name: 'Law, Policy & Research', subtitle: 'Research Library & Sky-Lit Reading Lounge' },
+  { label: 'G', name: 'Main reading hall', subtitle: 'Atrium and general reference' },
+  { label: '1F', name: 'Engineering', subtitle: 'Mechanics, robotics and thermodynamics' },
+  { label: '2F', name: 'Computer science', subtitle: 'Algorithms, networks and machine learning' },
+  { label: '3F', name: 'Medicine and life sciences', subtitle: 'Anatomy, biochemistry and neuroscience' },
+  { label: '4F', name: 'Mathematics and sciences', subtitle: 'Mathematics, physics and chemistry' },
+  { label: '5F', name: 'Arts and humanities', subtitle: 'Literature, philosophy, design and history' },
+  { label: '6F', name: 'Commerce and psychology', subtitle: 'Economics, management and psychology' },
+  { label: '7F', name: 'Law and research', subtitle: 'Law, policy and a top-floor reading room' },
 ];
 
 export const FLOOR_SPECS: {
@@ -199,9 +199,9 @@ export function tableSubjectName(code: string): string {
 }
 
 export function zoneLabel(zone: TableGenderZone): string {
-  if (zone === 'coed') return 'Co-Ed';
-  if (zone === 'women') return 'Women Only';
-  return 'Men Only';
+  if (zone === 'coed') return 'Open to all';
+  if (zone === 'women') return 'Women only';
+  return 'Men only';
 }
 
 export function computeSeatFacingYaw(
@@ -370,14 +370,14 @@ export function canGenderSitAtTable(
     return {
       allowed: false,
       reason:
-        'Women-Only Study Table — Please use Table 1 (Co-Ed) or Tables 4–6 (Men Only).',
+        'This table is for women. Table 1 is open to everyone, and tables 4 to 6 are for men.',
     };
   }
   if (zone === 'men' && gender !== 'male') {
     return {
       allowed: false,
       reason:
-        'Men-Only Study Table — Please use Table 1 (Co-Ed) or Tables 2–3 (Women Only).',
+        'This table is for men. Table 1 is open to everyone, and tables 2 and 3 are for women.',
     };
   }
   return { allowed: true };
