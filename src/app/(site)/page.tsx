@@ -7,8 +7,8 @@ import { LIBRARY_RESOURCES, getResourceById } from '@/config/library-catalog';
 import { ResourceCard } from '@/components/library/ResourceCard';
 import libraryShot from '../../../public/media/film-library.webp';
 import seatedShot from '../../../public/media/film-seated.webp';
-import overviewShot from '../../../public/media/film-overview.webp';
-import sgpaShot from '../../../public/media/film-sgpa.webp';
+import overviewShot from '../../../public/media/app-overview.webp';
+import sgpaShot from '../../../public/media/app-grades.webp';
 import posterShot from '../../../public/media/film-poster.webp';
 
 const FEATURES = [
@@ -28,7 +28,7 @@ const FEATURES = [
     body: 'Add your exams and the days count down by themselves. Track each subject unit by unit, and plan what to study today.',
     points: ['Exam countdowns', 'Unit-by-unit syllabus tracker', 'Daily study plan'],
     image: overviewShot,
-    alt: 'The StudySquad overview with a 9-day exam countdown, a daily focus list and upcoming exams.',
+    alt: 'The StudySquad overview with a 9-day countdown to a Data Structures exam, today’s focus list and four upcoming exams.',
   },
   {
     icon: Calculator,
@@ -37,14 +37,14 @@ const FEATURES = [
     body: 'Enter your internal marks and see the end-semester score you need for the grade you want. Change the courses, credits and weights to match your college.',
     points: ['Works on a 10-point or 4-point scale', 'Editable courses and weights', 'Shows the marks you still need'],
     image: sgpaShot,
-    alt: 'The StudySquad grade predictor with marks entered for one course.',
+    alt: 'The StudySquad grade predictor with a sample course list, internal marks and the end-semester score each course needs.',
   },
 ] as const;
 
 const STEPS = [
   {
     title: 'Sign in',
-    body: 'Use your Google account, or get a six-digit code by email. No password to remember.',
+    body: 'Use Google or a six-digit email code, or try it straight away as a guest. No password to remember.',
   },
   {
     title: 'Tell us where you study',
@@ -90,7 +90,11 @@ const FEATURED_IDS = [
 
 export default function HomePage() {
   const featured = FEATURED_IDS.map((id) => getResourceById(id)).filter((r) => r !== undefined);
-  const institutionNames = INSTITUTIONS.slice(0, 14).map((i) => i.short ?? i.name);
+  // A spread of the list, not the first few: IITs, NITs, state universities, arts, medical and law colleges.
+  const SHOWCASE = ['iit-madras', 'nit-trichy', 'anna-university', 'srm-ktr', 'du', 'jadavpur', 'iiit-hyderabad', 'vit-vellore', 'osmania', 'christ-bengaluru', 'cusat', 'coep', 'mcc', 'aiims-delhi'];
+  const institutionNames = SHOWCASE.map((id) => INSTITUTIONS.find((i) => i.id === id))
+    .filter((i): i is (typeof INSTITUTIONS)[number] => Boolean(i))
+    .map((i) => i.short ?? i.name);
 
   return (
     <>

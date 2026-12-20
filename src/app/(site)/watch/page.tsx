@@ -34,7 +34,7 @@ export default function WatchPage() {
         <p className="site-label text-brand-ink">Launch film · {film.durationLabel} · with sound</p>
         <h1 className="site-display mt-3 text-4xl text-ink sm:text-5xl">StudySquad, in one short film.</h1>
         <p className="mt-4 text-lg leading-8 text-ink-2">
-          The planner, the grade predictor and the 3D library, the way they look in the app.
+          The planner, the grade predictor and the 3D library, as they looked at launch.
         </p>
       </header>
 
