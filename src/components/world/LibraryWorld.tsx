@@ -398,7 +398,9 @@ export function LibraryWorld({
   const simRef = useRef({
     x: 0,
     y: 0,
-    z: 4.6,
+    // Spawn in the centre aisle, so the camera frames the student and the far tables
+    // instead of sitting behind the lamp on table 5.
+    z: 0.8,
     vx: 0,
     vz: 0,
     rotationY: Math.PI,
@@ -833,7 +835,7 @@ export function LibraryWorld({
     );
 
     const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 88);
-    camera.position.set(0, 3.3, 9.0);
+    camera.position.set(0, 2.4, 5.8);
 
     // Cinema Golden-Hour & Warm Lamp Architectural Contrast Lighting
     const hemi = new THREE.HemisphereLight('#FFEBD2', '#443225', 0.72);
@@ -2043,7 +2045,7 @@ export function LibraryWorld({
     const playerShadow = new THREE.Mesh(sharedShadowGeo, contactShadowMat);
     playerShadow.rotation.x = -Math.PI / 2;
     playerShadow.scale.set(0.76, 0.76, 1);
-    playerShadow.position.set(0, 0.006, 4.6);
+    playerShadow.position.set(0, 0.006, 0.8);
     scene.add(playerShadow);
 
     // Sculpted Chamfered Aluminum Laptop neatly beside Table 1 lamp (no mesh overlap)
@@ -2585,7 +2587,7 @@ export function LibraryWorld({
     let lastLandmarkId = 'library';
     const projVec = new THREE.Vector3();
     const desiredCamPos = new THREE.Vector3();
-    const camTarget = new THREE.Vector3(0, 1.2, 4.6);
+    const camTarget = new THREE.Vector3(0, 1.2, 0.8);
     const tmpLookTarget = new THREE.Vector3();
     const tmpGpsStart = new THREE.Vector3();
     const tmpGpsEnd = new THREE.Vector3();

@@ -479,7 +479,7 @@ export function LibraryMinimap({
     <div
       data-testid="gta-minimap"
       data-floor={floorSpec.label}
-      className="pointer-events-auto fixed bottom-4 left-14 z-30 overflow-hidden rounded-2xl border border-[#C8A464]/28 bg-zinc-950/92 shadow-2xl backdrop-blur-md"
+      className="pointer-events-auto fixed bottom-4 left-14 z-30 origin-bottom-left overflow-hidden max-sm:left-3 max-sm:scale-[0.72] rounded-2xl border border-[#C8A464]/28 bg-zinc-950/92 shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-center justify-between border-b border-white/10 px-2.5 py-1.5">
         <div className="flex items-center gap-1.5">
