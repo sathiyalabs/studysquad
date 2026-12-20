@@ -1,32 +1,29 @@
 import { MilestoneToaster } from '@/components/feedback/MilestoneToaster';
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Cormorant_Garamond } from 'next/font/google';
+import { Hind, Literata, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/config/site.config';
 import './globals.css';
 
-const inter = Inter({
+// Hind (Indian Type Foundry) for the interface and body text; Literata, a typeface drawn for
+// long reading on screens, for headings and book titles; JetBrains Mono only for code.
+const hind = Hind({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-hind',
   display: 'swap',
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const literata = Literata({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-literata',
   display: 'swap',
 });
 
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains',
-  display: 'swap',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-serif',
   display: 'swap',
 });
 
@@ -54,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f4f2f0',
+  themeColor: '#1c2747',
   width: 'device-width',
   initialScale: 1,
 };
@@ -67,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} ${cormorant.variable}`}
+      className={`${hind.variable} ${literata.variable} ${jetbrains.variable}`}
     >
       <body className="relative min-h-screen antialiased">
         {children}

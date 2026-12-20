@@ -7,22 +7,29 @@
   --color-amber-bright: #FBBF24;
   --color-sage: #34D399;
   --color-crimson: #F87171;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-literata), Georgia, serif;
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-mono: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* StudySquad site palette, taken from the launch film */
-  --color-paper: #f4f2f0;
-  --color-paper-2: #ebe8e3;
+  /* Reading Room: the same indigo, turmeric, madder and leaf as the woven rugs in the
+     3D library, on a cool limewash page, so the site and the hall feel like one place. */
+  --color-paper: #f1f2f5;
+  --color-paper-2: #e6e8ee;
   --color-card: #ffffff;
-  --color-ink: #141414;
-  --color-ink-2: #2e2c29;
-  --color-muted: #5b5853;
-  --color-line: #dcd8d1;
-  --color-brand: #e8590c;
-  --color-brand-ink: #b03f07;
-  --color-brand-soft: #fdeadf;
-  --color-ok: #17663a;
+  --color-ink: #1c2747;
+  --color-ink-2: #2f3a5a;
+  --color-night: #121a33;
+  --color-muted: #4e5670;
+  --color-line: #d5d9e2;
+  --color-brand: #e8a831;
+  --color-brand-ink: #8a5a00;
+  --color-brand-soft: #fbefd5;
+  --color-madder: #a63a2c;
+  --color-madder-soft: #f6e3df;
+  --color-ok: #2d6a52;
+  --color-ok-soft: #e1efe8;
 }
 
 :root {
@@ -47,14 +54,14 @@
 body {
   background-color: var(--bg-base);
   color: #F4F5F7;
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
   transition: background-color 0.5s ease;
 }
 
 .font-display {
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-literata), Georgia, serif;
 }
 
 .theme-heading {
@@ -181,40 +188,45 @@ body {
   color-scheme: light;
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 .site ::selection {
-  background: #fbd3bd;
+  background: #f6dda4;
   color: var(--color-ink);
 }
 
+/* Literata for headings and book titles. Sizes follow a 1.25 scale from a 17px body. */
 .site-display {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
+  font-family: var(--font-literata), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+  font-optical-sizing: auto;
+}
+.site-title {
+  font-family: var(--font-literata), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
 }
 
+/* Small sentence-case label in the body face; used sparingly. */
 .site-label {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.site-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(20, 20, 20, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 20, 20, 0.045) 1px, transparent 1px);
-  background-size: 48px 48px;
+  font-family: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .site-card {
   background: var(--color-card);
   border: 1px solid var(--color-line);
-  border-radius: 20px;
+  border-radius: 12px;
 }
 
 .site-btn {
@@ -222,47 +234,56 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1.15rem;
-  border-radius: 999px;
-  font-size: 0.9rem;
+  min-height: 46px;
+  padding: 0 1.2rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
-.site-btn:active { transform: translateY(1px); }
-.site-btn-primary { background: var(--color-ink); color: #fff; }
-.site-btn-primary:hover { background: #33302c; }
-.site-btn-secondary { background: transparent; color: var(--color-ink); border: 1px solid #c9c4bb; }
-.site-btn-secondary:hover { border-color: var(--color-ink); background: rgba(20, 20, 20, 0.04); }
-.site-btn-brand { background: var(--color-brand); color: var(--color-ink); }
-.site-btn-brand:hover { background: #f06d26; }
+.site-btn:active { box-shadow: inset 0 2px 0 rgba(18, 26, 51, 0.18); }
+/* Turmeric is the one action colour: the main thing to do on a screen. */
+.site-btn-brand, .site-btn-primary {
+  background: var(--color-brand);
+  color: var(--color-night);
+  border-color: #c98d1c;
+  box-shadow: 0 1px 0 #c98d1c;
+}
+.site-btn-brand:hover, .site-btn-primary:hover { background: #f0b545; }
+.site-btn-ink { background: var(--color-ink); color: #fff; }
+.site-btn-ink:hover { background: #283561; }
+.site-btn-secondary { background: var(--color-card); color: var(--color-ink); border-color: #b9bfcd; }
+.site-btn-secondary:hover { border-color: var(--color-ink); }
+.site-on-night .site-btn-secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+.site-on-night .site-btn-secondary:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
 .site-btn[aria-disabled='true'], .site-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .site-input {
   width: 100%;
-  min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid #c9c4bb;
+  min-height: 46px;
+  border-radius: 8px;
+  border: 1px solid #b9bfcd;
   background: #fff;
-  padding: 0.6rem 0.85rem;
-  font-size: 0.95rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 1rem;
   color: var(--color-ink);
 }
-.site-input::placeholder { color: #8a857d; }
-.site-input:focus { outline: 2px solid var(--color-brand); outline-offset: 1px; border-color: var(--color-ink); }
+.site-input::placeholder { color: #6c7390; }
+.site-input:focus { outline: 3px solid color-mix(in srgb, var(--color-brand) 70%, transparent); outline-offset: 0; border-color: var(--color-ink); }
 
 .site-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 36px;
-  padding: 0 0.85rem;
-  border-radius: 999px;
-  border: 1px solid #cfcac2;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #c4c9d6;
   background: #fff;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--color-ink-2);
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -274,28 +295,32 @@ body {
   color: #fff;
 }
 
-.site-prose p { margin-top: 0.85rem; line-height: 1.7; color: var(--color-ink-2); }
-.site-prose h2 { margin-top: 2rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; }
-.site-prose h3 { margin-top: 1.5rem; font-size: 1.05rem; font-weight: 650; }
-.site-prose ul, .site-prose ol { margin-top: 0.75rem; padding-left: 1.25rem; line-height: 1.7; color: var(--color-ink-2); }
+.site-link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-brand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.site-link:hover { text-decoration-color: var(--color-ink); }
+
+.site-prose p { margin-top: 0.9rem; line-height: 1.75; color: var(--color-ink-2); }
+.site-prose h2 { margin-top: 2.2rem; font-family: var(--font-literata), Georgia, serif; font-size: 1.5rem; font-weight: 600; }
+.site-prose h3 { margin-top: 1.6rem; font-family: var(--font-literata), Georgia, serif; font-size: 1.2rem; font-weight: 600; }
+.site-prose ul, .site-prose ol { margin-top: 0.8rem; padding-left: 1.25rem; line-height: 1.75; color: var(--color-ink-2); }
 .site-prose ul { list-style: disc; }
 .site-prose ol { list-style: decimal; }
 .site-prose li + li { margin-top: 0.35rem; }
+.site-prose a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-brand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .site-prose code {
   font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.88em;
+  font-size: 0.86em;
   background: var(--color-paper-2);
   border-radius: 6px;
   padding: 0.1em 0.35em;
 }
 .site-prose pre {
-  margin-top: 0.85rem;
+  margin-top: 0.9rem;
   overflow-x: auto;
-  border-radius: 12px;
-  background: #161513;
-  color: #f4f2f0;
+  border-radius: 10px;
+  background: var(--color-night);
+  color: #eef0f6;
   padding: 1rem 1.1rem;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   line-height: 1.6;
 }
 .site-prose pre code { background: none; padding: 0; color: inherit; }
@@ -304,8 +329,9 @@ body {
 
 /* Visible keyboard focus everywhere */
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(18, 26, 51, 0.85);
 }
 
 .skip-link {
@@ -313,9 +339,9 @@ body {
   left: 1rem;
   top: -100px;
   z-index: 100;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: #fff;
+  border-radius: 8px;
+  background: var(--color-brand);
+  color: var(--color-night);
   padding: 0.65rem 1rem;
   font-size: 0.9rem;
   font-weight: 600;

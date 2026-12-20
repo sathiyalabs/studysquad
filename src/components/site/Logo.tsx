@@ -5,7 +5,7 @@ const MARK_PATHS = [
   'M9.5 11.5C9.5 10.1 10.6 9 12 9H16C17.4 9 18.5 10.1 18.5 11.5C18.5 12.9 17.4 13.7 14 14C10.6 14.3 9.5 15.1 9.5 16.5C9.5 17.9 10.6 19 12 19H16C17.4 19 18.5 17.9 18.5 16.5',
 ];
 
-/** StudySquad's hexagon S mark with the orange dot, as in the launch film. */
+/** StudySquad's hexagon S mark, with its dot in the turmeric of the woven rugs. */
 export function LogoMark({
   size = 28,
   className = '',
@@ -34,7 +34,7 @@ export function LogoMark({
           strokeLinejoin="round"
         />
       ))}
-      <circle cx="14" cy="27.4" r="3.4" fill="#e8590c" />
+      <circle cx="14" cy="27.4" r="3.4" fill="#e8a831" />
     </svg>
   );
 }
@@ -47,7 +47,7 @@ export function Logo({ href = '/', className = '' }: { href?: string; className?
       aria-label="StudySquad home"
     >
       <LogoMark size={26} />
-      <span className="text-[1.05rem] font-semibold tracking-[-0.03em]">StudySquad</span>
+      <span className="font-display text-[1.2rem] font-semibold tracking-[-0.01em]">StudySquad</span>
     </Link>
   );
 }

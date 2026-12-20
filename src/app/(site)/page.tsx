@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CalendarClock, Calculator, Check, Library, Play, Users } from 'lucide-react';
+import { CalendarClock, Calculator, Play, Users } from 'lucide-react';
 import { SITE } from '@/config/site.config';
 import { INSTITUTIONS } from '@/config/institutions';
 import { LIBRARY_RESOURCES, getResourceById } from '@/config/library-catalog';
 import { ResourceCard } from '@/components/library/ResourceCard';
+import { Lozenge, WovenBand } from '@/components/site/WovenBand';
 import libraryShot from '../../../public/media/library-hall.webp';
 import seatedShot from '../../../public/media/film-seated.webp';
 import overviewShot from '../../../public/media/app-overview.webp';
@@ -15,7 +16,7 @@ const FEATURES = [
   {
     icon: Users,
     eyebrow: 'The library',
-    title: 'A library you can walk into.',
+    title: 'Sit at a table with your friends.',
     body: 'Walk through a calm 3D study hall and sit at a four-seat table. Your voice only reaches the people at your table, and everyone shares one focus timer.',
     points: ['Quiet four-seat tables', 'Voice stays at your table', 'Shared Pomodoro timer'],
     image: seatedShot,
@@ -24,7 +25,7 @@ const FEATURES = [
   {
     icon: CalendarClock,
     eyebrow: 'The planner',
-    title: 'Your exams, counted down.',
+    title: 'See how many days you have left.',
     body: 'Add your exams and the days count down by themselves. Track each subject unit by unit, and plan what to study today.',
     points: ['Exam countdowns', 'Unit-by-unit syllabus tracker', 'Daily study plan'],
     image: overviewShot,
@@ -33,7 +34,7 @@ const FEATURES = [
   {
     icon: Calculator,
     eyebrow: 'The grade predictor',
-    title: 'Numbers that add up.',
+    title: 'Know the marks you still need.',
     body: 'Enter your internal marks and see the end-semester score you need for the grade you want. Change the courses, credits and weights to match your college.',
     points: ['Works on a 10-point or 4-point scale', 'Editable courses and weights', 'Shows the marks you still need'],
     image: sgpaShot,
@@ -95,134 +96,111 @@ export default function HomePage() {
   const institutionNames = SHOWCASE.map((id) => INSTITUTIONS.find((i) => i.id === id))
     .filter((i): i is (typeof INSTITUTIONS)[number] => Boolean(i))
     .map((i) => i.short ?? i.name);
+  const filmSeconds = SITE.launchFilm.durationLabel.replace(' seconds', '');
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="site-grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 sm:px-8 md:pt-20 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:gap-14 lg:pb-24">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-sm font-medium text-ink-2">
-              <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-              Free for students at any college
-            </p>
-            <h1 className="site-display mt-6 text-[2.6rem] text-ink sm:text-6xl lg:text-[4.1rem]">
-              Study together,
-              <br />
-              from any campus<span className="text-brand">.</span>
+      {/* Hero: the reading room itself, at night, with its window light. */}
+      <section className="site-on-night relative overflow-hidden bg-night text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-14 pb-0 sm:px-8 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-12 lg:pt-24">
+          <div className="lg:pb-24">
+            <h1 className="site-display text-[2.7rem] sm:text-[3.6rem] lg:text-[4.2rem]">
+              A quiet library for every college in India.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-ink-2">
-              StudySquad is a quiet 3D library where you study with friends at four-seat tables, a
-              planner that counts down to your exams, and a shelf of open textbooks and good
-              reading. It works on your phone too.
+            <p className="mt-6 max-w-[34rem] text-[1.2rem] leading-8 text-white/80">
+              Sit at a four-seat table with your friends, count down to your exams, and read open
+              textbooks. Free, and it works on your phone.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/sign-in?mode=join" className="site-btn site-btn-primary h-12 px-6 text-base">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/sign-in?mode=join" className="site-btn site-btn-primary h-[52px] px-7 text-[1.05rem]">
                 Join free
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/library" className="site-btn site-btn-secondary h-12 px-6 text-base">
+              <Link href="/library" className="site-btn site-btn-secondary h-[52px] px-7 text-[1.05rem]">
                 Browse the library
               </Link>
             </div>
             <Link
               href="/watch"
-              className="group mt-6 inline-flex min-h-11 items-center gap-3 text-sm font-medium text-ink-2 hover:text-ink"
+              className="group mt-8 inline-flex min-h-11 items-center gap-3 text-[1rem] font-medium text-white/85 hover:text-white"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand text-ink transition-transform group-hover:scale-105">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand text-night transition-transform group-hover:scale-105">
                 <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
               </span>
-              Watch the {SITE.launchFilm.durationLabel.replace(' seconds', '-second')} launch film
+              Watch the {filmSeconds}-second launch film
             </Link>
           </div>
 
-          <div className="relative">
-            <div className="overflow-hidden rounded-[22px] border border-line bg-ink shadow-[0_30px_80px_rgba(20,20,20,0.18)]">
+          <figure className="relative -mx-5 sm:mx-0 lg:-mr-[max(2rem,calc((100vw-72rem)/2+2rem))] lg:self-stretch">
+            <div className="h-full overflow-hidden border-white/10 sm:rounded-t-xl sm:border sm:border-b-0 lg:min-h-[560px]">
               <Image
                 src={libraryShot}
                 alt="The StudySquad 3D library: a student stands on a round woven rug, with labelled study tables, tall bookcases and evening light from the windows behind."
                 priority
                 placeholder="blur"
-                sizes="(min-width: 1024px) 560px, 100vw"
-                className="h-auto w-full"
+                sizes="(min-width: 1024px) 760px, 100vw"
+                className="h-auto w-full lg:h-full lg:object-cover lg:object-[42%_70%]"
               />
             </div>
-            <div className="absolute -bottom-6 left-4 hidden w-56 rounded-2xl border border-line bg-card p-4 shadow-[0_18px_40px_rgba(20,20,20,0.14)] sm:block lg:-left-8">
-              <p className="site-label text-muted">Table 1 · Co-Ed</p>
-              <p className="mt-2 text-sm font-semibold text-ink">4 seats, 1 focus timer</p>
-              <div className="mt-3 flex gap-1.5" aria-hidden="true">
-                <span className="h-7 w-7 rounded-full bg-ink" />
-                <span className="h-7 w-7 rounded-full bg-brand" />
-                <span className="h-7 w-7 rounded-full border border-dashed border-[#b8b2a8]" />
-                <span className="h-7 w-7 rounded-full border border-dashed border-[#b8b2a8]" />
-              </div>
-            </div>
-          </div>
+          </figure>
         </div>
       </section>
+      <WovenBand />
 
-      {/* Features */}
-      <section id="features" className="scroll-mt-20 border-t border-line bg-card/50">
+      {/* What it is for */}
+      <section id="features" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-          <div className="max-w-2xl">
-            <p className="site-label text-brand-ink">What you get</p>
-            <h2 className="site-display mt-3 text-4xl text-ink sm:text-5xl">One place for the whole semester.</h2>
-            <p className="mt-4 text-lg leading-8 text-ink-2">
-              Studying alone is hard and group chats are noisy. StudySquad gives you the quiet of a
-              library with your friends one seat away.
-            </p>
-          </div>
+          <h2 className="site-display max-w-[16ch] text-[2.4rem] text-ink sm:text-5xl">
+            One place for the whole semester.
+          </h2>
+          <p className="mt-5 max-w-[38rem] text-[1.15rem] leading-8 text-ink-2">
+            Studying alone is hard and group chats are noisy. StudySquad gives you the quiet of a
+            library, with your friends one seat away.
+          </p>
 
-          <div className="mt-16 space-y-20 lg:space-y-28">
+          <div className="mt-16 space-y-20 lg:space-y-24">
             {FEATURES.map((f, i) => (
-              <div
+              <article
                 key={f.title}
-                className={`grid items-center gap-10 lg:grid-cols-2 lg:gap-16 ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}
+                className={`grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16 ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}
               >
-                <div className="overflow-hidden rounded-[20px] border border-line bg-ink shadow-[0_20px_50px_rgba(20,20,20,0.12)]">
-                  <Image src={f.image} alt={f.alt} placeholder="blur" sizes="(min-width: 1024px) 540px, 100vw" className="h-auto w-full" />
+                <div className="overflow-hidden rounded-xl border border-line bg-night shadow-[0_24px_60px_-28px_rgba(18,26,51,0.45)]">
+                  <Image src={f.image} alt={f.alt} placeholder="blur" sizes="(min-width: 1024px) 600px, 100vw" className="h-auto w-full" />
                 </div>
                 <div>
-                  <p className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink">
-                    <f.icon className="h-4 w-4" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-2 text-[1rem] font-semibold text-brand-ink">
+                    <f.icon className="h-5 w-5" aria-hidden="true" />
                     {f.eyebrow}
                   </p>
-                  <h3 className="site-display mt-3 text-3xl text-ink sm:text-4xl">{f.title}</h3>
-                  <p className="mt-4 text-lg leading-8 text-ink-2">{f.body}</p>
-                  <ul className="mt-6 space-y-2.5">
+                  <h3 className="site-display mt-3 text-[2rem] text-ink sm:text-[2.4rem]">{f.title}</h3>
+                  <p className="mt-4 text-[1.1rem] leading-8 text-ink-2">{f.body}</p>
+                  <ul className="mt-6 space-y-3">
                     {f.points.map((p) => (
-                      <li key={p} className="flex items-start gap-3 text-[0.98rem] text-ink">
-                        <Check className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                      <li key={p} className="flex items-center gap-3 text-[1.02rem] text-ink">
+                        <Lozenge className="shrink-0" />
                         {p}
                       </li>
                     ))}
                   </ul>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Library preview */}
-      <section className="border-t border-line">
+      {/* The shelf */}
+      <section className="border-t border-line bg-paper-2/70">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink">
-                <Library className="h-4 w-4" aria-hidden="true" />
-                The reading library
-              </p>
-              <h2 className="site-display mt-3 text-4xl text-ink sm:text-5xl">A shelf you can trust.</h2>
-              <p className="mt-4 text-lg leading-8 text-ink-2">
-                Textbooks, revision notes, practice questions and good books to read for fun. Every
-                item shows where it comes from and what its licence allows.
+            <div className="max-w-[40rem]">
+              <h2 className="site-display text-[2.4rem] text-ink sm:text-5xl">From the shelf.</h2>
+              <p className="mt-5 text-[1.15rem] leading-8 text-ink-2">
+                Textbooks, revision notes, practice questions and good books to read for fun. Each
+                one says where it comes from and what its licence allows.
               </p>
             </div>
             <Link href="/library" className="site-btn site-btn-secondary self-start md:self-auto">
-              Browse all {LIBRARY_RESOURCES.length} resources
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              See all {LIBRARY_RESOURCES.length} on the shelf
             </Link>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -233,80 +211,76 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section id="how" className="scroll-mt-20 border-t border-line bg-card/50">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-          <p className="site-label text-brand-ink">How it works</p>
-          <h2 className="site-display mt-3 max-w-2xl text-4xl text-ink sm:text-5xl">Ready in about a minute.</h2>
-          <ol className="mt-12 grid gap-5 md:grid-cols-3">
+      {/* Getting started is a real sequence, so it is numbered. */}
+      <section id="how" className="scroll-mt-20 border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+          <h2 className="site-display text-[2.4rem] text-ink sm:text-5xl">Ready in about a minute.</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="site-card p-6">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink font-mono text-sm font-semibold text-white">
-                  {i + 1}
-                </span>
-                <h3 className="mt-5 text-xl font-semibold tracking-[-0.02em] text-ink">{s.title}</h3>
-                <p className="mt-2 leading-7 text-ink-2">{s.body}</p>
+              <li key={s.title} className="relative border-t-2 border-ink pt-6">
+                <span className="font-display text-[2.6rem] font-semibold leading-none text-brand-ink">{i + 1}</span>
+                <h3 className="site-title mt-4 text-[1.4rem] text-ink">{s.title}</h3>
+                <p className="mt-2 text-[1.02rem] leading-7 text-ink-2">{s.body}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* Any campus */}
-      <section className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:py-28">
+      {/* Any college */}
+      <section className="border-t border-line bg-card">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
           <div>
-            <p className="site-label text-brand-ink">Any college, any course</p>
-            <h2 className="site-display mt-3 text-4xl text-ink sm:text-5xl">Built for your campus, whichever it is.</h2>
-            <p className="mt-4 text-lg leading-8 text-ink-2">
-              Choose your college, programme and year, and StudySquad labels your profile and
-              suggests subjects to match. Your courses, credits and exam weights are yours to edit,
-              because every college grades differently.
+            <h2 className="site-display text-[2.4rem] text-ink sm:text-5xl">Whichever college you’re at.</h2>
+            <p className="mt-5 text-[1.12rem] leading-8 text-ink-2">
+              Pick your college, programme and year, and StudySquad labels your profile and
+              suggests subjects to match. Courses, credits and exam weights stay editable, because
+              every college grades differently.
             </p>
-            <p className="mt-4 text-sm leading-6 text-muted">
-              The college list holds names only. StudySquad isn’t affiliated with any of them.{' '}
-              <Link href="/about#institutions" className="font-medium text-ink underline underline-offset-4">
+            <p className="mt-5 text-[0.98rem] leading-7 text-muted">
+              The college list holds names only, and StudySquad isn’t affiliated with any of them.{' '}
+              <Link href="/about#institutions" className="site-link font-medium">
                 How the list works
               </Link>
             </p>
           </div>
-          <ul className="flex flex-wrap gap-2.5" aria-label="Some of the colleges students can choose">
-            {institutionNames.map((n) => (
-              <li key={n} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink-2">
-                {n}
-              </li>
-            ))}
-            <li className="rounded-full border border-dashed border-[#b8b2a8] px-4 py-2 text-sm text-muted">
-              + add yours
-            </li>
-          </ul>
+          <div>
+            <ul className="font-display text-[1.55rem] leading-[1.7] text-ink sm:text-[1.8rem]" aria-label="Some of the colleges students can choose">
+              {institutionNames.map((n) => (
+                <li key={n} className="inline">
+                  {n}
+                  <Lozenge className="mx-3 inline-block -translate-y-[3px]" color="#a63a2c" size={9} />
+                </li>
+              ))}
+              <li className="inline text-muted">and yours.</li>
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* Film */}
-      <section className="border-t border-line bg-ink text-white">
+      <section className="site-on-night bg-night text-white">
+        <WovenBand />
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:py-24">
           <div>
-            <p className="site-label text-[#f6a676]">The launch film</p>
-            <h2 className="site-display mt-3 text-4xl sm:text-5xl">
-              StudySquad in {SITE.launchFilm.durationLabel.replace(' seconds', '')} seconds.
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-white/75">
-              A short tour of the planner, the grade predictor and the 3D library, with sound.
+            <h2 className="site-display text-[2.4rem] sm:text-5xl">StudySquad in {filmSeconds} seconds.</h2>
+            <p className="mt-5 text-[1.12rem] leading-8 text-white/80">
+              A short tour of the planner, the grade predictor and the 3D library, with music. It
+              shows the app as it looked at launch.
             </p>
-            <Link href="/watch" className="site-btn site-btn-brand mt-8 h-12 px-6 text-base">
+            <Link href="/watch" className="site-btn site-btn-primary mt-8 h-[52px] px-7 text-[1.05rem]">
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               Watch the film
             </Link>
           </div>
           <Link
             href="/watch"
-            className="group relative block overflow-hidden rounded-[20px] border border-white/15"
+            className="group relative block overflow-hidden rounded-xl border border-white/15"
             aria-label="Watch the StudySquad launch film"
           >
             <Image src={posterShot} alt="" placeholder="blur" sizes="(min-width: 1024px) 640px, 100vw" className="h-auto w-full" />
-            <span className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors group-hover:bg-black/20" aria-hidden="true">
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand text-ink shadow-lg transition-transform group-hover:scale-105">
+            <span className="absolute inset-0 flex items-center justify-center bg-night/10 transition-colors group-hover:bg-night/25" aria-hidden="true">
+              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-brand text-night shadow-lg transition-transform group-hover:scale-105">
                 <Play className="ml-1 h-7 w-7 fill-current" />
               </span>
             </span>
@@ -317,21 +291,18 @@ export default function HomePage() {
       {/* FAQ */}
       <section className="border-t border-line">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-28">
-          <div>
-            <p className="site-label text-brand-ink">Questions</p>
-            <h2 className="site-display mt-3 text-4xl text-ink sm:text-5xl">Good to know.</h2>
-          </div>
+          <h2 className="site-display text-[2.4rem] text-ink sm:text-5xl">Good to know.</h2>
           <div className="divide-y divide-line border-y border-line">
             {FAQ.map((item) => (
-              <details key={item.q} className="group py-1">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <details key={item.q} className="group">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 site-title text-[1.2rem] text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <span className="relative h-4 w-4 shrink-0" aria-hidden="true">
                     <span className="absolute left-0 top-1/2 h-0.5 w-4 -translate-y-1/2 bg-ink" />
                     <span className="absolute left-1/2 top-0 h-4 w-0.5 -translate-x-1/2 bg-ink transition-transform group-open:scale-y-0" />
                   </span>
                 </summary>
-                <p className="pb-5 pr-8 leading-7 text-ink-2">{item.a}</p>
+                <p className="max-w-[40rem] pb-6 pr-8 text-[1.05rem] leading-8 text-ink-2">{item.a}</p>
               </details>
             ))}
           </div>
@@ -339,20 +310,19 @@ export default function HomePage() {
       </section>
 
       {/* Final call to action */}
-      <section className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-20 text-center sm:px-8 lg:py-24">
-          <h2 className="site-display text-5xl text-ink sm:text-6xl">
-            Pull up a chair<span className="text-brand">.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-lg leading-8 text-ink-2">
-            Free for every student. Bring your friends, or find a quiet table on your own.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/sign-in?mode=join" className="site-btn site-btn-primary h-12 px-7 text-base">
+      <section className="border-t border-line bg-brand-soft">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-16 sm:px-8 md:flex-row md:items-center md:justify-between lg:py-20">
+          <div>
+            <h2 className="site-display text-[2.4rem] text-ink sm:text-5xl">Pull up a chair.</h2>
+            <p className="mt-4 max-w-lg text-[1.12rem] leading-8 text-ink-2">
+              Free for every student. Bring your friends, or find a quiet table on your own.
+            </p>
+          </div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link href="/sign-in?mode=join" className="site-btn site-btn-ink h-[52px] px-7 text-[1.05rem]">
               Join free
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href="/library" className="site-btn site-btn-secondary h-12 px-7 text-base">
+            <Link href="/library" className="site-btn site-btn-secondary h-[52px] px-7 text-[1.05rem]">
               Browse the library
             </Link>
           </div>

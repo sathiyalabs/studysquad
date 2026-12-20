@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SITE } from '@/config/site.config';
 import { LogoMark } from './Logo';
+import { WovenBand } from './WovenBand';
 
 const COLUMNS = [
   {
@@ -18,7 +19,7 @@ const COLUMNS = [
       { href: '/#features', label: 'Features' },
       { href: '/watch', label: 'Watch the film' },
       { href: '/sign-in', label: 'Sign in' },
-      { href: '/dashboard', label: 'Dashboard' },
+      { href: '/dashboard', label: 'Your desk' },
     ],
   },
   {
@@ -34,22 +35,22 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-paper-2/60">
+    <footer className="site-on-night bg-night text-white">
+      <WovenBand />
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
         <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div>
-            <div className="flex items-center gap-2 text-ink">
+            <div className="flex items-center gap-2 text-white">
               <LogoMark size={26} />
-              <span className="text-lg font-semibold tracking-[-0.03em]">StudySquad</span>
+              <span className="font-display text-xl font-semibold">StudySquad</span>
             </div>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-muted">
-              A free study space for students at any college or university.{' '}
-              <span className="text-ink">{SITE.tagline}</span>
+            <p className="mt-3 max-w-xs text-[0.95rem] leading-7 text-white/75">
+              A free study space for students at every college in India.
             </p>
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
-              <h2 className="site-label text-muted">{col.title}</h2>
+              <h2 className="text-[0.95rem] font-semibold text-brand">{col.title}</h2>
               <ul className="mt-3 space-y-1">
                 {col.links.map((l) => (
                   <li key={l.href}>
@@ -58,7 +59,7 @@ export function SiteFooter() {
                         href={l.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-9 items-center text-sm text-ink-2 hover:text-ink hover:underline"
+                        className="inline-flex min-h-10 items-center text-[0.95rem] text-white/80 hover:text-white hover:underline"
                       >
                         {l.label}
                         <span className="sr-only"> (opens in a new tab)</span>
@@ -66,7 +67,7 @@ export function SiteFooter() {
                     ) : (
                       <Link
                         href={l.href}
-                        className="inline-flex min-h-9 items-center text-sm text-ink-2 hover:text-ink hover:underline"
+                        className="inline-flex min-h-10 items-center text-[0.95rem] text-white/80 hover:text-white hover:underline"
                       >
                         {l.label}
                       </Link>
@@ -77,7 +78,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             StudySquad v{SITE.version}. An independent student project, not affiliated with any
             college or university.
