@@ -72,6 +72,8 @@ import {
 } from '@/lib/three/library-architecture';
 import { LIBRARY_3D_THEMES } from '@/lib/three/library-themes';
 import { WEBGL_FAILED_EVENT } from '@/lib/library-view';
+import { forceFullRendering } from '@/lib/three/render-profile';
+import { createPostFx, type PostFx } from '@/lib/three/post-fx';
 import {
   createDustMotesShaderMaterial,
   createLampHaloShaderMaterial,
@@ -446,7 +448,7 @@ export function LibraryWorld({
     graphicsRef.current = graphicsTier;
     const renderer = rendererRef.current;
     if (renderer) {
-      const isSoft = typeof navigator !== 'undefined' && Boolean(navigator.webdriver);
+      const isSoft = !forceFullRendering() && typeof navigator !== 'undefined' && Boolean(navigator.webdriver);
       const cap =
         previewOnly && isSoft
           ? 0.6
@@ -766,8 +768,9 @@ export function LibraryWorld({
       ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || '')
       : String(gl.getParameter(gl.RENDERER) || '');
     const isSoftwareWebGL =
-      /SwiftShader|llvmpipe|Software/i.test(rendererStr) ||
-      (typeof navigator !== 'undefined' && Boolean(navigator.webdriver));
+      !forceFullRendering() &&
+      (/SwiftShader|llvmpipe|Software/i.test(rendererStr) ||
+        (typeof navigator !== 'undefined' && Boolean(navigator.webdriver)));
 
     const tierCap =
       previewOnly && isSoftwareWebGL
@@ -787,7 +790,7 @@ export function LibraryWorld({
     renderer.toneMappingExposure = 0.96;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     mountEl.innerHTML = '';
     mountEl.appendChild(renderer.domElement);
 
@@ -2567,8 +2570,11 @@ export function LibraryWorld({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      postFx?.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
+    let postFx: PostFx | null = null;
+    let postFxFailed = false;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -3415,8 +3421,29 @@ export function LibraryWorld({
               : 32
             : 0;
       if (now - lastRenderMs >= minRenderInterval) {
+        const frameDt = now - lastRenderMs;
         lastRenderMs = now;
-        renderer.render(scene, camera);
+        // Smooth and 4K Studio get the post-processed look; Ultra-Lite and software GL render direct.
+        const wantFx = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL && !previewOnly;
+        if (wantFx && !postFx && !postFxFailed) {
+          try {
+            postFx = createPostFx(renderer, scene, camera, graphicsRef.current);
+          } catch (err) {
+            console.warn('Post-processing unavailable, rendering directly.', err);
+          }
+          postFxFailed = !postFx;
+          renderer.domElement.dataset.postfx = postFx ? 'on' : 'off';
+        } else if (!wantFx && postFx) {
+          postFx.dispose();
+          postFx = null;
+          renderer.domElement.dataset.postfx = 'off';
+        }
+        if (postFx) {
+          postFx.setTier(graphicsRef.current);
+          postFx.render(frameDt);
+        } else {
+          renderer.render(scene, camera);
+        }
         if (!readyNotified) {
           readyNotified = true;
           onSceneReadyRef.current?.();
@@ -3453,6 +3480,7 @@ export function LibraryWorld({
       activeEnvRT.dispose();
       activeSkyTex?.dispose();
       disposePbrTextureCache();
+      postFx?.dispose();
       renderer.dispose();
       rendererRef.current = null;
       sceneRefs.current = null;

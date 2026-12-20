@@ -96,6 +96,114 @@ function bindCC0DiffuseAndRoughness(
   return tex;
 }
 
+/**
+ * Lays the photographed oak out as a real plank floor: staggered boards, each cut from a
+ * different part of the photo, with its own tone, a hairline seam and a soft bevel. Roughness
+ * follows the same layout so the sheen breaks at every seam, as it would on a real floor.
+ */
+function bindPlankFloor(tex: THREE.CanvasTexture, diffuseUrl: string, roughnessUrl: string): THREE.CanvasTexture {
+  if (typeof Image === 'undefined') return tex;
+  const images: { diffuse?: HTMLImageElement; roughness?: HTMLImageElement } = {};
+  const upload = () => {
+    if (!images.diffuse || !images.roughness) return;
+    const target = tex.image as HTMLCanvasElement | undefined;
+    const ctx = target?.getContext('2d');
+    if (!target || !ctx) return;
+    const W = target.width;
+    const H = target.height;
+    const plankH = Math.round(H / 16);
+    const plankW = Math.round(W / 2.5);
+    // Deterministic pseudo-random so every load lays the same floor.
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    const layout: { x: number; y: number; w: number; sx: number; sy: number; tone: number; flip: boolean }[] = [];
+    for (let row = 0; row < 16; row++) {
+      let x = -Math.round(rnd() * plankW);
+      while (x < W) {
+        const w = Math.round(plankW * (0.65 + rnd() * 0.6));
+        layout.push({
+          x,
+          y: row * plankH,
+          w,
+          sx: rnd() * (images.diffuse.width - images.diffuse.width / 2.5),
+          sy: rnd() * (images.diffuse.height - images.diffuse.height / 16),
+          tone: (rnd() - 0.5) * 0.16,
+          flip: rnd() > 0.5,
+        });
+        x += w;
+      }
+    }
+
+    const drawLayer = (c: CanvasRenderingContext2D, img: HTMLImageElement, withTone: boolean) => {
+      const sw = img.width / 2.5;
+      const sh = img.height / 16;
+      for (const p of layout) {
+        for (const wrap of [0, W, -W]) {
+          const px = p.x + wrap;
+          if (px + p.w < 0 || px > W) continue;
+          c.save();
+          c.beginPath();
+          c.rect(px, p.y, p.w, plankH);
+          c.clip();
+          if (p.flip) {
+            c.translate(px + p.w, p.y);
+            c.scale(-1, 1);
+            c.drawImage(img, p.sx, p.sy, sw, sh, 0, 0, p.w, plankH);
+          } else {
+            c.drawImage(img, p.sx, p.sy, sw, sh, px, p.y, p.w, plankH);
+          }
+          c.restore();
+          if (withTone) {
+            c.fillStyle = p.tone > 0 ? `rgba(255, 236, 210, ${p.tone})` : `rgba(60, 38, 22, ${-p.tone})`;
+            c.fillRect(px, p.y, p.w, plankH);
+            // Seams: a dark hairline on the long edge and the board ends, a faint bevel highlight.
+            c.fillStyle = 'rgba(40, 26, 16, 0.55)';
+            c.fillRect(px, p.y, p.w, 1);
+            c.fillRect(px, p.y, 1, plankH);
+            c.fillStyle = 'rgba(255, 240, 220, 0.12)';
+            c.fillRect(px + 1, p.y + 1, p.w - 2, 1);
+          } else {
+            c.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            c.fillRect(px, p.y, p.w, 1);
+            c.fillRect(px, p.y, 1, plankH);
+          }
+        }
+      }
+    };
+
+    ctx.clearRect(0, 0, W, H);
+    drawLayer(ctx, images.diffuse, true);
+    const colorData = ctx.getImageData(0, 0, W, H);
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = W;
+    roughCanvas.height = H;
+    const roughCtx = roughCanvas.getContext('2d');
+    if (!roughCtx) return;
+    drawLayer(roughCtx, images.roughness, false);
+    const roughData = roughCtx.getImageData(0, 0, W, H);
+    for (let i = 0; i < colorData.data.length; i += 4) colorData.data[i + 3] = roughData.data[i];
+    ctx.putImageData(colorData, 0, 0);
+    tex.needsUpdate = true;
+  };
+  for (const [channel, url] of [
+    ['diffuse', diffuseUrl],
+    ['roughness', roughnessUrl],
+  ] as const) {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      images[channel] = image;
+      upload();
+    };
+    image.onerror = () => console.error(`Unable to load PBR ${channel} map: ${url}`);
+    image.src = url;
+  }
+  return tex;
+}
+
 export function configurePackedRoughnessAlpha(material: THREE.MeshStandardMaterial): void {
   const originalCompile = material.onBeforeCompile;
   const originalCacheKey = material.customProgramCacheKey.bind(material);
@@ -300,8 +408,13 @@ export function createHerringboneWalnutPbr(anisotropy = 8): PbrTextureSet {
     }
   }
 
+  // A 1024 canvas tiled 9 x 8 across the hall gives boards about 20 cm wide.
+  albedoC.width = 1024;
+  albedoC.height = 1024;
+  aCtx.fillStyle = '#B08A62';
+  aCtx.fillRect(0, 0, 1024, 1024);
   const map = finishTexture(albedoC, true, 9, 8, anisotropy);
-  bindCC0DiffuseAndRoughness(map, '/textures/oak/diffuse.webp', '/textures/oak/roughness.webp');
+  bindPlankFloor(map, '/textures/oak/diffuse.webp', '/textures/oak/roughness.webp');
   const normalMap = createFlatNormalTexture(
     'cc0-oak-nor',
     '/textures/oak/normal-gl.webp',
