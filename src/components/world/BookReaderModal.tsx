@@ -151,7 +151,7 @@ export function ShelfBookPickerModal({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-[#D4AF6E]"
                       >
-                        OPAC
+                        Source
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
                     )}
@@ -484,7 +484,7 @@ export function BookReaderModal({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-white/80 hover:text-[#D4AF6E]"
                 >
-                  Open in Open Library
+                  Source
                   <ExternalLink className="w-2.5 h-2.5" />
                 </a>
                 <a
@@ -493,7 +493,7 @@ export function BookReaderModal({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-white/80 hover:text-[#D4AF6E]"
                 >
-                  NPTEL / Library
+                  Licence and details
                   <ExternalLink className="w-2.5 h-2.5" />
                 </a>
               </div>
@@ -521,9 +521,9 @@ export function BookReaderModal({
                 <FileText className="w-3.5 h-3.5" />
                 {readerMode === 'pdf'
                   ? pdfStatus === 'loading'
-                    ? 'Streaming PDF...'
-                    : 'Original Open PDF'
-                  : 'Open PDF Stream'}
+                    ? 'Loading the book…'
+                    : 'Reading the book'
+                  : 'Read the book (PDF)'}
               </button>
             )}
             <button
@@ -674,7 +674,7 @@ export function BookReaderModal({
                   <div className="relative flex-1 flex flex-col items-center justify-center overflow-auto min-h-[380px]">
                     {pdfStatus === 'loading' && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-[#FAF6EA]/85 text-xs font-mono text-[#5B4530]">
-                        <span>Streaming Open-License PDF (Range)...</span>
+                        <span>Loading pages from the publisher…</span>
                       </div>
                     )}
                     <canvas
@@ -690,9 +690,14 @@ export function BookReaderModal({
                       zoomMode === '125' ? 'text-[15px]' : zoomMode === '100' ? 'text-[14px]' : ''
                     }`}
                   >
+                    <p className="mb-3 rounded-md bg-[#6D3B26]/10 px-2.5 py-1.5 text-[11px] leading-snug text-[#5B3A24]" data-testid="book-notes-disclaimer">
+                      {pdfStatus === 'fallback'
+                        ? 'The book’s PDF couldn’t load, so these are StudySquad study notes on its topics. They are not text from the book.'
+                        : 'StudySquad study notes on this book’s topics. They are not text from the book. Use “Read the book (PDF)” for the real thing.'}
+                    </p>
                     <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#7D664B] pb-2.5 border-b border-[#CBBAA0]/60">
-                      <span>{book.author}</span>
-                      <span>{book.edition}</span>
+                      <span>StudySquad notes</span>
+                      <span className="truncate pl-2">{book.title}</span>
                     </div>
 
                     <div className="mt-4">

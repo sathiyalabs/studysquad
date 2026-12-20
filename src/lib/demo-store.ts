@@ -98,6 +98,16 @@ export function subscribeDatabaseSync(onSync: (roomCode: string | null) => void)
   };
 }
 
+function studentPickedSrmKtr(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.localStorage.getItem('studysquad_study_profile_v1');
+    return Boolean(raw && (JSON.parse(raw) as { institutionId?: string }).institutionId === 'srm-ktr');
+  } catch {
+    return false;
+  }
+}
+
 function buildInitialDemoDatabase(): DemoDatabase {
   const today = getTodayIsoDate();
   const nowIso = new Date().toISOString();
@@ -105,18 +115,11 @@ function buildInitialDemoDatabase(): DemoDatabase {
   const subjects: Subject[] = [];
   const chapters: Chapter[] = [];
 
-  const examDates = [
-    new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 12 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 18 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10),
-    new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10),
-  ];
+  // The SRM KTR first-year course list is only a starting point for SRM KTR students.
+  // Everyone else starts with no subjects and adds their own.
+  const seedSubjects = studentPickedSrmKtr() ? DEFAULT_SEM1_SUBJECTS : [];
 
-  DEFAULT_SEM1_SUBJECTS.forEach((seed, sIdx) => {
+  seedSubjects.forEach((seed, sIdx) => {
     const subjectId = `subj-${sIdx + 1}`;
     subjects.push({
       id: subjectId,
@@ -127,19 +130,13 @@ function buildInitialDemoDatabase(): DemoDatabase {
       assessment_split: seed.assessment_split,
       category: seed.category,
       color_accent: seed.color_accent,
-      target_exam_date: examDates[sIdx] ?? null,
+      // Students set their own exam dates; none are invented here.
+      target_exam_date: null,
       created_at: nowIso,
     });
 
     seed.chapters.forEach((ch, cIdx) => {
-      const status =
-        sIdx === 0 && cIdx === 0
-          ? 'Completed'
-          : sIdx === 0 && cIdx === 1
-            ? 'In Progress'
-            : sIdx === 1 && cIdx === 0
-              ? 'Revised'
-              : 'Not Started';
+      const status = 'Not Started' as const;
 
       chapters.push({
         id: `chap-${sIdx + 1}-${cIdx + 1}`,
@@ -148,7 +145,7 @@ function buildInitialDemoDatabase(): DemoDatabase {
         unit_number: ch.unit_number,
         title: ch.title,
         status,
-        completed_at: status === 'Completed' || status === 'Revised' ? nowIso : null,
+        completed_at: null,
       });
     });
   });
@@ -157,53 +154,14 @@ function buildInitialDemoDatabase(): DemoDatabase {
     id: 'plan-today',
     user_id: DEMO_USER_ID,
     plan_date: today,
-    target_minutes: 150,
-    logged_minutes: 50,
+    target_minutes: 120,
+    logged_minutes: 0,
     updated_at: nowIso,
-    tasks_json: [
-      {
-        id: 'task-1',
-        title: 'Solve 10 Vector Space & Eigenvalue problems',
-        subject_name: '26MAB1001T · Calculus and Linear Algebra',
-        chapter_title: 'Vector Space and Matrices',
-        estimated_minutes: 50,
-        priority: 'High',
-        completed: true,
-        completed_at: nowIso,
-      },
-      {
-        id: 'task-2',
-        title: 'Trace Recursion & Pointer call-by-ref exercises',
-        subject_name: '26CSE1002J · Programming for Problem Solving',
-        chapter_title: 'Functions, Pass-by-Value/Ref, Pointers & Recursion',
-        estimated_minutes: 45,
-        priority: 'High',
-        completed: false,
-        completed_at: null,
-      },
-      {
-        id: 'task-3',
-        title: 'Review Quantum Chemistry & Cheminformatics notes',
-        subject_name: '26CYB1002J · Chemistry for Computer Science',
-        chapter_title: 'Quantum Chemistry',
-        estimated_minutes: 35,
-        priority: 'Medium',
-        completed: false,
-        completed_at: null,
-      },
-    ],
+    tasks_json: [],
   };
 
-  const studySessions: StudySession[] = [0, 1, 2, 3, 5, 6, 8, 10, 12].map((daysAgo, i) => ({
-    id: `sess-${i + 1}`,
-    user_id: DEMO_USER_ID,
-    subject_id: subjects[i % 4].id,
-    subject_name: subjects[i % 4].name,
-    chapter_id: null,
-    room_id: null,
-    duration_minutes: 25 + (i % 3) * 25,
-    created_at: new Date(Date.now() - daysAgo * 86400000).toISOString(),
-  }));
+  // A new student starts with an empty focus log.
+  const studySessions: StudySession[] = [];
 
   const defaultRoomCode = 'SEM1-7K2';
   const defaultRoom: Room = {
@@ -278,10 +236,10 @@ function buildInitialDemoDatabase(): DemoDatabase {
       role: 'student',
       account_status: 'active',
       disqualification_reason: null,
-      streak_count: 6,
-      xp_points: 1140,
-      total_study_minutes: 685,
-      last_study_date: today,
+      streak_count: 0,
+      xp_points: 0,
+      total_study_minutes: 0,
+      last_study_date: null,
       created_at: nowIso,
     },
     subjects,

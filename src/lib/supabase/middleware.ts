@@ -14,7 +14,7 @@ export function isProtectedPath(pathname: string): boolean {
 }
 
 export function buildLoginRedirectUrl(requestUrl: URL): URL {
-  const redirectUrl = new URL('/', requestUrl.origin);
+  const redirectUrl = new URL('/sign-in', requestUrl.origin);
   const intendedPath = `${requestUrl.pathname}${requestUrl.search}`;
   redirectUrl.searchParams.set('next', intendedPath);
   return redirectUrl;

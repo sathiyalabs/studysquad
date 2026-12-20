@@ -174,8 +174,14 @@ export function normalizeCampusEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/**
+ * Any normal email address: Gmail, a college Google Workspace address, Outlook and so on.
+ * Owning the inbox is proved by the emailed code (or by Google for Google sign-in).
+ */
 export function isValidCampusEmail(email: string): boolean {
-  return /^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(normalizeCampusEmail(email));
+  const value = normalizeCampusEmail(email);
+  if (value.length > 254) return false;
+  return /^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/.test(value);
 }
 
 export function isLocalhostRequest(request: Request): boolean {

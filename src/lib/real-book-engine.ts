@@ -48,6 +48,15 @@ export function resolveBookDiscipline(book: EngineeringBookSpec): BookDiscipline
   const title = book.title.toLowerCase();
   const dept = book.department.toLowerCase();
 
+  // Shelf books carry a plain department; map it first.
+  if (dept === 'biology') return 'bio';
+  if (dept === 'chemistry') return 'chem';
+  if (dept === 'mathematics') return 'math';
+  if (dept === 'physics' || dept === 'electronics') return 'ece';
+  if (dept === 'mechanical') return 'mech';
+  if (dept === 'programming' && /\bc\b|beej’s guide to c/i.test(book.title)) return 'c';
+  if (dept === 'programming' || dept === 'computer science') return 'cs';
+
   if (
     title.includes('bioinformatics') ||
     title.includes('genome') ||

@@ -1,42 +1,59 @@
-# StudySquad | The Library
+# StudySquad
 
-A shared 3D study space with live study tables, open textbooks, and academic tools.
+**Study together, from any campus.** StudySquad is a free study space for college students: a quiet
+3D library with four-seat tables, an exam and syllabus planner, a grade predictor, and a library of open
+textbooks, notes, practice questions and public-domain reading.
 
-## Local development
+[Watch the 47-second launch film](public/media/studysquad-launch-film.mp4) · Quietly brilliant.
+
+## What’s inside
+
+| Page | What it does |
+| --- | --- |
+| `/` | What StudySquad is, its features, the reading library, FAQ |
+| `/library`, `/library/[id]` | Searchable, filterable library. Every item shows its source and licence |
+| `/watch` | The approved launch film with a scene-by-scene description |
+| `/sign-in` | Continue with Google (when configured) or a one-time email code |
+| `/welcome` | Pick your college (or add your own), programme, year and subjects |
+| `/dashboard` | Exam countdowns, daily plan, syllabus tracker, grade predictor, focus log |
+| `/common-room`, `/room/[code]` | The 3D library and private four-seat study rooms |
+| `/about` | Sources, the college list, privacy and open source |
+
+## Run it locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. If no mail provider is configured, local development displays a temporary OTP helper and writes the code to the server log. This fallback is restricted to localhost and is disabled in production.
+Open http://localhost:3000. Without an email service, local development shows the sign-in code on
+the page and in the server log. This only works on localhost.
 
-## Email OTP configuration
+Copy `.env.example` to `.env.local` to configure email codes, Supabase, Google sign-in and the rest.
 
-Set these in `.env.local` for real Gmail delivery:
+## Configuration
 
-```env
-CAMPUS_SESSION_SECRET=<random secret of at least 32 characters>
-GMAIL_USER=<gmail address>
-GMAIL_APP_PASSWORD=<gmail app password>
-```
+- **Session secret (required in production):** `CAMPUS_SESSION_SECRET`, 32+ random characters.
+- **Email codes:** `GMAIL_USER` + `GMAIL_APP_PASSWORD` (a Gmail app password), or `RESEND_API_KEY`.
+- **Google sign-in:** follow [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md). Until it’s set up the
+  button explains that it isn’t switched on, and email codes keep working.
+- **Supabase (optional):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Run
+  `supabase/schema.sql` once. Without Supabase everything is saved in the browser.
+- **Launch film:** served from `public/media/`. Set `NEXT_PUBLIC_LAUNCH_FILM_URL` to serve it from a CDN.
 
-Generate a session secret with:
+## Adding books, notes and colleges
 
-```bash
-node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
-```
+- Library resources: `src/config/library-catalog.ts`, see [docs/ADDING_RESOURCES.md](docs/ADDING_RESOURCES.md).
+  Only openly licensed, public-domain, free-to-read (linked) or original material.
+- Colleges: `src/config/institutions.ts` (names only; no affiliation implied).
+- Grade predictor starting lists: `SGPA_PRESETS` in `src/lib/sgpa-logic.ts`.
 
-Gmail SMTP is used first; `RESEND_API_KEY` and optionally `RESEND_FROM_EMAIL` can be set as a fallback. Production requires a configured mail provider and session secret.
-
-Supabase Realtime is optional. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to enable cross-device synchronization; local tabs synchronize without them.
-
-## Verification
+## Checks
 
 ```bash
 npm run typecheck
 npm run lint
 npm run test
 npm run build
-npm run test:e2e
+npm run test:e2e   # set PLAYWRIGHT_CHROMIUM_PATH to use a local Chromium
 ```

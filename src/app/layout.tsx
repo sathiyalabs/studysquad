@@ -1,7 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Cormorant_Garamond } from 'next/font/google';
-import { ThemeProvider } from '@/components/ThemeProvider';
-import { CommandPalette } from '@/components/CommandPalette';
+import { SITE } from '@/config/site.config';
 import './globals.css';
 
 const inter = Inter({
@@ -31,8 +30,32 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: 'StudySquad | The Library',
-  description: 'StudySquad. The Library.',
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name}: study together, from any campus`,
+    template: `%s · ${SITE.name}`,
+  },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    type: 'website',
+    siteName: SITE.name,
+    title: `${SITE.name}: study together, from any campus`,
+    description: SITE.description,
+    images: [{ url: '/media/film-poster.webp', width: 1920, height: 1080, alt: 'StudySquad. Quietly brilliant.' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE.name}: study together, from any campus`,
+    description: SITE.description,
+    images: ['/media/film-poster.webp'],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f4f2f0',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -43,14 +66,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} ${cormorant.variable} dark`}
+      className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable} ${cormorant.variable}`}
     >
-      <body className="relative min-h-screen text-[#F4F5F7] antialiased selection:bg-amber-500/30 selection:text-amber-100">
-        <ThemeProvider>
-          <CommandPalette />
-          {children}
-        </ThemeProvider>
-      </body>
+      <body className="relative min-h-screen antialiased">{children}</body>
     </html>
   );
 }

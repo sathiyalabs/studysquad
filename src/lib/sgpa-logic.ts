@@ -9,7 +9,9 @@ export interface SgpaCourseInput {
   ca1Score: number;
   ca2Score: number;
   ca3Score: number;
-  endSemExpected: number; // out of 100 (weighted 50%; ignored if isPureCla)
+  endSemExpected: number; // out of 100 (weighted by endSemWeight; ignored if isPureCla)
+  /** Percent of the final total that comes from the end-semester exam. Defaults to 50 (0 when isPureCla). */
+  endSemWeight?: number;
 }
 
 export interface SgpaCourseProjection {
@@ -123,22 +125,47 @@ export function mapTotalToGrade(total: number): { letter: string; point: number 
   return { letter: 'F', point: 0 };
 }
 
+/** Grade bands used by the predictor (10-point scale). Edit here if your college uses different bands. */
+export const GRADE_BANDS = [
+  { letter: 'O', min: 91, point: 10 },
+  { letter: 'A+', min: 81, point: 9 },
+  { letter: 'A', min: 71, point: 8 },
+  { letter: 'B+', min: 61, point: 7 },
+  { letter: 'B', min: 56, point: 6 },
+  { letter: 'C', min: 50, point: 5 },
+] as const;
+
+export function resolveEndSemWeight(course: SgpaCourseInput): number {
+  if (course.isPureCla) return 0;
+  const w = course.endSemWeight;
+  if (typeof w !== 'number' || !Number.isFinite(w)) return 50;
+  return clampFinite(w, 0, 100);
+}
+
 export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection {
   const credits = Number.isFinite(course.credits) ? Math.max(0, course.credits) : 0;
-  const ca1 = clampFinite(course.ca1Score, 0, course.ca1Max);
-  const ca2 = clampFinite(course.ca2Score, 0, course.ca2Max);
-  const ca3 = clampFinite(course.ca3Score, 0, course.ca3Max);
+  const ca1Max = Number.isFinite(course.ca1Max) ? Math.max(0, course.ca1Max) : 0;
+  const ca2Max = Number.isFinite(course.ca2Max) ? Math.max(0, course.ca2Max) : 0;
+  const ca3Max = Number.isFinite(course.ca3Max) ? Math.max(0, course.ca3Max) : 0;
+  const ca1 = clampFinite(course.ca1Score, 0, ca1Max);
+  const ca2 = clampFinite(course.ca2Score, 0, ca2Max);
+  const ca3 = clampFinite(course.ca3Score, 0, ca3Max);
   const caSum = Math.round((ca1 + ca2 + ca3) * 10) / 10;
+  const caMaxSum = ca1Max + ca2Max + ca3Max;
+  const endSemWeight = resolveEndSemWeight(course);
+  const caWeight = 100 - endSemWeight;
+  // Internal marks scaled to their share of the final total.
+  const caScaled = caMaxSum > 0 ? Math.round((caSum / caMaxSum) * caWeight * 10) / 10 : 0;
 
-  if (course.isPureCla) {
-    const { letter, point } = mapTotalToGrade(caSum);
+  if (endSemWeight === 0) {
+    const { letter, point } = mapTotalToGrade(caScaled);
     return {
       code: course.code,
       name: course.name,
       credits,
       isPureCla: true,
       caTotalOutOf50Or100: caSum,
-      projectedTotalOutOf100: caSum,
+      projectedTotalOutOf100: caScaled,
       gradeLetter: letter,
       gradePoint: point,
       endSemNeededForOOutOf100: null,
@@ -146,12 +173,12 @@ export function projectCourseSgpa(course: SgpaCourseInput): SgpaCourseProjection
   }
 
   const endSemRaw = Number.isFinite(course.endSemExpected) ? course.endSemExpected : 0;
-  const endSemWeighted = clampFinite((endSemRaw / 100) * 50, 0, 50);
-  const projectedTotalOutOf100 = Math.round((caSum + endSemWeighted) * 10) / 10;
+  const endSemWeighted = clampFinite((endSemRaw / 100) * endSemWeight, 0, endSemWeight);
+  const projectedTotalOutOf100 = Math.round((caScaled + endSemWeighted) * 10) / 10;
   const { letter, point } = mapTotalToGrade(projectedTotalOutOf100);
 
-  const neededWeighted = 91 - caSum;
-  const neededOutOf100 = Math.ceil(neededWeighted * 2);
+  const neededWeighted = GRADE_BANDS[0].min - caScaled;
+  const neededOutOf100 = Math.ceil(Math.round((neededWeighted / endSemWeight) * 100 * 1000) / 1000);
 
   return {
     code: course.code,
@@ -176,4 +203,98 @@ export function calculateProjectedSgpa(courses: SgpaCourseInput[]): {
   const weightedSum = projections.reduce((acc, p) => acc + p.gradePoint * p.credits, 0);
   const sgpa = totalCredits > 0 ? Math.round((weightedSum / totalCredits) * 100) / 100 : 0;
   return { sgpa, totalCredits, projections };
+}
+
+/* ---------- Course sets students can start from, and saving them on this device ---------- */
+
+export const SGPA_STORAGE_KEY = 'studysquad_sgpa_courses_v1';
+
+export interface SgpaPreset {
+  id: string;
+  label: string;
+  /** Where the course list comes from, shown to the student. */
+  source: string;
+  courses: SgpaCourseInput[];
+}
+
+export const SGPA_PRESETS: SgpaPreset[] = [
+  {
+    id: 'srm-ktr-btech-y1',
+    label: 'SRM KTR · B.Tech first year (sample)',
+    source:
+      'The SRM KTR list was compiled by the StudySquad author from the 2026 first-year course list. It isn’t official, so check credits and weights against your syllabus.',
+    courses: DEFAULT_SGPA_COURSES,
+  },
+  {
+    id: 'blank',
+    label: 'Start from a blank list',
+    source: 'Add your own courses, credits and weights.',
+    courses: [],
+  },
+];
+
+export function createBlankCourse(index: number): SgpaCourseInput {
+  return {
+    code: `COURSE-${index + 1}`,
+    name: 'New course',
+    credits: 3,
+    ca1Max: 20,
+    ca2Max: 20,
+    ca3Max: 10,
+    ca1Score: 0,
+    ca2Score: 0,
+    ca3Score: 0,
+    endSemExpected: 0,
+    endSemWeight: 50,
+  };
+}
+
+function isCourse(value: unknown): value is SgpaCourseInput {
+  if (!value || typeof value !== 'object') return false;
+  const c = value as Record<string, unknown>;
+  return (
+    typeof c.code === 'string' &&
+    typeof c.name === 'string' &&
+    ['credits', 'ca1Max', 'ca2Max', 'ca3Max', 'ca1Score', 'ca2Score', 'ca3Score', 'endSemExpected'].every(
+      (k) => typeof c[k] === 'number'
+    )
+  );
+}
+
+/** Reads a saved course list. Returns null when nothing valid is saved. */
+export function parseSavedSgpaCourses(raw: string | null): SgpaCourseInput[] | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as unknown;
+    if (!Array.isArray(data)) return null;
+    const courses = data.filter(isCourse).slice(0, 20);
+    return courses.length === data.length ? courses : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Saved courses, or the SRM KTR sample for SRM KTR students, or an empty list for everyone else. */
+export function loadSgpaCourses(): SgpaCourseInput[] {
+  if (typeof window === 'undefined') return DEFAULT_SGPA_COURSES;
+  const saved = parseSavedSgpaCourses(window.localStorage.getItem(SGPA_STORAGE_KEY));
+  if (saved) return saved;
+  try {
+    const profile = JSON.parse(window.localStorage.getItem('studysquad_study_profile_v1') ?? 'null') as {
+      institutionId?: string;
+    } | null;
+    return profile?.institutionId === 'srm-ktr' ? DEFAULT_SGPA_COURSES : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveSgpaCourses(courses: SgpaCourseInput[]): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(SGPA_STORAGE_KEY, JSON.stringify(courses));
+}
+
+/** A simple linear conversion. Colleges and admissions offices often use their own tables. */
+export function toFourPointScale(tenPointGpa: number): number {
+  return Math.round((tenPointGpa / 10) * 4 * 100) / 100;
 }

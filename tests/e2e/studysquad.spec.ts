@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { signInWithDevCode } from './helpers';
 
 const outDir = path.join(process.cwd(), 'audit-screenshots', 'local-flagship-10x10');
 const legacyBranding = [
@@ -61,69 +62,14 @@ test.describe('StudySquad 10/10 Global Campus Verification Gate', () => {
       }
     });
 
-    // 1. Middleware redirect + Preloader fade + Lettra 3D Atrium Typography -> Capture 01
-    await page.goto('/common-room', { waitUntil: 'networkidle' });
-    await expect(page).toHaveURL(/\/\?next=%2Fcommon-room/);
-    await expect(page.getByTestId('landing-hero-arrival')).toBeVisible();
-    await expect(page.getByTestId('landing-preloader')).toBeHidden({ timeout: 5000 });
-    await page.mouse.move(980, 380, { steps: 8 });
-    await page.waitForTimeout(850);
-    await page.screenshot({
-      path: path.join(outDir, '01-landing-hero-spatial-motion.png'),
-      fullPage: false,
-    });
-    const landingText = await page.locator('body').innerText();
-    for (const term of legacyBranding) {
-      expect(landingText.toLowerCase()).not.toContain(term.toLowerCase());
-    }
-
-    // 2. Scroll to Chapter 2 Hero 3D Book + open off-white Editorial Side Drawer -> Capture 02
-    await page.evaluate(() => {
-      document.getElementById('chapter-stacks')?.scrollIntoView({ behavior: 'instant', block: 'center' });
-    });
-    await page.waitForTimeout(750);
-    await page.getByTestId('chapter-books-read-more').click();
-    const editorialDrawer = page.getByTestId('editorial-side-drawer');
-    await expect(editorialDrawer).toBeVisible();
-    await page.waitForTimeout(350);
-    await page.screenshot({
-      path: path.join(outDir, '02-landing-editorial-drawer-otp.png'),
-      fullPage: false,
-    });
-    await editorialDrawer.getByRole('button', { name: 'Close drawer' }).click();
-    await expect(editorialDrawer).toBeHidden();
-
-    // 3. Scroll to Chapter 4 Entrance Desk + Gmail OTP & Direct /common-room Entry
-    await page.evaluate(() => {
-      document.getElementById('campus-entrance-otp')?.scrollIntoView({ behavior: 'instant', block: 'center' });
-    });
-    await page.waitForTimeout(550);
-    await expect(page.getByTestId('avatar-preview-3d').locator('canvas')).toBeVisible();
-    await expect(page.getByTestId('landing-scroll-section')).toBeVisible();
-
-    await page.getByLabel('Full Name').fill('Alex Chen');
-    await page.getByLabel('Gmail address').fill('bad@nodot');
-    await page.getByRole('button', { name: /Send Verification Code/i }).click();
-    await expect(page.getByTestId('campus-auth-error')).toContainText(
-      'valid Gmail address'
-    );
-
-    const uniqueEmail = `alex.chen.${Date.now()}@gmail.com`;
-    await page.getByLabel('Gmail address').fill(uniqueEmail);
-    await page.getByRole('button', { name: /Send Verification Code/i }).click();
-
-    const devBanner = page.getByTestId('dev-otp-banner');
-    await expect(devBanner).toBeVisible({ timeout: 10000 });
-    const bannerText = await devBanner.innerText();
-    const otpMatch = bannerText.match(/\b(\d{6})\b/);
-    expect(otpMatch).not.toBeNull();
-    const otp = otpMatch![1];
-
-    for (let i = 0; i < 6; i++) {
-      await page.getByLabel(`OTP digit ${i + 1}`).fill(otp[i]);
-    }
-    await expect(page.getByTestId('otp-verified-banner')).toBeVisible({ timeout: 8000 });
-    await page.waitForURL(/\/common-room/, { timeout: 20000 });
+    // 1-3. Middleware redirect to /sign-in, then the email code signs in and opens /common-room
+    await page.goto('/common-room', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fcommon-room/);
+    await page.getByLabel('Your name').fill('Alex Chen');
+    await page.getByLabel('Email address').fill('bad@nodot');
+    await page.getByRole('button', { name: /Email me a code/i }).click();
+    await expect(page.getByText(/Enter a valid email address/)).toBeVisible();
+    await signInWithDevCode(page, '/common-room', 'Alex Chen');
 
     // 4. Production GPU/Memory Benchmark, GLSL VFX + Window View + Animated Minimap -> Capture 05
     const world = page.getByTestId('library-world');

@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     const otp = typeof body.otp === 'string' ? body.otp : '';
     if (!isValidCampusEmail(email)) {
       return NextResponse.json(
-        { ok: false, error: 'Enter a valid Gmail address.' },
+        { ok: false, error: 'Enter a valid email address.' },
         { status: 400 }
       );
     }

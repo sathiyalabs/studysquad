@@ -25,7 +25,9 @@ import {
 } from '@/lib/planner-logic';
 import { calculateXpForMinutes } from '@/lib/rpg';
 import { generateRoomCode } from '@/lib/room-logic';
-import { calculateProjectedSgpa, DEFAULT_SGPA_COURSES } from '@/lib/sgpa-logic';
+import { calculateProjectedSgpa, loadSgpaCourses, type SgpaCourseInput } from '@/lib/sgpa-logic';
+import { isStudyProfileComplete, useStudyProfile } from '@/lib/study-profile';
+import Link from 'next/link';
 import type {
   Chapter,
   ChapterStatus,
@@ -61,6 +63,8 @@ function DashboardContent() {
 
   const initialTabParam = searchParams.get('tab') as DashboardTab | null;
   const [loading, setLoading] = useState(true);
+  // True once a Supabase user is confirmed; otherwise everything is saved on this device.
+  const [cloud, setCloud] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>(
     initialTabParam && ['overview', 'syllabus', 'sgpa', 'history'].includes(initialTabParam)
       ? initialTabParam
@@ -74,6 +78,12 @@ function DashboardContent() {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [quickJoinCode, setQuickJoinCode] = useState('');
   const [nowMs] = useState(() => Date.now());
+  const [sgpaCourses, setSgpaCourses] = useState<SgpaCourseInput[] | null>(null);
+  const { profile: studyProfile, loaded: studyProfileLoaded } = useStudyProfile();
+
+  useEffect(() => {
+    queueMicrotask(() => setSgpaCourses(loadSgpaCourses()));
+  }, [activeTab]);
 
   useEffect(() => {
     let active = true;
@@ -97,9 +107,18 @@ function DashboardContent() {
       } = await supabase.auth.getUser();
 
       if (!user) {
-        router.replace('/');
+        // Signed in with an email code but not with Supabase: use this device's storage.
+        const db = loadDemoDatabase();
+        if (!active) return;
+        setProfile(db.profile);
+        setSubjects(db.subjects);
+        setChapters(db.chapters);
+        setDailyPlan(db.dailyPlan);
+        setSessions(db.studySessions);
+        setLoading(false);
         return;
       }
+      setCloud(true);
 
       const today = getTodayIsoDate();
       const [profRes, subjRes, chapRes, planRes, sessRes] = await Promise.all([
@@ -174,7 +193,7 @@ function DashboardContent() {
     const updatedPlan = addTaskToPlan(dailyPlan, task);
     setDailyPlan(updatedPlan);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, dailyPlan: updatedPlan }));
       return;
     }
@@ -214,7 +233,7 @@ function DashboardContent() {
       setSessions((prev) => [newSession, ...prev]);
     }
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         dailyPlan: updatedPlan,
@@ -259,7 +278,7 @@ function DashboardContent() {
     const updatedPlan = deleteTaskFromPlan(dailyPlan, taskId);
     setDailyPlan(updatedPlan);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, dailyPlan: updatedPlan }));
       return;
     }
@@ -283,7 +302,7 @@ function DashboardContent() {
     };
     setSubjects((prev) => [...prev, newSubj]);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, subjects: [...db.subjects, newSubj] }));
       return;
     }
@@ -312,7 +331,7 @@ function DashboardContent() {
     };
     setChapters((prev) => [...prev, newChap]);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, chapters: [...db.chapters, newChap] }));
       return;
     }
@@ -340,7 +359,7 @@ function DashboardContent() {
       prev.map((c) => (c.id === chapterId ? { ...c, status, completed_at: completedAt } : c))
     );
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         chapters: db.chapters.map((c) =>
@@ -362,7 +381,7 @@ function DashboardContent() {
       prev.map((s) => (s.id === subjectId ? { ...s, target_exam_date: date || null } : s))
     );
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         subjects: db.subjects.map((s) =>
@@ -400,7 +419,7 @@ function DashboardContent() {
     const focusSec =
       payload.preset === '90/15' ? 5400 : payload.preset === '50/10' ? 3000 : 1500;
 
-    if (!configured) {
+    if (!cloud) {
       const nowIso = new Date().toISOString();
       const identity = getTabScholarIdentity();
       const newRoom: Room = {
@@ -488,10 +507,12 @@ function DashboardContent() {
   }
 
   async function handleSignOut() {
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    if (configured) {
+      await createClient().auth.signOut().catch(() => undefined);
+    }
     router.replace('/');
+    router.refresh();
   }
 
   if (loading || !profile || !dailyPlan) {
@@ -516,7 +537,10 @@ function DashboardContent() {
 
   // Compute Next Exam & Live SGPA for Row 1 Hero Strip
   const coreSubjects = subjects.filter((s) => s.category !== 'language');
-  const nextExam = coreSubjects[0] ?? subjects[0];
+  const datedSubjects = subjects
+    .filter((s) => s.target_exam_date && new Date(`${s.target_exam_date}T23:59:59`).getTime() >= nowMs)
+    .sort((a, b) => (a.target_exam_date ?? '').localeCompare(b.target_exam_date ?? ''));
+  const nextExam = datedSubjects[0] ?? coreSubjects[0] ?? subjects[0];
   const nextExamDays = nextExam?.target_exam_date
     ? Math.max(
         0,
@@ -525,7 +549,7 @@ function DashboardContent() {
             86400000
         )
       )
-    : 9;
+    : null;
   const nextExamChapters = chapters.filter((c) => c.subject_id === nextExam?.id);
   const nextExamDone = nextExamChapters.filter(
     (c) => c.status === 'Completed' || c.status === 'Revised'
@@ -533,19 +557,19 @@ function DashboardContent() {
   const nextExamPct =
     nextExamChapters.length > 0
       ? Math.round((nextExamDone / nextExamChapters.length) * 100)
-      : 20;
+      : 0;
 
-  const { sgpa } = calculateProjectedSgpa(DEFAULT_SGPA_COURSES);
+  const { sgpa, totalCredits } = calculateProjectedSgpa(sgpaCourses ?? []);
   const sgpaGaugeOffset = 157 * (1 - Math.min(1, sgpa / 10));
 
   const pageTitle =
     activeTab === 'overview'
       ? 'Overview'
       : activeTab === 'syllabus'
-        ? '2026 Syllabus & Vault'
+        ? 'Syllabus and notes'
         : activeTab === 'sgpa'
-          ? 'SGPA Predictor'
-          : 'Focus Log';
+          ? 'Grade predictor'
+          : 'Focus log';
 
   return (
     <AppShell
@@ -566,6 +590,24 @@ function DashboardContent() {
           transition={{ type: 'spring', stiffness: 400, damping: 32 }}
           className="space-y-6"
         >
+          {studyProfileLoaded && !isStudyProfileComplete(studyProfile) && (
+            <div className="glass-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-white">Tell StudySquad where you study</p>
+                <p className="mt-0.5 text-xs text-white/65">
+                  Add your college, programme and year to label your profile and get book suggestions. It takes 20 seconds.
+                </p>
+              </div>
+              <Link
+                href="/welcome?next=/dashboard"
+                className="btn-theme-primary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
+              >
+                Add my campus
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </Link>
+            </div>
+          )}
+
           {/* ROW 1: Full-Width Hero Telemetry Strip (3 Equal-Height Focal Cards) */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Card 1: Next Exam Hero Card */}
@@ -576,17 +618,17 @@ function DashboardContent() {
                     Next Exam
                   </p>
                   <p className="mt-2 font-display text-[52px] font-bold leading-none tabular-nums text-white">
-                    {nextExamDays}d
+                    {nextExamDays === null ? '—' : `${nextExamDays}d`}
                   </p>
                 </div>
                 <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-white/75">
-                  {nextExam?.target_exam_date ?? '2026-12-14'}
+                  {nextExam?.target_exam_date ?? 'No date yet'}
                 </span>
               </div>
 
               <div className="mt-5">
                 <p className="truncate text-sm font-medium text-white">
-                  {nextExam?.name ?? '26CSE1002J · Programming for Problem Solving'}
+                  {nextExam?.name ?? 'Add a subject to start'}
                 </p>
                 <div className="mt-2.5 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -607,7 +649,7 @@ function DashboardContent() {
                   onClick={() => setActiveTab('syllabus')}
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
                 >
-                  Open Unit Vault
+                  {nextExam?.target_exam_date ? 'Open the syllabus' : 'Set an exam date'}
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>
               </div>
@@ -618,11 +660,11 @@ function DashboardContent() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-widest text-white/50">
-                    Projected SGPA
+                    Projected GPA
                   </p>
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="font-display text-[52px] font-bold leading-none tabular-nums text-white">
-                      <RollingNumber value={sgpa.toFixed(2)} />
+                      {totalCredits > 0 ? <RollingNumber value={sgpa.toFixed(2)} /> : '—'}
                     </span>
                     <span className="font-mono text-xs text-white/45">/ 10.0</span>
                   </div>
@@ -651,14 +693,16 @@ function DashboardContent() {
 
               <div className="mt-5">
                 <p className="text-xs text-white/65">
-                  O-Grade Target · 18 Credits + 0 Cr Clear
+                  {totalCredits > 0
+                    ? `${totalCredits} credits · ${(sgpaCourses ?? []).length} courses`
+                    : 'Add your courses to see a projection'}
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('sgpa')}
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
                 >
-                  Adjust Marks
+                  {totalCredits > 0 ? 'Update marks' : 'Add courses'}
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>
               </div>
@@ -669,18 +713,18 @@ function DashboardContent() {
               <div>
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-medium uppercase tracking-widest text-white/50">
-                    Live Hall · Global Campus
+                    The 3D library
                   </p>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-white/60">
                     <AudioWaveform active={false} color="#34D399" />
-                    Real Humans Only
+                    Voice stays at your table
                   </span>
                 </div>
                 <h2 className="mt-2 font-display text-xl font-semibold text-white">
-                  The Library · 8 Floors
+                  Pull up a chair
                 </h2>
                 <p className="mt-1 text-xs text-white/55">
-                  Join live connected students or start a quiet focus table
+                  Walk in and sit at an open table, or join friends with a room code.
                 </p>
               </div>
 
@@ -698,8 +742,8 @@ function DashboardContent() {
                     type="text"
                     value={quickJoinCode}
                     onChange={(e) => setQuickJoinCode(e.target.value.toUpperCase())}
-                    placeholder="Enter room code..."
-                    aria-label="Quick room code"
+                    placeholder="Room code"
+                    aria-label="Room code"
                     className="flex-1 rounded-xl border border-white/10 bg-black/35 px-3 py-2 font-mono text-xs uppercase text-white placeholder:text-white/40 focus:outline-none"
                   />
                   <button
@@ -712,10 +756,10 @@ function DashboardContent() {
 
                 <button
                   type="button"
-                  onClick={() => handleJoinSquad('SEM1-7K2')}
+                  onClick={() => router.push('/common-room')}
                   className="btn-theme-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition"
                 >
-                  Join Seat 4
+                  Open the 3D library
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
                 </button>
               </div>
@@ -757,7 +801,7 @@ function DashboardContent() {
           className="grid grid-cols-1 gap-6 lg:grid-cols-12"
         >
           <div className="lg:col-span-8">
-            <ErrorBoundary title="2026 Syllabus">
+            <ErrorBoundary title="Syllabus">
               <SyllabusTracker
                 subjects={subjects}
                 chapters={chapters}
@@ -768,7 +812,7 @@ function DashboardContent() {
             </ErrorBoundary>
           </div>
           <div className="space-y-6 lg:col-span-4">
-            <ErrorBoundary title="2026 Notes & PYQ Vault">
+            <ErrorBoundary title="Notes and past papers">
               <AcademicVaultPanel />
             </ErrorBoundary>
             <ErrorBoundary title="Upcoming Exams">
@@ -788,7 +832,7 @@ function DashboardContent() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 400, damping: 32 }}
         >
-          <ErrorBoundary title="2026 SGPA Predictor">
+          <ErrorBoundary title="Grade predictor">
             <SgpaPredictor />
           </ErrorBoundary>
         </motion.div>

@@ -237,7 +237,7 @@ export function SquadLobbyModal({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-[11px] text-zinc-400">
-                  <span>Active tables:</span>
+                  <span>Demo tables to try:</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"

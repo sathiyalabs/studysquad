@@ -53,6 +53,7 @@ import {
   SHOES_STYLE_OPTIONS,
 } from '@/config/wardrobe.config';
 import { ENGINEERING_BOOKS } from '@/config/engineering-books';
+import { getResourceById } from '@/config/library-catalog';
 import {
   CAMPUS_CAFE_TABLES,
   CAMPUS_LANDMARKS,
@@ -89,14 +90,16 @@ describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
     clearOtpStoreForTests();
   });
 
-  it('accepts normalized Gmail addresses and rejects non-Gmail or malformed addresses', () => {
+  it('accepts normal email addresses from any provider or college and rejects malformed ones', () => {
     expect(isValidCampusEmail('alex.chen@gmail.com')).toBe(true);
     expect(isValidCampusEmail('  Alex.Chen+study@GMAIL.COM  ')).toBe(true);
-    expect(isValidCampusEmail('scholar@ox.ac.uk')).toBe(false);
-    expect(isValidCampusEmail('student@outlook.com')).toBe(false);
+    expect(isValidCampusEmail('scholar@ox.ac.uk')).toBe(true);
+    expect(isValidCampusEmail('ab1234@srmist.edu.in')).toBe(true);
+    expect(isValidCampusEmail('student@outlook.com')).toBe(true);
     expect(isValidCampusEmail('bad-email')).toBe(false);
-    expect(isValidCampusEmail('no..dots@gmail.com')).toBe(true);
-    expect(isValidCampusEmail('student@gmail.co')).toBe(false);
+    expect(isValidCampusEmail('missing@tld')).toBe(false);
+    expect(isValidCampusEmail('spaces in@gmail.com')).toBe(false);
+    expect(isValidCampusEmail(`${'a'.repeat(65)}@gmail.com`)).toBe(false);
   });
 
   it('applies separate sliding-window limits by IP and email', () => {
@@ -369,7 +372,7 @@ describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
     }
   });
 
-  it('ships 64 Global Engineering-only books (50-600 pages) with O(1) virtualized spreads and 10-min auto-return', () => {
+  it('shelves 64 copies of openly licensed books with O(1) virtualized spreads and 10-min auto-return', () => {
     expect(ENGINEERING_BOOKS).toHaveLength(64);
     const floors = new Set(ENGINEERING_BOOKS.map((b) => b.floor));
     expect(Array.from(floors).sort()).toEqual([0, 1, 2, 3]);
@@ -377,8 +380,17 @@ describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
     for (const b of ENGINEERING_BOOKS) {
       expect(b.pageCount).toBeGreaterThanOrEqual(50);
       expect(b.pageCount).toBeLessThanOrEqual(600);
-      expect(b.opacUrl).toContain('openlibrary.org');
-      expect(b.nptelUrl).toContain('ocw.mit.edu');
+      // Every shelf book is a real catalogue entry with an open licence and its own source page.
+      const resource = getResourceById(b.nptelUrl.replace('/library/', ''));
+      expect(resource?.license.kind).toBe('open');
+      expect(resource?.title).toBe(b.title);
+      expect(b.pdfUrl).toBe(resource?.readerPdfUrl);
+      expect(b.opacUrl).toBe(resource?.source.url);
+    }
+    // No shelf book carries the title of a copyrighted textbook it doesn't actually contain.
+    const titles = ENGINEERING_BOOKS.map((b) => b.title.toLowerCase()).join('|');
+    for (const banned of ['let us c', 'the c programming language', 'higher engineering mathematics', "thomas' calculus"]) {
+      expect(titles).not.toContain(banned);
     }
 
     const clrs = ENGINEERING_BOOKS.find((b) => b.title.includes('Algorithms')) ?? ENGINEERING_BOOKS[0];
@@ -569,11 +581,9 @@ describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
     expect(locked.ok).toBe(false);
   });
 
-  it('guarantees Bioinformatics books contain pure genomics content (zero Navier-Stokes / Diffie-Hellman) and all books link real PDFs', () => {
-    const bioBooks = ENGINEERING_BOOKS.filter(
-      (b) => b.department === 'Computational Biology' || b.title.toLowerCase().includes('bioinformatics')
-    );
-    expect(bioBooks.length).toBeGreaterThanOrEqual(3);
+  it('keeps biology notes on topic (zero Navier-Stokes / Diffie-Hellman) and all books link real PDFs', () => {
+    const bioBooks = ENGINEERING_BOOKS.filter((b) => b.department === 'Biology');
+    expect(bioBooks.length).toBeGreaterThanOrEqual(2);
     for (const b of bioBooks) {
       expect(b.pdfUrl).toMatch(/^https:\/\//);
       for (const p of [1, 2, 5, 14, 30, 50]) {

@@ -99,6 +99,7 @@ import {
   returnBookToShelf,
   type BookLoanRecord,
 } from '@/lib/library-books';
+import { loadInitialGraphicsTier, saveGraphicsTier } from '@/lib/three/graphics-tier';
 import { sfx } from '@/lib/sfx-engine';
 import {
   applyTableMediaVote,
@@ -181,6 +182,9 @@ export function PlayableLibraryHall({
   const [tableTab, setTableTab] = useState<TableDrawerTab>('chat');
   const [sfxMuted, setSfxMuted] = useState(false);
   const [graphicsTier, setGraphicsTier] = useState<GraphicsTier>('smooth');
+  useEffect(() => {
+    queueMicrotask(() => setGraphicsTier(loadInitialGraphicsTier()));
+  }, []);
 
   // Table Chat, Notes & Strict Unanimous YouTube + Screen Share
   const [chatDraft, setChatDraft] = useState('');
@@ -1015,14 +1019,18 @@ export function PlayableLibraryHall({
               <button
                 type="button"
                 data-testid="graphics-tier-btn"
-                title="Cycle 3D Graphics Quality (Ultra-Lite Low-Spec PC / Smooth / 4K Studio)"
+                title="Change 3D quality: Ultra-Lite for phones and older laptops, Smooth, or 4K Studio for strong graphics cards"
+                aria-label={`3D quality: ${graphicsTier}. Press to change.`}
                 onClick={() => {
                   sfx.playUiClick();
-                  setGraphicsTier((t) =>
-                    t === 'smooth' ? '4k-studio' : t === '4k-studio' ? 'ultra-lite' : 'smooth'
-                  );
+                  setGraphicsTier((t) => {
+                    const next: GraphicsTier =
+                      t === 'smooth' ? '4k-studio' : t === '4k-studio' ? 'ultra-lite' : 'smooth';
+                    saveGraphicsTier(next);
+                    return next;
+                  });
                 }}
-                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[#0E1016]/84 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white xl:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[#0E1016]/84 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:inline-flex"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${

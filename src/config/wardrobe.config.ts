@@ -173,7 +173,7 @@ export function isOutfitCompulsoryDecent(outfit: LuxuryOutfitSpec): boolean {
 export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   {
     id: 'ralph-lauren',
-    brand: 'Ralph Lauren',
+    brand: 'Campus Prep',
     title: 'Boxy Polo Knit & Wide Pleated Cargo',
     maleSilhouette: 'Oatmeal cotton piqué boxy polo + coordinated charcoal wide-leg pleated cargos & court sneakers',
     femaleSilhouette: 'Oatmeal knitted polo sweater + relaxed wide-leg pleated trousers & cream court sneakers',
@@ -199,7 +199,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'loro-piana',
-    brand: 'Loro Piana',
+    brand: 'Soft Cashmere',
     title: 'Brushed Cashmere Knit & Wide Wool',
     maleSilhouette: 'Champagne brushed cashmere mock-neck + draped wide-leg taupe wool trousers & suede boots',
     femaleSilhouette: 'Warm oat cashmere mock-neck + relaxed wide-leg draped wool trousers & suede loafers',
@@ -225,7 +225,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'hermes',
-    brand: 'Hermès',
+    brand: 'Saddle & Silk',
     title: 'Cognac Atelier Overshirt & Sand Cargos',
     maleSilhouette: 'Warm espresso-cognac twill overshirt over crisp tee + wide-leg sand cargos & sneakers',
     femaleSilhouette: 'Modest structured cognac twill overshirt + wide-leg sand tailored trousers & court sneakers',
@@ -251,7 +251,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'louis-vuitton',
-    brand: 'Louis Vuitton',
+    brand: 'Weekend Travel',
     title: 'Varsity Jacket & Baggy Selvedge Denim',
     maleSilhouette: 'Cobalt-navy boxy varsity jacket over cream tee + baggy wide-leg selvedge denim & trainers',
     femaleSilhouette: 'Cream-cobalt varsity jacket over mock-neck + baggy selvedge denim & chunky trainers',
@@ -277,7 +277,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'dior',
-    brand: 'Dior',
+    brand: 'Evening Tailored',
     title: 'Mist-Slate Blazer & Wide Pleated Drape',
     maleSilhouette: 'Relaxed slate-blue atelier double-breasted blazer over oxford shirt + wide pleated trousers',
     femaleSilhouette: 'Tailored dove-slate modest blazer over mock-neck knit + wide-leg pleated trousers',
@@ -303,7 +303,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'chanel',
-    brand: 'Chanel',
+    brand: 'Tweed Classic',
     title: 'Bouclé Tweed Jacket & Wide-Leg Ensemble',
     maleSilhouette: 'Textured graphite bouclé boxy jacket over cream tee + relaxed charcoal wide trousers',
     femaleSilhouette: 'Refined heather-charcoal bouclé tweed jacket over modest mock-neck + wide trousers',
@@ -329,7 +329,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'prada',
-    brand: 'Prada',
+    brand: 'Minimal Nylon',
     title: 'Re-Nylon Overshirt & Khaki Baggy Cargo',
     maleSilhouette: 'Matte slate-charcoal Re-Nylon boxy overshirt over white tee + khaki wide-leg cargo pants',
     femaleSilhouette: 'Matte slate-charcoal Re-Nylon boxy overshirt over ribbed knit + wide-leg khaki cargos',
@@ -355,7 +355,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'bottega-veneta',
-    brand: 'Bottega Veneta',
+    brand: 'Woven Leather',
     title: 'Sage Pine Merino Knit & Earth Cargo',
     maleSilhouette: 'Sculpted sage-pine relaxed knit pullover + warm umber wide-leg cargos & suede trainers',
     femaleSilhouette: 'Sculpted moss-pine boxy knit sweater + earthy wide-leg trousers & suede trainers',
@@ -381,7 +381,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'saint-laurent',
-    brand: 'Saint Laurent',
+    brand: 'Midnight Edge',
     title: 'Warm Charcoal Overcoat & Loose Mock-Neck',
     maleSilhouette: 'Structured warm-graphite boxy overcoat over oatmeal mock-neck + relaxed wide trousers',
     femaleSilhouette: 'Structured graphite coat over modest cream turtleneck + relaxed wide-leg trousers',
@@ -407,7 +407,7 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
   },
   {
     id: 'gucci',
-    brand: 'Gucci',
+    brand: 'Garden Print',
     title: 'Heritage Claret Rugby Knit & Wide Denim',
     maleSilhouette: 'Warm claret rugby stripe boxy knit + relaxed navy wide-leg selvedge trousers & court trainers',
     femaleSilhouette: 'Claret-cream stripe modest knit polo + relaxed navy wide-leg trousers & court sneakers',
@@ -434,16 +434,17 @@ export const LUXURY_OUTFITS: LuxuryOutfitSpec[] = [
 ];
 
 export const LUXURY_PERFUMES: LuxuryPerfumeSpec[] = [
-  { id: 'creed-aventus', brand: 'Creed', name: 'Aventus', notes: 'Bergamot · Pineapple · Birch', shimmerHex: '#FDE68A' },
-  { id: 'mfk-br540', brand: 'Maison Francis Kurkdjian', name: 'Baccarat Rouge 540', notes: 'Saffron · Jasmine · Amberwood', shimmerHex: '#FB7185' },
-  { id: 'tom-ford-oud-wood', brand: 'Tom Ford', name: 'Oud Wood', notes: 'Rosewood · Oud · Cardamom', shimmerHex: '#D97706' },
-  { id: 'dior-sauvage-elixir', brand: 'Dior', name: 'Sauvage Elixir', notes: 'Cinnamon · Lavender · Licorice', shimmerHex: '#38BDF8' },
-  { id: 'chanel-no5', brand: 'Chanel', name: 'N°5 Eau de Parfum', notes: 'Aldehydes · Ylang-Ylang · Sandalwood', shimmerHex: '#FCD34D' },
-  { id: 'byredo-gypsy-water', brand: 'Byredo', name: 'Gypsy Water', notes: 'Juniper · Pine Needles · Vanilla', shimmerHex: '#A7F3D0' },
-  { id: 'le-labo-santal-33', brand: 'Le Labo', name: 'Santal 33', notes: 'Cardamom · Iris · Sandalwood', shimmerHex: '#E2E8F0' },
-  { id: 'jo-malone-wood-sage', brand: 'Jo Malone', name: 'Wood Sage & Sea Salt', notes: 'Ambrette · Sea Salt · Sage', shimmerHex: '#BAE6FD' },
-  { id: 'ysl-libre', brand: 'Yves Saint Laurent', name: 'Libre Intense', notes: 'Lavender · Orange Blossom · Musk', shimmerHex: '#FBBF24' },
-  { id: 'lv-imagination', brand: 'Louis Vuitton', name: 'Imagination', notes: 'Citron · Black Tea · Ambrox', shimmerHex: '#60A5FA' },
+  // Original scent names. Ids are kept so saved avatars still load.
+  { id: 'creed-aventus', brand: 'Fresh', name: 'Citrus Birch', notes: 'Bergamot · Pineapple · Birch', shimmerHex: '#FDE68A' },
+  { id: 'mfk-br540', brand: 'Warm', name: 'Saffron Amber', notes: 'Saffron · Jasmine · Amberwood', shimmerHex: '#FB7185' },
+  { id: 'tom-ford-oud-wood', brand: 'Woody', name: 'Rosewood Oud', notes: 'Rosewood · Oud · Cardamom', shimmerHex: '#D97706' },
+  { id: 'dior-sauvage-elixir', brand: 'Spiced', name: 'Lavender Spice', notes: 'Cinnamon · Lavender · Licorice', shimmerHex: '#38BDF8' },
+  { id: 'chanel-no5', brand: 'Floral', name: 'Aldehyde Bloom', notes: 'Aldehydes · Ylang-Ylang · Sandalwood', shimmerHex: '#FCD34D' },
+  { id: 'byredo-gypsy-water', brand: 'Green', name: 'Pine Water', notes: 'Juniper · Pine Needles · Vanilla', shimmerHex: '#A7F3D0' },
+  { id: 'le-labo-santal-33', brand: 'Woody', name: 'Sandal Iris', notes: 'Cardamom · Iris · Sandalwood', shimmerHex: '#E2E8F0' },
+  { id: 'jo-malone-wood-sage', brand: 'Fresh', name: 'Sea Salt Sage', notes: 'Ambrette · Sea Salt · Sage', shimmerHex: '#BAE6FD' },
+  { id: 'ysl-libre', brand: 'Floral', name: 'Orange Blossom', notes: 'Lavender · Orange Blossom · Musk', shimmerHex: '#FBBF24' },
+  { id: 'lv-imagination', brand: 'Fresh', name: 'Black Tea Citron', notes: 'Citron · Black Tea · Ambrox', shimmerHex: '#60A5FA' },
 ];
 
 export function getOutfitById(id?: string): LuxuryOutfitSpec {

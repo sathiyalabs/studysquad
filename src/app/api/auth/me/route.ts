@@ -15,9 +15,10 @@ export async function GET(request: Request) {
   );
 
   if (!session) {
+    // 200 with authenticated:false, so signed-out visitors don't see an error in the console.
     return NextResponse.json(
       { authenticated: false, session: null },
-      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+      { headers: { 'Cache-Control': 'no-store' } }
     );
   }
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signInWithDevCode } from './helpers';
 
 test('graphics quality remains clickable in a second live-player tab', async ({
   browser,
@@ -9,21 +10,7 @@ test('graphics quality remains clickable in a second live-player tab', async ({
   });
   const firstTab = await context.newPage();
   firstTab.setDefaultTimeout(30_000);
-  await firstTab.goto('/?next=%2Fcommon-room');
-  await firstTab.locator('#campus-entrance-otp').scrollIntoViewIfNeeded();
-  await firstTab.getByLabel('Full Name').fill('Playwright Scholar');
-  await firstTab.getByLabel('Gmail address').fill(
-    `playwright.${Date.now()}@gmail.com`
-  );
-  await firstTab.getByRole('button', { name: /Send Verification Code/i }).click();
-
-  const devOtp = await firstTab.getByTestId('dev-otp-banner').innerText();
-  const match = devOtp.match(/\b(\d{6})\b/);
-  expect(match).not.toBeNull();
-  for (let index = 0; index < 6; index++) {
-    await firstTab.getByLabel(`OTP digit ${index + 1}`).fill(match![1][index]);
-  }
-  await expect(firstTab).toHaveURL(/\/common-room/, { timeout: 20_000 });
+  await signInWithDevCode(firstTab, '/common-room');
   const authCookies = await context.cookies('http://localhost:3001');
   const sessionCookie = authCookies.find(
     (cookie) => cookie.name === 'studysquad_campus_session'

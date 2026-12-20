@@ -1,5 +1,27 @@
 # StudySquad — Project Handoff
 
+## Website overhaul (Dec 2026, branch `website-overhaul`)
+
+- **Route groups:** public pages live in `src/app/(site)` (light design from the launch film: paper
+  `#f4f2f0`, ink `#141414`, orange dot `#e8590c`). The app (`/dashboard`, `/room/[code]`, `/common-room`)
+  lives in `src/app/(app)` with the theme system, command palette and live atmosphere.
+- **New pages:** `/` (home), `/library` + `/library/[id]`, `/watch`, `/sign-in`, `/welcome`, `/about`, 404.
+- **Library:** `src/config/library-catalog.ts` is the single source for the web library, the 3D shelves
+  (`src/config/engineering-books.ts`) and the PDF proxy allow-list. Shelves now hold only real openly
+  licensed books (the old shelves named copyrighted textbooks but opened unrelated PDFs).
+- **Auth:** any email address works for email codes (not only Gmail). Google sign-in goes through Supabase
+  and `/auth/callback` mints the same signed session cookie; see `docs/GOOGLE_SIGN_IN.md`. Protected pages
+  redirect to `/sign-in?next=…`.
+- **Any college:** `/welcome` saves college/programme/year/subjects in the browser
+  (`src/lib/study-profile.ts`). SRM KTR course data is only a labelled sample for SRM KTR students; others
+  start empty. The grade predictor is fully editable and saved locally.
+- **Honesty fixes:** no invented exam dates, streaks or focus history for new users; demo rooms labelled
+  as demo; luxury brand names in the wardrobe replaced with original names.
+- **3D:** starting quality is picked per device (`src/lib/three/graphics-tier.ts`) and remembered;
+  Smooth renders at up to 1.5× pixel ratio, 4K Studio uses 4096 px shadow maps.
+
+---
+
 **Product:** StudySquad virtual library and shared study spaces.
 
 **Stack:** Next.js 16.5.0 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS, Framer Motion, Three.js WebGLRenderer, WebRTC + Web Audio API, Supabase (with automatic `localStorage` + `BroadcastChannel` multi-tab sync fallback).

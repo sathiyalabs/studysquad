@@ -63,7 +63,7 @@ export function CommandPalette() {
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
     { label: 'Common Room', path: '/common-room', icon: MessageSquare },
-    { label: 'Live Table · SEM1-7K2', path: '/room/SEM1-7K2', icon: Users },
+    { label: 'Demo table · SEM1-7K2', path: '/room/SEM1-7K2', icon: Users },
     { label: 'Home', path: '/', icon: BookOpen },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
 

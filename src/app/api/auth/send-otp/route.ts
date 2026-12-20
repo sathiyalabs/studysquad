@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error: 'Enter a valid Gmail address, such as name@gmail.com.',
+          error: 'Enter a valid email address, such as name@gmail.com or your college email.',
         },
         { status: 400 }
       );

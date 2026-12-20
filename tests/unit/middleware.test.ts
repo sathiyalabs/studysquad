@@ -17,7 +17,7 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
     expect(isProtectedPath('/auth/callback')).toBe(false);
   });
 
-  it('redirects unverified users to / with ?next= preserving intended route', () => {
+  it('redirects unverified users to /sign-in with ?next= preserving intended route', () => {
     const decision = resolveRouteAccess({
       pathname: '/room/SEM1-9X4',
       isConfigured: false,
@@ -29,7 +29,7 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
     const redirectUrl = buildLoginRedirectUrl(
       new URL('http://localhost:3000/common-room')
     );
-    expect(redirectUrl.pathname).toBe('/');
+    expect(redirectUrl.pathname).toBe('/sign-in');
     expect(redirectUrl.searchParams.get('next')).toBe('/common-room');
   });
 
@@ -54,7 +54,7 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
     ).toBe(false);
   });
 
-  it('allows only a valid signed Gmail Campus session on protected routes', async () => {
+  it('allows only a valid signed campus session on protected routes', async () => {
     const token = await signCampusSessionToken({
       email: 'alex.chen@gmail.com',
       name: 'Alex',
@@ -68,6 +68,16 @@ describe('Auth Middleware Protection & Redirect Flow', () => {
       await hasValidCampusSessionCookie(
         await signCampusSessionToken({
           email: 'alex@outlook.com',
+          name: 'Alex',
+          gender: 'male',
+          verifiedAt: Date.now(),
+        })
+      )
+    ).toBe(true);
+    expect(
+      await hasValidCampusSessionCookie(
+        await signCampusSessionToken({
+          email: 'not-an-email',
           name: 'Alex',
           gender: 'male',
           verifiedAt: Date.now(),

@@ -454,7 +454,7 @@ export function LibraryWorld({
                 ? 1.0
                 : graphicsTier === '4k-studio'
                   ? 2.0
-                  : 1.25;
+                  : 1.5;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
       renderer.shadowMap.enabled = graphicsTier !== 'ultra-lite' && !isSoft;
     }
@@ -774,7 +774,7 @@ export function LibraryWorld({
               ? 1.0
               : graphicsRef.current === '4k-studio'
                 ? 2.0
-                : 1.25;
+                : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierCap));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.AgXToneMapping;
@@ -838,7 +838,8 @@ export function LibraryWorld({
     const sun = new THREE.DirectionalLight('#FFD9A6', 1.35);
     sun.position.set(15, 19, -15);
     sun.castShadow = graphicsRef.current !== 'ultra-lite' && !isSoftwareWebGL;
-    const shadowSize = graphicsRef.current === 'ultra-lite' ? 1024 : 2048;
+    const shadowSize =
+      graphicsRef.current === 'ultra-lite' ? 1024 : graphicsRef.current === '4k-studio' ? 4096 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 48;
