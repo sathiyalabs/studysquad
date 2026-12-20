@@ -163,9 +163,9 @@ function buildInitialDemoDatabase(): DemoDatabase {
   // A new student starts with an empty focus log.
   const studySessions: StudySession[] = [];
 
-  const defaultRoomCode = 'SEM1-7K2';
+  const defaultRoomCode = 'DEMO-7K2';
   const defaultRoom: Room = {
-    id: 'room-sem1-7k2',
+    id: 'room-demo-7k2',
     room_code: defaultRoomCode,
     host_id: DEMO_USER_ID,
     name: 'The Library — Core Finals',

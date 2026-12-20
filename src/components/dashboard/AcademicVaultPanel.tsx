@@ -2,33 +2,45 @@
 
 import { useRef, useState } from 'react';
 import {
-  ExternalLink,
+  ArrowUpRight,
   FileText,
   FolderArchive,
-  PlaySquare,
   Trash2,
   Upload,
 } from 'lucide-react';
+import Link from 'next/link';
 import {
-  CURATED_2026_VAULT_RESOURCES,
   deleteVaultFile,
   loadVaultFiles,
   saveVaultFile,
   type UploadedVaultFile,
 } from '@/lib/vault-data';
-import { DEFAULT_SEM1_SUBJECTS } from '@/lib/planner-logic';
+import { useStudyProfile } from '@/lib/study-profile';
+import {
+  KIND_SINGULAR,
+  LIBRARY_RESOURCES,
+  SUBJECT_LABELS,
+  type SubjectKey,
+} from '@/config/library-catalog';
 
 interface AcademicVaultPanelProps {
   compact?: boolean;
+  /** Kept for callers; the panel no longer lists third-party videos. */
   onPlayVideoUrl?: (url: string) => void;
 }
 
 export function AcademicVaultPanel({
   compact = false,
-  onPlayVideoUrl,
 }: AcademicVaultPanelProps) {
   const [files, setFiles] = useState<UploadedVaultFile[]>(() => loadVaultFiles());
-  const [selectedCode, setSelectedCode] = useState('26CSE1002J');
+  const { profile } = useStudyProfile();
+  const subjectKeys: SubjectKey[] = profile.subjects.length > 0 ? profile.subjects : ['general'];
+  const [pickedCode, setSelectedCode] = useState<string | null>(null);
+  const selectedCode = pickedCode ?? SUBJECT_LABELS[subjectKeys[0]];
+  // Reading picks come from StudySquad's own catalogue, matched to the student's subjects.
+  const picks = LIBRARY_RESOURCES.filter((r) =>
+    profile.subjects.length === 0 ? r.kind === 'textbook' : r.subjects.some((s) => profile.subjects.includes(s))
+  ).slice(0, 4);
   const [selectedUnit, setSelectedUnit] = useState(1);
   const [previewFile, setPreviewFile] = useState<UploadedVaultFile | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -60,54 +72,33 @@ export function AcademicVaultPanel({
         <div className="flex items-center gap-2.5">
           <FolderArchive className="h-4.5 w-4.5 text-white/55" strokeWidth={1.6} />
           <div>
-            <h3 className="font-display text-sm font-semibold text-white">
-              2026 Notes &amp; PYQ Vault
-            </h3>
+            <h3 className="font-display text-sm font-semibold text-white">Your notes and files</h3>
             <p className="text-[11px] text-zinc-400">
-              TheHelpers links, @thehelpersYT videos &amp; local PDF/PPTX uploads
+              Keep PDFs and slides on this device, with reading picks for your subjects
             </p>
           </div>
         </div>
       </div>
 
-      {/* Curated Academic Links */}
       <div className="space-y-2">
-        {CURATED_2026_VAULT_RESOURCES.map((res) => (
-          <div
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">From the library</p>
+        {picks.map((res) => (
+          <Link
             key={res.id}
-            className="flex items-center justify-between gap-2 rounded-2xl border border-white/8 bg-white/[0.025] px-3.5 py-2.5"
+            href={`/library/${res.id}`}
+            className="group flex items-center justify-between gap-2 rounded-2xl border border-white/8 bg-white/[0.025] px-3.5 py-2.5 transition-colors hover:border-amber-500/40"
           >
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold text-amber-300">
-                  {res.courseCode}
-                </span>
-                <span className="text-[10px] text-zinc-500">{res.provider}</span>
-              </div>
+              <span className="text-[10px] text-zinc-500">
+                {KIND_SINGULAR[res.kind]} · {res.license.name}
+              </span>
               <p className="truncate text-xs font-medium text-zinc-100">{res.title}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {res.type === 'video' && onPlayVideoUrl && (
-                <button
-                  type="button"
-                  onClick={() => onPlayVideoUrl(res.url)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25"
-                >
-                  <PlaySquare className="h-3 w-3" strokeWidth={1.5} />
-                  Play
-                </button>
-              )}
-              <a
-                href={res.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white"
-              >
-                Open
-                <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.5} />
-              </a>
-            </div>
-          </div>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-400"
+              strokeWidth={1.6}
+            />
+          </Link>
         ))}
       </div>
 
@@ -117,12 +108,12 @@ export function AcademicVaultPanel({
           <select
             value={selectedCode}
             onChange={(e) => setSelectedCode(e.target.value)}
-            aria-label="Vault course code"
+            aria-label="Subject for this file"
             className="flex-1 min-w-[140px] rounded-xl border border-white/10 bg-[var(--panel-deep)] px-2.5 py-1.5 text-xs text-zinc-200"
           >
-            {DEFAULT_SEM1_SUBJECTS.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.code}
+            {subjectKeys.map((key) => (
+              <option key={key} value={SUBJECT_LABELS[key]}>
+                {SUBJECT_LABELS[key]}
               </option>
             ))}
           </select>

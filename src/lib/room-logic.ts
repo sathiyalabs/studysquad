@@ -8,7 +8,7 @@ export function generateRoomCode(): string {
   for (let i = 0; i < 3; i += 1) {
     suffix += chars[Math.floor(Math.random() * chars.length)];
   }
-  return `SEM1-${suffix}`;
+  return `SQD-${suffix}`;
 }
 
 export type JoinRoomResult =

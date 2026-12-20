@@ -146,7 +146,7 @@ export function SquadLobbyModal({
                     type="text"
                     value={roomName}
                     onChange={(e) => setRoomName(e.target.value)}
-                    placeholder="e.g., Sem 1 Linear Algebra Sprint"
+                    placeholder="e.g. Thursday revision table"
                     className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
                   />
                 </div>
@@ -242,7 +242,7 @@ export function SquadLobbyModal({
                     type="text"
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. SEM1-7K2"
+                    placeholder="e.g. DEMO-7K2"
                     className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 font-mono text-sm uppercase tracking-wider text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
                   />
                 </div>
@@ -252,10 +252,10 @@ export function SquadLobbyModal({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onJoinSquad('SEM1-7K2')}
+                      onClick={() => onJoinSquad('DEMO-7K2')}
                       className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-emerald-300 transition hover:bg-emerald-500/20"
                     >
-                      SEM1-7K2
+                      DEMO-7K2
                     </button>
                     <button
                       type="button"

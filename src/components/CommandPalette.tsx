@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { THEME_CATALOG } from '@/config/template.config';
-import { DEFAULT_SEM1_SUBJECTS } from '@/lib/planner-logic';
+import { KIND_SINGULAR, LIBRARY_RESOURCES, filterResources } from '@/config/library-catalog';
 import { useThemeStudio } from '@/components/ThemeProvider';
 
 export function CommandPaletteButton() {
@@ -63,7 +63,7 @@ export function CommandPalette() {
   const navItems = [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
     { label: 'Common Room', path: '/common-room', icon: MessageSquare },
-    { label: 'Demo table · SEM1-7K2', path: '/room/SEM1-7K2', icon: Users },
+    { label: 'Demo table · DEMO-7K2', path: '/room/DEMO-7K2', icon: Users },
     { label: 'Home', path: '/', icon: BookOpen },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
 
@@ -75,9 +75,7 @@ export function CommandPalette() {
       t.tag.toLowerCase().includes(q)
   );
 
-  const subjectItems = DEFAULT_SEM1_SUBJECTS.filter(
-    (s) => !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)
-  );
+  const subjectItems = q ? filterResources(LIBRARY_RESOURCES, { query: q }).slice(0, 6) : [];
 
   return (
     <AnimatePresence>
@@ -104,7 +102,7 @@ export function CommandPalette() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to 2026 subject, or switch theme..."
+                placeholder="Search the library, jump to a page or switch theme..."
                 aria-label="Command palette search"
                 className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
               />
@@ -170,23 +168,21 @@ export function CommandPalette() {
               {subjectItems.length > 0 && (
                 <div>
                   <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
-                    Global Engineering Courses
+                    Library
                   </p>
                   <div className="space-y-1">
                     {subjectItems.map((s) => (
                       <button
-                        key={s.code}
+                        key={s.id}
                         type="button"
                         onClick={() => {
                           setOpen(false);
-                          router.push('/dashboard');
+                          router.push(`/library/${s.id}`);
                         }}
                         className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
                       >
-                        <span className="truncate">{s.name}</span>
-                        <span className="font-mono text-[10px] text-zinc-500">
-                          {s.credits} Cr
-                        </span>
+                        <span className="truncate">{s.title}</span>
+                        <span className="shrink-0 text-[10px] text-zinc-500">{KIND_SINGULAR[s.kind]}</span>
                       </button>
                     ))}
                   </div>

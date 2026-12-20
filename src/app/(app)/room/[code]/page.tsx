@@ -7,7 +7,7 @@ import { loadDemoDatabase } from '@/lib/demo-store';
 
 function RoomPageInner() {
   const params = useParams<{ code: string }>();
-  const rawCode = typeof params?.code === 'string' ? params.code : 'SEM1-7K2';
+  const rawCode = typeof params?.code === 'string' ? params.code : 'DEMO-7K2';
   const roomCode = rawCode.toUpperCase();
   const [roomTitle] = useState(() => {
     if (typeof window === 'undefined') return `Study Squad · ${roomCode}`;

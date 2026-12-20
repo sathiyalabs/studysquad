@@ -108,10 +108,10 @@ export const SUBJECT_LABELS: Record<SubjectKey, string> = {
 };
 
 export const LEVEL_LABELS: Record<Level, string> = {
-  'first-year': 'First year',
-  undergraduate: 'Undergraduate',
-  advanced: 'Advanced',
-  everyone: 'Everyone',
+  'first-year': 'Years 1 and 2',
+  undergraduate: 'Years 2 to 4',
+  advanced: 'Final year and beyond',
+  everyone: 'Any year',
 };
 
 export const LICENSE_KIND_LABELS: Record<LicenseKind, string> = {

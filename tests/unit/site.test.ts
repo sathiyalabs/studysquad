@@ -65,6 +65,10 @@ describe('institutions and study profile', () => {
     expect(searchInstitutions('iit madras')[0].id).toBe('iit-madras');
     expect(searchInstitutions('chennai').length).toBeGreaterThan(3);
     expect(searchInstitutions('zzzz')).toEqual([]);
+    // StudySquad is for students across India, at every year.
+    expect(INSTITUTIONS.every((i) => i.country === 'India')).toBe(true);
+    expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(INSTITUTIONS.length);
+    expect(INSTITUTIONS.length).toBeGreaterThan(80);
     expect(new Set(INSTITUTIONS.map((i) => i.id)).size).toBe(INSTITUTIONS.length);
   });
 
