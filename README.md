@@ -33,7 +33,8 @@ Copy `.env.example` to `.env.local` to configure email codes, Supabase, Google s
 
 ## Configuration
 
-- **Session secret (required in production):** `CAMPUS_SESSION_SECRET`, 32+ random characters.
+- **Session secret (required in production):** `CAMPUS_SESSION_SECRET`, 32+ random characters. It signs both real sign-ins and guest visits.
+- **Guest visits:** with only the session secret set, visitors can use everything as a guest. A guest gets a signed cookie and a `@guest.invalid` placeholder address, and their work stays in their own browser. Email codes and Google sign-in appear once their keys are added.
 - **Email codes:** `GMAIL_USER` + `GMAIL_APP_PASSWORD` (a Gmail app password), or `RESEND_API_KEY`.
 - **Google sign-in:** follow [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md). Until it’s set up the
   button explains that it isn’t switched on, and email codes keep working.

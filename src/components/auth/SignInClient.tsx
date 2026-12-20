@@ -36,6 +36,10 @@ interface Props {
   googleEnabled: boolean;
   initialError: string | null;
   mode: 'join' | 'sign-in';
+  /** Email codes can be delivered (an email service is set up, or this is a local copy). */
+  emailEnabled: boolean;
+  /** Guest visits can be signed (a session secret is set, or this is a local copy). */
+  guestEnabled: boolean;
 }
 
 function useIsDesktop() {
@@ -50,7 +54,7 @@ function useIsDesktop() {
   return desktop;
 }
 
-export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Props) {
+export function SignInClient({ nextPath, googleEnabled, initialError, mode, emailEnabled, guestEnabled }: Props) {
   const session = useSessionStatus();
   const isDesktop = useIsDesktop();
 
@@ -60,6 +64,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
   const [avatar, setAvatar] = useState<AvatarConfig>(DEFAULT_AVATAR_CONFIG);
   const [error, setError] = useState<string | null>(initialError ? ERROR_MESSAGES[initialError] ?? ERROR_MESSAGES.auth_callback_failed : null);
   const [sending, setSending] = useState(false);
+  const [startingGuest, setStartingGuest] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [cooldown, setCooldown] = useState(0);
@@ -140,6 +145,36 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
       setError('Network error. Check your connection and try again.');
     } finally {
       setSending(false);
+    }
+  }
+
+  async function startGuest() {
+    setStartingGuest(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), gender: avatar.gender }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; session?: { name: string } };
+      if (!res.ok || !data.ok || !data.session) {
+        setError(data.error ?? 'We couldn’t start a guest visit. Please try again.');
+        return;
+      }
+      const me = await fetch('/api/auth/me', { cache: 'no-store' });
+      const meData = (await me.json().catch(() => ({}))) as { authenticated?: boolean };
+      if (!me.ok || !meData.authenticated) {
+        setError('Your browser didn’t keep the guest session. Please allow cookies for this site and try again.');
+        return;
+      }
+      saveScholarEntry({ name: data.session.name, gmail: '', avatar });
+      setStage('done');
+      window.setTimeout(() => window.location.assign(destinationAfterSignIn()), 400);
+    } catch {
+      setError('Network error. Check your connection and try again.');
+    } finally {
+      setStartingGuest(false);
     }
   }
 
@@ -264,22 +299,38 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
         {stage === 'start' && (
           <>
             <h1 className="text-[1.75rem] font-semibold tracking-[-0.03em] text-ink">{heading}</h1>
-            <p className="mt-2 text-ink-2">Free for students at any college. No password needed.</p>
+            <p className="mt-2 text-ink-2">Free for college students across India. No password needed.</p>
 
+            {emailEnabled && (
+              <>
             <div className="mt-7">
               <GoogleButton enabled={googleEnabled} nextPath={nextPath} gender={avatar.gender} onError={setError} />
             </div>
 
-            <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted">
-              <span className="h-px flex-1 bg-line" />
-              or get a code by email
-              <span className="h-px flex-1 bg-line" />
-            </div>
+                <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted">
+                  <span className="h-px flex-1 bg-line" />
+                  or get a code by email
+                  <span className="h-px flex-1 bg-line" />
+                </div>
+              </>
+            )}
 
-            <form onSubmit={sendCode} className="space-y-4" noValidate>
+            <form
+              onSubmit={(e) => {
+                if (emailEnabled) {
+                  void sendCode(e);
+                } else {
+                  e.preventDefault();
+                  void startGuest();
+                }
+              }}
+              className={emailEnabled ? 'space-y-4' : 'mt-7 space-y-4'}
+              noValidate
+            >
               <div>
                 <label htmlFor="signin-name" className="text-sm font-semibold text-ink">
-                  Your name
+                  {emailEnabled ? 'Your name' : 'What should we call you?'}
+                  {!emailEnabled && <span className="font-normal text-muted"> (optional)</span>}
                 </label>
                 <input
                   id="signin-name"
@@ -288,10 +339,12 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   maxLength={80}
-                  placeholder="First and last name"
-                  required
+                  placeholder={emailEnabled ? 'First and last name' : 'Guest scholar'}
+                  required={emailEnabled}
                 />
               </div>
+{emailEnabled && (
+  <>
               <div>
                 <label htmlFor="signin-email" className="text-sm font-semibold text-ink">
                   Email address
@@ -309,6 +362,8 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
                 />
               </div>
 
+  </>
+)}
               <fieldset>
                 <legend className="text-sm font-semibold text-ink">Your avatar in the 3D library</legend>
                 <p className="mt-0.5 text-xs leading-5 text-muted">
@@ -336,11 +391,61 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode }: Pr
                 </p>
               )}
 
-              <button type="submit" disabled={sending} className="site-btn site-btn-primary h-12 w-full text-base">
-                {sending ? 'Sending your code…' : 'Email me a code'}
-                {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-              </button>
+
+              {emailEnabled ? (
+                <button type="submit" disabled={sending} className="site-btn site-btn-primary h-12 w-full text-base">
+                  {sending ? 'Sending your code…' : 'Email me a code'}
+                  {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={startingGuest || !guestEnabled}
+                  className="site-btn site-btn-primary h-12 w-full text-base"
+                  data-testid="guest-start"
+                >
+                  {startingGuest ? 'Opening StudySquad…' : 'Continue as a guest'}
+                  {!startingGuest && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              )}
             </form>
+
+            {emailEnabled && guestEnabled && (
+              <button
+                type="button"
+                onClick={() => void startGuest()}
+                disabled={startingGuest}
+                className="site-btn site-btn-secondary mt-3 h-12 w-full"
+                data-testid="guest-start"
+              >
+                {startingGuest ? 'Opening StudySquad…' : 'Try it as a guest instead'}
+              </button>
+            )}
+
+            {!emailEnabled && (
+              <>
+                <p className="mt-3 text-xs leading-5 text-muted">
+                  {guestEnabled
+                    ? 'As a guest, everything you make stays in this browser. Nothing is sent to our servers.'
+                    : 'Sign-in isn’t set up on this copy of StudySquad yet. You can still browse the library and watch the film.'}
+                </p>
+                <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted">
+                  <span className="h-px flex-1 bg-line" />
+                  or sign in to keep your work
+                  <span className="h-px flex-1 bg-line" />
+                </div>
+                <GoogleButton
+                  enabled={googleEnabled}
+                  nextPath={nextPath}
+                  gender={avatar.gender}
+                  onError={setError}
+                  unavailableHint="Email codes aren’t switched on yet either, so a guest visit is the way in for now."
+                />
+                <span className="sr-only" data-testid="email-codes-off">
+                  Email codes aren’t switched on for this copy of StudySquad yet.
+                </span>
+              </>
+            )}
 
             <p className="mt-6 text-xs leading-5 text-muted">
               By continuing you agree to use StudySquad kindly: tables and chats are moderated. Read{' '}

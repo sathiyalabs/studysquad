@@ -54,6 +54,20 @@ test.describe('StudySquad website', () => {
     expect(cookie?.httpOnly).toBe(true);
   });
 
+  test('a guest visit opens the app without an email or account', async ({ page, context }) => {
+    await page.goto('/sign-in?mode=join');
+    await page.getByLabel('Your name').fill('Meera');
+    await page.getByTestId('guest-start').click();
+    await expect(page).toHaveURL(/\/welcome/, { timeout: 20_000 });
+    const cookie = (await context.cookies()).find((c) => c.name === 'studysquad_campus_session');
+    expect(cookie?.httpOnly).toBe(true);
+    const me = await page.request.get('/api/auth/me');
+    const body = (await me.json()) as { authenticated: boolean; session: { guest?: boolean; email: string } };
+    expect(body.authenticated).toBe(true);
+    expect(body.session.guest).toBe(true);
+    expect(body.session.email).toMatch(/@guest\.invalid$/);
+  });
+
   test('mobile menu opens, traps nothing and closes with Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

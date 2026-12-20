@@ -45,6 +45,8 @@ export interface CampusSessionPayload {
   name: string;
   gender: AvatarGender;
   verifiedAt: number;
+  /** A guest visit: no email or account, everything stays in the browser. */
+  guest?: boolean;
 }
 
 function randomBytes(length: number): Uint8Array {

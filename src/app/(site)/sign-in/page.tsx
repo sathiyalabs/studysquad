@@ -2,11 +2,19 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SignInClient } from '@/components/auth/SignInClient';
 import { sanitizeNextPath } from '@/lib/auth-redirect';
+import { headers } from 'next/headers';
 import { isGoogleSignInEnabled } from '@/lib/google-auth';
+import { hasCampusMailCredentials } from '@/lib/campus-mailer';
+import { hasCampusSessionSecret } from '@/lib/campus-otp';
+
+function isLocalHost(host: string | null): boolean {
+  const name = (host ?? '').split(':')[0].toLowerCase();
+  return name === 'localhost' || name === '127.0.0.1' || name === '[::1]';
+}
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to StudySquad with Google or a one-time email code.',
+  description: 'Sign in to StudySquad, or try it as a guest.',
   robots: { index: false },
 };
 
@@ -16,12 +24,15 @@ interface Props {
 
 async function SignInContent({ searchParams }: Props) {
   const params = await searchParams;
+  const local = isLocalHost((await headers()).get('host'));
   return (
     <SignInClient
       nextPath={sanitizeNextPath(params.next, '/dashboard')}
       googleEnabled={isGoogleSignInEnabled()}
       initialError={params.error ?? null}
       mode={params.mode === 'join' ? 'join' : 'sign-in'}
+      emailEnabled={hasCampusMailCredentials() || local}
+      guestEnabled={hasCampusSessionSecret(local)}
     />
   );
 }

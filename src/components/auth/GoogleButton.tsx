@@ -17,6 +17,8 @@ function GoogleGlyph() {
 
 interface Props {
   enabled: boolean;
+  /** What to suggest instead while Google sign-in is off. */
+  unavailableHint?: string;
   nextPath: string;
   gender: AvatarGender;
   onError: (message: string) => void;
@@ -26,7 +28,7 @@ interface Props {
  * Starts Google sign-in through Supabase (OAuth with PKCE). The browser goes to Google, then
  * back to /auth/callback, which sets StudySquad's own session cookie.
  */
-export function GoogleButton({ enabled, nextPath, gender, onError }: Props) {
+export function GoogleButton({ enabled, nextPath, gender, onError, unavailableHint = 'Use an email code for now.' }: Props) {
   const [busy, setBusy] = useState(false);
 
   async function start() {
@@ -61,7 +63,7 @@ export function GoogleButton({ enabled, nextPath, gender, onError }: Props) {
       </button>
       {!enabled && (
         <p id="google-unavailable" className="mt-2 text-xs leading-5 text-muted">
-          Google sign-in isn’t switched on for this copy of StudySquad yet. Use an email code for now.
+          Google sign-in isn’t switched on for this copy of StudySquad yet. {unavailableHint}
         </p>
       )}
     </div>
