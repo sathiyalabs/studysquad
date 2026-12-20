@@ -28,7 +28,7 @@ export default function RoomPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#060913] text-sm text-zinc-300">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--panel-deep)] text-sm text-zinc-300">
           Loading 3D Study Room...
         </div>
       }

@@ -40,6 +40,12 @@ export function LiveAtmosphere({ theme }: LiveAtmosphereProps) {
     if (!ctx) return;
 
     let animId = 0;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Calm themes and reduced-motion users get a still backdrop: nothing drifts behind study work.
+    if (reduceMotion || theme.isLight) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -183,7 +189,7 @@ export function LiveAtmosphere({ theme }: LiveAtmosphereProps) {
       window.removeEventListener('resize', onResize);
       if (animId) window.cancelAnimationFrame(animId);
     };
-  }, [theme.id, theme.meshPrimary, theme.meshSecondary]);
+  }, [theme.id, theme.isLight, theme.meshPrimary, theme.meshSecondary]);
 
   return (
     <div

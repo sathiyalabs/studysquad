@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { DoorOpen, Lock, Plus, Unlock, Users, X } from 'lucide-react';
-import { DEFAULT_SEM1_SUBJECTS } from '@/lib/planner-logic';
 import type { Subject } from '@/lib/types';
 
 export interface CreateRoomPayload {
@@ -21,6 +20,18 @@ interface SquadLobbyModalProps {
   onJoinSquad: (roomCode: string) => void;
 }
 
+/** Shown when the student hasn't added their own subjects yet. */
+const GENERAL_FOCUS_OPTIONS = [
+  'General study',
+  'Exam revision',
+  'Mathematics',
+  'Programming',
+  'Physics',
+  'Chemistry',
+  'Electronics',
+  'Project work',
+];
+
 const PRESETS: { value: '25/5' | '50/10' | '90/15'; label: string; desc: string }[] = [
   { value: '25/5', label: '25 / 5', desc: 'Sprint' },
   { value: '50/10', label: '50 / 10', desc: 'Deep Work' },
@@ -37,7 +48,7 @@ export function SquadLobbyModal({
   const [tab, setTab] = useState<'create' | 'join'>('create');
   const [roomName, setRoomName] = useState('Engineering Wing · Table 04');
   const [subjectFocus, setSubjectFocus] = useState(
-    subjects[0]?.name ?? '26CSE1002J · Programming for Problem Solving'
+    subjects[0]?.name ?? GENERAL_FOCUS_OPTIONS[0]
   );
   const [preset, setPreset] = useState<'25/5' | '50/10' | '90/15'>('25/5');
   const [startLocked, setStartLocked] = useState(false);
@@ -147,11 +158,11 @@ export function SquadLobbyModal({
                   <select
                     value={subjectFocus}
                     onChange={(e) => setSubjectFocus(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#0D0F14] px-3.5 py-2.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-[var(--panel-deep)] px-3.5 py-2.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
                   >
                     {(subjects.length > 0
                       ? subjects.map((s) => s.name)
-                      : DEFAULT_SEM1_SUBJECTS.map((s) => s.name)
+                      : GENERAL_FOCUS_OPTIONS
                     ).map((name) => (
                       <option key={name} value={name}>
                         {name}

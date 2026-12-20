@@ -104,7 +104,7 @@ export function CommandPalette() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to 2026 subject, switch theme (GTA, Blue Lock, Naruto)..."
+                placeholder="Jump to 2026 subject, or switch theme..."
                 aria-label="Command palette search"
                 className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
               />

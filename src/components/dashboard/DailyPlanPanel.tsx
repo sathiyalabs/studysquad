@@ -123,7 +123,7 @@ export function DailyPlanPanel({
                     value={subjectName}
                     onChange={(e) => setSubjectName(e.target.value)}
                     aria-label="Task subject"
-                    className="sm:col-span-6 rounded-xl border border-white/10 bg-[#0B0D14] px-3 py-2 text-xs text-white/90 focus:outline-none"
+                    className="sm:col-span-6 rounded-xl border border-white/10 bg-[var(--panel-deep)] px-3 py-2 text-xs text-white/90 focus:outline-none"
                   >
                     {subjects.map((s) => (
                       <option key={s.id} value={s.name}>
@@ -145,7 +145,7 @@ export function DailyPlanPanel({
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as TaskPriority)}
                     aria-label="Task priority"
-                    className="sm:col-span-2 rounded-xl border border-white/10 bg-[#0B0D14] px-2.5 py-2 text-xs text-white/90 focus:outline-none"
+                    className="sm:col-span-2 rounded-xl border border-white/10 bg-[var(--panel-deep)] px-2.5 py-2 text-xs text-white/90 focus:outline-none"
                   >
                     <option value="High">High</option>
                     <option value="Medium">Medium</option>

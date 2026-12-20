@@ -438,7 +438,7 @@ export function PlayableLibraryHall({
 
   if (loading || !profile) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060913] text-sm text-zinc-300">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--panel-deep)] text-sm text-zinc-300">
         Loading 3D Engineering Campus...
       </div>
     );
@@ -800,7 +800,7 @@ export function PlayableLibraryHall({
 
   return (
     <div
-      className="relative h-screen w-screen overflow-hidden bg-[#060913] text-white"
+      className="relative h-screen w-screen overflow-hidden bg-[var(--panel-deep)] text-white"
     >
       {/* Full-Viewport 3D Library World */}
       <LibraryWorld
@@ -915,7 +915,7 @@ export function PlayableLibraryHall({
             </div>
 
             {/* Top-Center: Room Name & Invite Code Pill */}
-            <div className="pointer-events-auto hidden items-center gap-2.5 rounded-2xl border border-white/14 bg-[#0E1016]/84 px-3.5 py-1.5 backdrop-blur-md shadow-xl md:flex">
+            <div className="pointer-events-auto hidden items-center gap-2.5 rounded-2xl border border-white/14 bg-[var(--panel-deep)]/84 px-3.5 py-1.5 backdrop-blur-md shadow-xl md:flex">
               <span className="text-xs font-semibold text-white">{roomTitle}</span>
               <button
                 type="button"
@@ -966,7 +966,7 @@ export function PlayableLibraryHall({
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'syllabus'
                     ? 'border-[#C8A464]/50 bg-white/15 text-white'
-                    : 'border-white/14 bg-[#0E1016]/84 text-white/85 hover:text-white'
+                    : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/85 hover:text-white'
                 }`}
               >
                 <BookMarked className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -982,7 +982,7 @@ export function PlayableLibraryHall({
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   activeDrawer === 'sgpa'
                     ? 'border-[#C8A464]/50 bg-white/15 text-white'
-                    : 'border-white/14 bg-[#0E1016]/84 text-white/85 hover:text-white'
+                    : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/85 hover:text-white'
                 }`}
               >
                 <Calculator className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -992,7 +992,7 @@ export function PlayableLibraryHall({
               {!isCommonHall && (
                 <Link
                   href="/common-room"
-                  className="hidden rounded-xl border border-white/14 bg-[#0E1016]/84 px-2.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md hover:text-white md:inline-flex"
+                  className="hidden rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md hover:text-white md:inline-flex"
                 >
                   Common Room
                 </Link>
@@ -1007,7 +1007,7 @@ export function PlayableLibraryHall({
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition ${
                   isModerator
                     ? 'border-[#C8A464]/45 bg-[#C8A464]/20 text-[#E5C98E]'
-                    : 'border-white/14 bg-[#0E1016]/84 text-white/80 hover:text-white'
+                    : 'border-white/14 bg-[var(--panel-deep)]/84 text-white/80 hover:text-white'
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -1030,7 +1030,7 @@ export function PlayableLibraryHall({
                     return next;
                   });
                 }}
-                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[#0E1016]/84 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:inline-flex"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -1062,7 +1062,7 @@ export function PlayableLibraryHall({
                   setSfxMuted(next);
                   sfx.setMuted(next);
                 }}
-                className="rounded-xl border border-white/14 bg-[#0E1016]/84 p-1.5 text-white/80 backdrop-blur-md hover:text-white"
+                className="rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 p-1.5 text-white/80 backdrop-blur-md hover:text-white"
               >
                 {sfxMuted ? (
                   <VolumeX className="h-4 w-4 text-rose-400" strokeWidth={1.6} />
@@ -1075,7 +1075,7 @@ export function PlayableLibraryHall({
                 href="/dashboard"
                 data-testid="open-sgpa-dashboard-link"
                 title="Open SGPA Dashboard & 2026 Planner"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[#0E1016]/84 px-2.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-xs font-medium text-white/85 backdrop-blur-md hover:text-white"
               >
                 <LayoutDashboard className="h-3.5 w-3.5" strokeWidth={1.6} />
                 <span className="hidden 2xl:inline">SGPA Dashboard</span>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="dark min-h-screen text-[#F4F5F7] selection:bg-amber-500/30 selection:text-amber-100">
+    <div className="min-h-screen text-white selection:bg-amber-500/30">
       <ThemeProvider>
         <CommandPalette />
         {children}

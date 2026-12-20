@@ -66,7 +66,7 @@ export function ShelfBookPickerModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-3xl rounded-2xl border border-[#C8A464]/30 bg-[#0E1016]/96 text-[#F5EFE6] shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl rounded-2xl border border-[#C8A464]/30 bg-[var(--panel-deep)]/96 text-[#F5EFE6] shadow-2xl overflow-hidden"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#141720]">
           <div>
@@ -465,7 +465,7 @@ export function BookReaderModal({
     >
       <div className="w-full max-w-6xl flex flex-col gap-2.5">
         {/* Top Metadata & Official OPAC Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/14 bg-[#0E1016]/94 text-[#F5EFE6]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/94 text-[#F5EFE6]">
           <div className="flex items-center gap-3 min-w-0">
             <span
               className="w-3 h-7 rounded-sm border border-[#C8A464]/50 shrink-0"
@@ -575,7 +575,7 @@ export function BookReaderModal({
                 animate={{ width: 240, opacity: 1 }}
                 exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="shrink-0 overflow-hidden rounded-2xl border border-white/14 bg-[#0E1016]/96 p-3 flex flex-col justify-between"
+                className="shrink-0 overflow-hidden rounded-2xl border border-white/14 bg-[var(--panel-deep)]/96 p-3 flex flex-col justify-between"
                 data-testid="book-toc-sidebar"
               >
                 <div className="overflow-y-auto space-y-1.5 pr-1 max-h-[400px]">
@@ -613,7 +613,7 @@ export function BookReaderModal({
             aria-label="Previous spread edge button"
             disabled={!canGoPrev || isFlipping}
             onClick={() => handleTurnSpread('prev')}
-            className="hidden lg:flex w-11 shrink-0 items-center justify-center rounded-xl border border-white/14 bg-[#0E1016]/90 text-white/75 hover:bg-[#1B202C] hover:text-white disabled:opacity-25 transition"
+            className="hidden lg:flex w-11 shrink-0 items-center justify-center rounded-xl border border-white/14 bg-[var(--panel-deep)]/90 text-white/75 hover:bg-[#1B202C] hover:text-white disabled:opacity-25 transition"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -852,14 +852,14 @@ export function BookReaderModal({
             aria-label="Next spread edge button"
             disabled={!canGoNext || isFlipping}
             onClick={() => handleTurnSpread('next')}
-            className="hidden lg:flex w-11 shrink-0 items-center justify-center rounded-xl border border-white/14 bg-[#0E1016]/90 text-white/75 hover:bg-[#1B202C] hover:text-white disabled:opacity-25 transition"
+            className="hidden lg:flex w-11 shrink-0 items-center justify-center rounded-xl border border-white/14 bg-[var(--panel-deep)]/90 text-white/75 hover:bg-[#1B202C] hover:text-white disabled:opacity-25 transition"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
         </div>
 
         {/* Bottom Scrubber Slider + Go-To-Page Jump + Desk/Shelf Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/14 bg-[#0E1016]/94 text-[#F5EFE6]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/94 text-[#F5EFE6]">
           <div className="flex items-center gap-2">
             <button
               type="button"

@@ -30,6 +30,8 @@ export interface ThemeSpec {
   accentTextOnPrimary: string;
   ringFocus: string;
   ringBreak: string;
+  /** Light themes flip the app's white-on-dark utilities to ink-on-paper. */
+  isLight?: boolean;
   dialStyle: DialStyle;
   spring: { stiffness: number; damping: number };
   previewGradient: string;
@@ -46,9 +48,35 @@ export interface ThemeSpec {
 
 export const THEME_CATALOG: ThemeSpec[] = [
   {
+    id: 'campus-paper',
+    name: 'Campus Paper',
+    subtitle: 'Warm paper, ink and one orange spark, as in the film',
+    tag: 'DAY',
+    bgBase: '#F4F2F0',
+    meshPrimary: 'rgba(232, 89, 12, 0.10)',
+    meshSecondary: 'rgba(20, 20, 20, 0.04)',
+    glassBg: 'rgba(255, 255, 255, 0.86)',
+    glassBorder: 'rgba(20, 20, 20, 0.10)',
+    specularTop: 'rgba(255, 255, 255, 0.9)',
+    cardRadius: '18px',
+    cardClipPath: 'none',
+    headingItalic: false,
+    headingTracking: '-0.035em',
+    accentPrimary: '#141414',
+    accentSecondary: '#E8590C',
+    accentTextOnPrimary: '#FFFFFF',
+    ringFocus: '#E8590C',
+    ringBreak: '#17663A',
+    isLight: true,
+    dialStyle: 'swiss-minimal',
+    spring: { stiffness: 400, damping: 34 },
+    previewGradient: 'linear-gradient(135deg, #F4F2F0 0%, #EBE8E3 60%, #E8590C 100%)',
+    motif: 'campus-grid',
+  },
+  {
     id: 'imperial-prestige',
-    name: 'Imperial Prestige',
-    subtitle: 'Royal cobalt & champagne studio light',
+    name: 'Night Library',
+    subtitle: 'Deep cobalt and soft lamp light',
     tag: 'CAMPUS',
     bgBase: '#070B16',
     meshPrimary: 'rgba(37, 99, 235, 0.34)',
@@ -72,8 +100,8 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'gta-vice',
-    name: 'GTA VI · Vice',
-    subtitle: 'Miami twilight dusk, magenta & cyan haze',
+    name: 'Sunset Neon',
+    subtitle: 'Twilight magenta and cyan haze',
     tag: 'VICE',
     bgBase: '#12071A',
     meshPrimary: 'rgba(244, 63, 94, 0.42)',
@@ -97,7 +125,7 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'blue-lock',
-    name: 'Blue Lock · Pitch',
+    name: 'Striker Blue',
     subtitle: 'Carbon arena & electric cobalt spotlights',
     tag: 'PITCH',
     bgBase: '#040916',
@@ -123,7 +151,7 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'naruto-sage',
-    name: 'Naruto · Ember',
+    name: 'Ember Night',
     subtitle: 'Sumi-ink charcoal & drifting amber embers',
     tag: 'EMBER',
     bgBase: '#110A06',
@@ -148,7 +176,7 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'football-ucl',
-    name: 'Football · Night Match',
+    name: 'Night Match',
     subtitle: 'Midnight stadium haze & turf emerald',
     tag: 'MATCH',
     bgBase: '#05100C',
@@ -173,7 +201,7 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'cricket-arena',
-    name: 'Cricket · Floodlights',
+    name: 'Floodlights',
     subtitle: 'Night-sky navy, stadium cones & gold',
     tag: 'LIGHTS',
     bgBase: '#060C1C',
@@ -198,7 +226,7 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'cyber-tokyo',
-    name: 'Cyber Tokyo · Rain',
+    name: 'Rain City',
     subtitle: 'Wet-asphalt indigo & rain-blurred bokeh',
     tag: 'RAIN',
     bgBase: '#090718',
@@ -223,8 +251,8 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
   {
     id: 'zen-monochrome',
-    name: 'Zen · Monochrome',
-    subtitle: 'Leica-inspired obsidian & alabaster',
+    name: 'Monochrome',
+    subtitle: 'Obsidian and alabaster',
     tag: 'ZEN',
     bgBase: '#08080A',
     meshPrimary: 'rgba(255, 255, 255, 0.10)',

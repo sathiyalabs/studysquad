@@ -22,6 +22,26 @@ export interface Library3DTheme {
 }
 
 export const LIBRARY_3D_THEMES: Record<ThemeId, Library3DTheme> = {
+  'campus-paper': {
+    id: 'campus-paper',
+    skyTop: '#CFE3F2',
+    skyBottom: '#F6E7D2',
+    fogColor: '#EDE4D8',
+    fogDensity: 0.006,
+    ambientColor: '#FFF4E4',
+    ambientIntensity: 0.78,
+    sunColor: '#FFEAD2',
+    sunIntensity: 1.3,
+    lampColor: '#FFCC88',
+    lampIntensity: 0.4,
+    windowGlow: '#F5EAD7',
+    floorTint: '#DED5C7',
+    wallTint: '#EAE2D5',
+    accentHex: '#E8590C',
+    particleColor: '#F3E7D3',
+    particleMode: 'dust',
+    showHexGrid: false,
+  },
   'imperial-prestige': {
     id: 'imperial-prestige',
     skyTop: '#24201B',

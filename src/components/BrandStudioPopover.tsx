@@ -60,7 +60,7 @@ export function BrandStudioButton() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open Theme and Brand Studio"
         data-testid="brand-studio-btn"
-        className="group flex items-center gap-2.5 rounded-2xl border border-white/14 bg-[#0E1016]/85 px-3 py-1.5 text-left shadow-xl backdrop-blur-md transition hover:border-white/30 hover:bg-[#141720]/90"
+        className="group flex items-center gap-2.5 rounded-2xl border border-white/14 bg-[var(--panel-deep)]/85 px-3 py-1.5 text-left shadow-xl backdrop-blur-md transition hover:border-white/30 hover:bg-[#141720]/90"
       >
         <div
           className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 transition"
@@ -125,7 +125,7 @@ export function BrandStudioButton() {
                       Theme &amp; Brand Studio
                     </h3>
                     <p className="text-[11px] text-zinc-400">
-                      8 flagship themes + custom institution logo
+                      {THEME_CATALOG.length} themes and your own logo
                     </p>
                   </div>
                 </div>

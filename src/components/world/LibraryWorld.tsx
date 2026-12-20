@@ -3604,7 +3604,7 @@ export function LibraryWorld({
 
       {/* Outdoor Campus Landmark & Driving Status Indicator */}
       {!previewOnly && (isOutdoorZone || activeVehicle) && (
-        <div className="pointer-events-none fixed top-20 left-1/2 z-20 -translate-x-1/2 flex items-center gap-2 rounded-full border border-white/15 bg-[#0C0E13]/85 px-4 py-1.5 text-xs font-medium text-[#FAF5EE] shadow-xl backdrop-blur-md">
+        <div className="pointer-events-none fixed top-20 left-1/2 z-20 -translate-x-1/2 flex items-center gap-2 rounded-full border border-white/15 bg-[var(--panel-deep)]/85 px-4 py-1.5 text-xs font-medium text-[#FAF5EE] shadow-xl backdrop-blur-md">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span>{activeVehicle ? `Driving · ${activeVehicle.name} · WASD Steer · Space Brake · [E] Exit` : campusLandmarkName}</span>
         </div>
@@ -3618,7 +3618,7 @@ export function LibraryWorld({
               type="button"
               data-testid="vehicle-exit-btn"
               onClick={() => attemptInteractE(null)}
-              className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#0C0E13]/90 px-4 py-2.5 text-xs font-semibold text-amber-100 shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
+              className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[var(--panel-deep)]/90 px-4 py-2.5 text-xs font-semibold text-amber-100 shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
             >
               <kbd className="rounded-md border border-white/30 bg-white/15 px-1.5 py-0.5 font-mono text-[11px]">
                 E
@@ -3631,7 +3631,7 @@ export function LibraryWorld({
               type="button"
               data-testid="vehicle-interact-btn"
               onClick={() => attemptInteractE(null)}
-              className="flex items-center gap-2 rounded-2xl border border-[#D4AF6E]/50 bg-[#0C0E13]/90 px-4 py-2.5 text-xs font-semibold text-[#FAF5EE] shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
+              className="flex items-center gap-2 rounded-2xl border border-[#D4AF6E]/50 bg-[var(--panel-deep)]/90 px-4 py-2.5 text-xs font-semibold text-[#FAF5EE] shadow-2xl backdrop-blur-xl transition hover:scale-[1.02]"
             >
               <kbd className="rounded-md border border-white/30 bg-white/15 px-1.5 py-0.5 font-mono text-[11px]">
                 E

@@ -85,7 +85,7 @@ export function SyllabusTracker({
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value)}
             aria-label="Foreign language elective filter"
-            className="rounded-xl border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none"
+            className="rounded-xl border border-white/10 bg-[var(--panel-deep)] px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none"
           >
             <option value="ALL">All 4 Languages</option>
             <option value="26LCA1003J">French (26LCA1003J)</option>
@@ -114,7 +114,7 @@ export function SyllabusTracker({
             value={newSubjectName}
             onChange={(e) => setNewSubjectName(e.target.value)}
             placeholder="e.g., 26PYB1001J · Semiconductor Physics"
-            className="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[#0B0D12] px-3 py-2 text-xs text-white focus:border-amber-500/50 focus:outline-none"
+            className="min-w-[200px] flex-1 rounded-xl border border-white/10 bg-[var(--panel-deep)] px-3 py-2 text-xs text-white focus:border-amber-500/50 focus:outline-none"
           />
           <div className="flex items-center gap-1.5">
             {ACCENT_PALETTE.map((color) => (
@@ -233,7 +233,7 @@ export function SyllabusTracker({
                           <option
                             key={opt}
                             value={opt}
-                            className="bg-[#0B0D12] text-zinc-200"
+                            className="bg-[var(--panel-deep)] text-zinc-200"
                           >
                             {opt}
                           </option>
@@ -253,7 +253,7 @@ export function SyllabusTracker({
                       value={newChapterTitle}
                       onChange={(e) => setNewChapterTitle(e.target.value)}
                       placeholder="Add unit / chapter..."
-                      className="flex-1 rounded-lg border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-amber-500/40 focus:outline-none"
+                      className="flex-1 rounded-lg border border-white/10 bg-[var(--panel-deep)] px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-amber-500/40 focus:outline-none"
                     />
                     <button
                       type="submit"

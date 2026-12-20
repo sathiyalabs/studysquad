@@ -9,6 +9,7 @@ export type UserRole = 'student' | 'moderator' | 'admin';
 export type AccountStatus = 'active' | 'disqualified';
 
 export type ThemeId =
+  | 'campus-paper'
   | 'imperial-prestige'
   | 'gta-vice'
   | 'blue-lock'

@@ -228,7 +228,7 @@ export function AppShell({
                 className="mt-2 w-full rounded-xl border border-white/10 bg-black/35 px-2.5 py-2 text-xs text-white/90 focus:border-white/25 focus:outline-none"
               >
                 {FOREIGN_LANGUAGE_OPTIONS.map((lang) => (
-                  <option key={lang.code} value={lang.code} className="bg-[#0B0D14]">
+                  <option key={lang.code} value={lang.code} className="bg-[var(--panel-deep)]">
                     {lang.name.replace('Foreign Language — ', '')} ({lang.code})
                   </option>
                 ))}
@@ -302,7 +302,7 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: -260 }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="relative z-10 h-full w-[260px] border-r border-white/10 bg-[#080B12]"
+              className="relative z-10 h-full w-[260px] border-r border-white/10 bg-[var(--panel-deep)]"
             >
               <button
                 type="button"

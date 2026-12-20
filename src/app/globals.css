@@ -330,3 +330,51 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── App surface ─────────────────────────────────────────────────────────
+   The app's components were written white-on-dark. The default Campus Paper
+   theme flips those utilities to ink-on-paper by remapping Tailwind's colour
+   variables while the app is mounted; dark themes leave them untouched. */
+:root {
+  --panel-deep: #0e1016;
+}
+html[data-surface='paper'] {
+  color-scheme: light;
+  --panel-deep: #ffffff;
+  --color-white: #141414;
+  --color-black: #fbfaf8;
+  --color-zinc-50: #18181b;
+  --color-zinc-100: #18181b;
+  --color-zinc-200: #27272a;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-400: #52525b;
+  --color-zinc-500: #5b5853;
+  --color-zinc-950: #ffffff;
+  --color-amber-50: #fdeadf;
+  --color-amber-100: #7c2d05;
+  --color-amber-200: #8f3406;
+  --color-amber-300: #a13b07;
+  --color-amber-400: #b03f07;
+  --color-amber-500: #e8590c;
+  --color-emerald-200: #14532d;
+  --color-emerald-300: #166534;
+  --color-emerald-400: #17663a;
+  --color-rose-200: #881337;
+  --color-rose-300: #9f1239;
+  --color-rose-400: #be123c;
+  --color-sky-200: #0c4a6e;
+  --color-sky-400: #075985;
+  --color-indigo-300: #3730a3;
+  --color-stone-400: #57534e;
+}
+html[data-surface='paper'] body {
+  color: var(--color-ink);
+}
+html[data-surface='paper'] .motif-campus-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 20, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 20, 0.045) 1px, transparent 1px);
+}
+html[data-surface='paper'] .glass-panel {
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.05), 0 12px 32px -16px rgba(20, 20, 20, 0.18);
+}

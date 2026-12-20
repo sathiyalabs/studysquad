@@ -10,13 +10,16 @@ import {
 import { calculateProjectedSgpa, DEFAULT_SGPA_COURSES } from '@/lib/sgpa-logic';
 
 describe('8-Theme Engine, 2026 Syllabus, SGPA Predictor, AI Moderation & Common Room', () => {
-  it('defines 8 distinct flagship themes with valid specs', () => {
-    expect(THEME_CATALOG).toHaveLength(8);
+  it('defines distinct themes with original names, led by the light Campus Paper default', () => {
+    expect(THEME_CATALOG).toHaveLength(9);
     const ids = new Set(THEME_CATALOG.map((t) => t.id));
-    expect(ids.size).toBe(8);
-    expect(getThemeSpec('gta-vice').name).toContain('GTA VI');
-    expect(getThemeSpec('blue-lock').name).toContain('Blue Lock');
-    expect(getThemeSpec('naruto-sage').name).toContain('Naruto');
+    expect(ids.size).toBe(9);
+    expect(THEME_CATALOG[0].id).toBe('campus-paper');
+    expect(getThemeSpec('campus-paper').isLight).toBe(true);
+    // Theme names are original; they don't borrow game, anime or league brands.
+    for (const t of THEME_CATALOG) {
+      expect(t.name).not.toMatch(/GTA|Blue Lock|Naruto|UCL|Champions/i);
+    }
   });
 
   it('ships exact 2026 Engineering core + 26LCA languages syllabus (zero Workshop, zero 26CYB1001J)', () => {

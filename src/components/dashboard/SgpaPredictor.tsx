@@ -117,7 +117,7 @@ export function SgpaPredictor() {
               if (e.target.value) applyPreset(e.target.value);
               e.target.value = '';
             }}
-            className="mt-1 w-full rounded-xl border border-white/12 bg-[#0B0D12] px-3 py-2 text-sm text-white focus:outline-none lg:max-w-md"
+            className="mt-1 w-full rounded-xl border border-white/12 bg-[var(--panel-deep)] px-3 py-2 text-sm text-white focus:outline-none lg:max-w-md"
           >
             <option value="">Choose a list…</option>
             {SGPA_PRESETS.map((p) => (

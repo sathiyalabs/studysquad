@@ -50,6 +50,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme.id;
+    root.dataset.surface = theme.isLight ? 'paper' : 'night';
     root.style.setProperty('--bg-base', theme.bgBase);
     root.style.setProperty('--bg-mesh-1', theme.meshPrimary);
     root.style.setProperty('--bg-mesh-2', theme.meshSecondary);
@@ -66,6 +67,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty('--ring-focus', theme.ringFocus);
     root.style.setProperty('--ring-break', theme.ringBreak);
   }, [theme]);
+
+  useEffect(() => {
+    // The public site has its own palette; drop the app surface when leaving the app.
+    return () => {
+      const root = document.documentElement;
+      delete root.dataset.surface;
+      delete root.dataset.theme;
+      root.style.removeProperty('--bg-base');
+      root.style.removeProperty('--glass-bg');
+      root.style.removeProperty('--glass-border');
+    };
+  }, []);
 
   function setThemeId(id: ThemeId) {
     setThemeIdState(id);

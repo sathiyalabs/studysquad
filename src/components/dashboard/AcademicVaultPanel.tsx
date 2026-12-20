@@ -118,7 +118,7 @@ export function AcademicVaultPanel({
             value={selectedCode}
             onChange={(e) => setSelectedCode(e.target.value)}
             aria-label="Vault course code"
-            className="flex-1 min-w-[140px] rounded-xl border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200"
+            className="flex-1 min-w-[140px] rounded-xl border border-white/10 bg-[var(--panel-deep)] px-2.5 py-1.5 text-xs text-zinc-200"
           >
             {DEFAULT_SEM1_SUBJECTS.map((s) => (
               <option key={s.code} value={s.code}>
@@ -130,7 +130,7 @@ export function AcademicVaultPanel({
             value={selectedUnit}
             onChange={(e) => setSelectedUnit(Number(e.target.value))}
             aria-label="Vault unit number"
-            className="rounded-xl border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200"
+            className="rounded-xl border border-white/10 bg-[var(--panel-deep)] px-2.5 py-1.5 text-xs text-zinc-200"
           >
             {[1, 2, 3, 4, 5].map((u) => (
               <option key={u} value={u}>
