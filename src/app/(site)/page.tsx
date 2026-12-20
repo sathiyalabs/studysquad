@@ -5,7 +5,7 @@ import { SITE } from '@/config/site.config';
 import { INSTITUTIONS } from '@/config/institutions';
 import { LIBRARY_RESOURCES, getResourceById } from '@/config/library-catalog';
 import { ResourceCard } from '@/components/library/ResourceCard';
-import libraryShot from '../../../public/media/film-library.webp';
+import libraryShot from '../../../public/media/library-hall.webp';
 import seatedShot from '../../../public/media/film-seated.webp';
 import overviewShot from '../../../public/media/app-overview.webp';
 import sgpaShot from '../../../public/media/app-grades.webp';
@@ -141,7 +141,7 @@ export default function HomePage() {
             <div className="overflow-hidden rounded-[22px] border border-line bg-ink shadow-[0_30px_80px_rgba(20,20,20,0.18)]">
               <Image
                 src={libraryShot}
-                alt="The StudySquad 3D library: study tables labelled with their seats and subject, seen over a student's shoulder."
+                alt="The StudySquad 3D library: a student stands on a round woven rug, with labelled study tables, tall bookcases and evening light from the windows behind."
                 priority
                 placeholder="blur"
                 sizes="(min-width: 1024px) 560px, 100vw"
