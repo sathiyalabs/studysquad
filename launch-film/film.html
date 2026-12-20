@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>StudySquad launch film</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url(assets/fonts/inter-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Inter'; src: url(assets/fonts/inter-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url(assets/fonts/inter-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'GeistMono'; src: url(assets/fonts/GeistMono-Medium.woff2) format('woff2'); font-weight: 500; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f4f2f0; }
+  .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #bgL { background: #f4f2f0; }
+  #bgL .grid, #bgD .grid { position: absolute; inset: 0; }
+  #bgL .grid { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M0 0.5H120M0.5 0V120' stroke='black' stroke-opacity='0.045' stroke-dasharray='5 5' fill='none'/></svg>"); }
+  #bgL .vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.055) 100%); }
+  #bgD { background: #0a0a0a; }
+  #bgD .grid { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M0 0.5H120M0.5 0V120' stroke='white' stroke-opacity='0.06' stroke-dasharray='5 5' fill='none'/></svg>"); }
+  #bgD .lift { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 55%); }
+  #cam { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  .grp { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; }
+  .scr { position: absolute; overflow: hidden; border-radius: 14px; background: #000; }
+  .scr img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .dim { position: absolute; inset: 0; pointer-events: none; }
+  .w { display: inline-block; }
+  .tgt { position: absolute; pointer-events: none; }
+  #ovl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  .mono { font-family: 'GeistMono', ui-monospace, monospace; font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgL" class="layer"><div class="grid"></div><div class="vig"></div></div>
+  <div id="bgD" class="layer"><div class="grid"></div><div class="lift"></div></div>
+  <div id="cam"></div>
+  <div id="ovl"></div>
+</div>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="hblur" x="-10%" y="0" width="120%" height="100%"><feGaussianBlur stdDeviation="22 0"/></filter>
+</svg>
+<script src="lib.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/draco/**",
     "public/pdf/**",
+    // The launch film is a standalone browser script, not part of the app.
+    "launch-film/**",
   ]),
 ]);
 
