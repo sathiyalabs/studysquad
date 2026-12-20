@@ -1178,6 +1178,10 @@ export function LibraryWorld({
       new THREE.Color('#8C6B4A'), // Warm Buckram Tan
       new THREE.Color('#2E333B'), // Charcoal
       new THREE.Color('#D8CEBE'), // Ivory
+      new THREE.Color('#7A2E2A'), // Madder red
+      new THREE.Color('#A9814F'), // Ochre buckram
+      new THREE.Color('#3C4F6B'), // Slate blue
+      new THREE.Color('#B5652E'), // Rust
     ];
 
     // Perimeter Architectural Limestone Plaster Walls + Open North Window Bays + Exterior Terrace Balustrades
@@ -1509,15 +1513,19 @@ export function LibraryWorld({
             fb.shelfPlanks.push(dummy.matrix.clone());
 
             let cursorZ = sz - 1.92;
-            for (let b = 0; b < 17; b++) {
+            // Fill the whole shelf run (about 3.8 m), not just its first metre.
+            for (let b = 0; b < 64; b++) {
               const isInteractiveTier =
-                (tier === 1 || tier === 2) && b % 4 === 1 && floorBookCursor < floorBooks.length;
+                (tier === 1 || tier === 2) &&
+                b % 4 === 1 &&
+                floorBookCursor < floorBooks.length &&
+                // Only take the next borrowable book if it fits, so none is left unplaced.
+                cursorZ + 0.062 * floorBooks[floorBookCursor].thicknessScale + 0.02 <= sz + 1.88;
               if (isInteractiveTier) {
                 const book = floorBooks[floorBookCursor++];
                 const bh = 0.3 * book.heightScale;
                 const bt = 0.062 * book.thicknessScale;
                 cursorZ += bt + 0.02;
-                if (cursorZ > sz + 1.88) break;
                 dummy.position.set(sx + dir * 0.24, ty + 0.022 + bh / 2, cursorZ);
                 dummy.rotation.set(0, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
                 dummy.scale.set(bt / 0.06, bh / 0.32, 1);
@@ -1531,10 +1539,12 @@ export function LibraryWorld({
                 interactiveUvOffsets[book.index * 4 + 2] = 0.72 / 8;
                 interactiveUvOffsets[book.index * 4 + 3] = 1 / 8;
               } else {
-                const bh = 0.25 + ((b * 13 + tier * 7) % 6) * 0.028;
-                const bt = 0.045 + ((b + tier) % 3) * 0.012;
-                const lean = b === 16 ? 0.16 * dir : 0;
-                cursorZ += bt + 0.016;
+                const bh = 0.25 + ((b * 13 + tier * 7 + Math.abs(Math.round(sz)) * 3) % 6) * 0.028;
+                const bt = 0.032 + ((b * 7 + tier * 5) % 5) * 0.009;
+                const lean = b % 23 === 22 ? 0.16 * dir : 0;
+                // An occasional gap, as on any shelf that people actually borrow from.
+                if ((b * 11 + tier * 17 + Math.round(sz)) % 29 === 0) cursorZ += 0.09;
+                cursorZ += bt + (lean ? 0.06 : 0.004);
                 if (cursorZ > sz + 1.9) break;
                 dummy.position.set(sx + dir * 0.24, ty + 0.022 + bh / 2, cursorZ);
                 dummy.rotation.set(lean, 0, 0);
@@ -1542,7 +1552,7 @@ export function LibraryWorld({
                 dummy.updateMatrix();
                 fb.decorBooks.push({
                   matrix: dummy.matrix.clone(),
-                  color: decorBookPalette[(b * 3 + tier + fSpec.index) % decorBookPalette.length],
+                  color: decorBookPalette[(b * 7 + tier * 3 + fSpec.index + (b >> 2)) % decorBookPalette.length],
                 });
               }
             }
@@ -1850,6 +1860,10 @@ export function LibraryWorld({
           '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv = uv * aBookUv.zw + aBookUv.xy;\n#endif'
         );
     };
+    // Any book that found no shelf slot is hidden rather than left at the origin.
+    for (let i = 0; i < interactiveBookMatrices.length; i++) {
+      if (!interactiveBookMatrices[i]) interactiveBookMatrices[i] = new THREE.Matrix4().makeScale(0, 0, 0);
+    }
     interactiveBookBaseMatricesRef.current = interactiveBookMatrices;
     const interactiveInst = addInstancedTo(
       scene,
