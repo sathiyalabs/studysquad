@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 );
 
 -- ----------------------------------------------------------------------------
--- 2. SUBJECTS (Sem 1 Syllabus)
+-- 2. SUBJECTS
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.subjects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -136,10 +136,9 @@ ALTER TABLE public.study_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rooms ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.room_members ENABLE ROW LEVEL SECURITY;
 
--- Profiles: users can view profiles of squadmates or themselves; update only own
+-- Profiles: each student reads and updates only their own row (see section 9 for the
+-- name-card view other students can read).
 DROP POLICY IF EXISTS "Profiles viewable by authenticated users" ON public.profiles;
-CREATE POLICY "Profiles viewable by authenticated users"
-  ON public.profiles FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
@@ -216,23 +215,16 @@ CREATE POLICY "Self or host can remove room member"
 -- MANDATORY POSTGRESQL TRIGGERS
 -- ============================================================================
 
--- 1. Auto-create profile & default Sem 1 syllabus on auth.users insert
+-- 1. Auto-create the profile on auth.users insert
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
-DECLARE
-  subj_pps UUID;
-  subj_math UUID;
-  subj_chem UUID;
-  subj_bio UUID;
-  subj_fr UUID;
-  subj_de UUID;
-  subj_jp UUID;
-  subj_zh UUID;
 BEGIN
+  -- Only the profile is created. Students add their own subjects and exam dates:
+  -- StudySquad is for any college, so no one college's syllabus or invented dates are seeded.
   INSERT INTO public.profiles (id, email, full_name, avatar_url)
   VALUES (
     NEW.id,
@@ -241,80 +233,6 @@ BEGIN
     NEW.raw_user_meta_data->>'avatar_url'
   )
   ON CONFLICT (id) DO NOTHING;
-
-  -- Seed semester-one course metadata.
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26CSE1002J · Programming for Problem Solving', '#F59E0B', (CURRENT_DATE + INTERVAL '9 days')::date) RETURNING id INTO subj_pps;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_pps, NEW.id, 1, 'Data Types, Operator Precedence & Decision-Making (if-else, switch)'),
-    (subj_pps, NEW.id, 2, 'Functions, Pass-by-Value/Ref, Pointers & Recursion'),
-    (subj_pps, NEW.id, 3, '1-D Arrays, Strings, String Functions & Loops (Linear Search)'),
-    (subj_pps, NEW.id, 4, 'Nested Loops, 2-D Matrices, Bubble Sort, Binary Search & Iteration'),
-    (subj_pps, NEW.id, 5, 'Structures, Dynamic Memory (malloc/calloc/realloc/free) & File Handling');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26MAB1001T · Calculus and Linear Algebra', '#34D399', (CURRENT_DATE + INTERVAL '12 days')::date) RETURNING id INTO subj_math;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_math, NEW.id, 1, 'Vector Space and Matrices'),
-    (subj_math, NEW.id, 2, 'Ordinary Differential Equations'),
-    (subj_math, NEW.id, 3, 'Differential Calculus and Applications'),
-    (subj_math, NEW.id, 4, 'Functions of Several Variables'),
-    (subj_math, NEW.id, 5, 'Sequence and Series');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26CYB1002J · Chemistry for Computer Science', '#60A5FA', (CURRENT_DATE + INTERVAL '15 days')::date) RETURNING id INTO subj_chem;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_chem, NEW.id, 1, 'Quantum Chemistry'),
-    (subj_chem, NEW.id, 2, 'Periodic Properties and Cheminformatics'),
-    (subj_chem, NEW.id, 3, 'Thermodynamics and Electrochemistry'),
-    (subj_chem, NEW.id, 4, 'Materials Chemistry'),
-    (subj_chem, NEW.id, 5, 'Spectroscopic Analysis');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26BTB1001T · Introduction to Computational Biology', '#A78BFA', (CURRENT_DATE + INTERVAL '18 days')::date) RETURNING id INTO subj_bio;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_bio, NEW.id, 1, 'Cell Basics and Computing Analogies'),
-    (subj_bio, NEW.id, 2, 'Biomolecules as Data Structures'),
-    (subj_bio, NEW.id, 3, 'Protein Structures and Prediction Algorithms'),
-    (subj_bio, NEW.id, 4, 'AI/ML Foundations in Biology'),
-    (subj_bio, NEW.id, 5, 'Deep Learning, Healthcare and Ethics');
-
-  -- Foreign Language Electives (2-0-2-3 · 3 Credits each)
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26LCA1003J · Foreign Language — French', '#EC4899', (CURRENT_DATE + INTERVAL '20 days')::date) RETURNING id INTO subj_fr;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_fr, NEW.id, 1, 'Phonetics, Greetings & Self-Introduction'),
-    (subj_fr, NEW.id, 2, 'Core Grammar, Articles & Present Tense Verbs'),
-    (subj_fr, NEW.id, 3, 'Daily Conversations & Campus Dialogues'),
-    (subj_fr, NEW.id, 4, 'Reading Comprehension & Short Essays'),
-    (subj_fr, NEW.id, 5, 'Listening, Oral & End-Sem Exam Prep');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26LCA1004J · Foreign Language — German', '#FBBF24', (CURRENT_DATE + INTERVAL '20 days')::date) RETURNING id INTO subj_de;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_de, NEW.id, 1, 'Pronunciation, Greetings & Numbers'),
-    (subj_de, NEW.id, 2, 'Articles, Cases (Nominative/Accusative) & Verbs'),
-    (subj_de, NEW.id, 3, 'Everyday Dialogues & Sentence Structure'),
-    (subj_de, NEW.id, 4, 'Text Comprehension & Translation'),
-    (subj_de, NEW.id, 5, 'Exam Composition & Oral Practice');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26LCA1005J · Foreign Language — Japanese', '#F43F5E', (CURRENT_DATE + INTERVAL '20 days')::date) RETURNING id INTO subj_jp;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_jp, NEW.id, 1, 'Hiragana, Katakana & Basic Greetings'),
-    (subj_jp, NEW.id, 2, 'Essential Particles (wa, ga, o, ni) & Patterns'),
-    (subj_jp, NEW.id, 3, 'Kanji Foundations & Daily Vocabulary'),
-    (subj_jp, NEW.id, 4, 'Conversational Listening & JLPT N5 Drills'),
-    (subj_jp, NEW.id, 5, 'Reading Comprehension & Oral Mastery');
-
-  INSERT INTO public.subjects (user_id, name, color_accent, target_exam_date)
-  VALUES (NEW.id, '26LCA1002J · Foreign Language — Chinese', '#22D3EE', (CURRENT_DATE + INTERVAL '20 days')::date) RETURNING id INTO subj_zh;
-  INSERT INTO public.chapters (subject_id, user_id, unit_number, title) VALUES
-    (subj_zh, NEW.id, 1, 'Pinyin, Four Tones & Basic Greetings'),
-    (subj_zh, NEW.id, 2, 'Core Hanzi Characters & Stroke Radicals'),
-    (subj_zh, NEW.id, 3, 'Sentence Grammar & Measure Words'),
-    (subj_zh, NEW.id, 4, 'Practical Conversations & Time/Dates'),
-    (subj_zh, NEW.id, 5, 'Reading Comprehension & HSK-1 Prep');
 
   RETURN NEW;
 END;
@@ -478,8 +396,6 @@ CREATE POLICY "Bookings readable by authenticated"
   ON public.campus_bookings FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Authenticated can create or update bookings" ON public.campus_bookings;
-CREATE POLICY "Authenticated can create or update bookings"
-  ON public.campus_bookings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Common messages readable by authenticated" ON public.common_messages;
 CREATE POLICY "Common messages readable by authenticated"
@@ -508,3 +424,42 @@ CREATE POLICY "Moderators read incidents"
       WHERE p.id = auth.uid() AND p.role IN ('moderator', 'admin')
     )
   );
+
+-- ============================================================================
+-- 9. PRIVACY AND PRIVILEGE HARDENING (Dec 2026)
+-- Re-runnable and non-destructive: it changes policies and grants, never data.
+-- ============================================================================
+
+-- Profiles hold email addresses, so each student reads only their own row.
+DROP POLICY IF EXISTS "Profiles viewable by authenticated users" ON public.profiles;
+DROP POLICY IF EXISTS "Users read own profile" ON public.profiles;
+CREATE POLICY "Users read own profile"
+  ON public.profiles FOR SELECT TO authenticated USING (auth.uid() = id);
+
+-- Other students see a name card only: no email, role or account status.
+CREATE OR REPLACE VIEW public.profile_cards AS
+  SELECT id, full_name, avatar_url FROM public.profiles WHERE account_status = 'active';
+REVOKE ALL ON public.profile_cards FROM anon;
+GRANT SELECT ON public.profile_cards TO authenticated;
+
+-- Students may update their own study fields, but never their role, status or email.
+REVOKE UPDATE ON public.profiles FROM authenticated, anon;
+GRANT UPDATE (full_name, avatar_url, streak_count, xp_points, total_study_minutes, last_study_date)
+  ON public.profiles TO authenticated;
+
+-- Bookings: anyone signed in can read them; only the host creates, edits or removes theirs.
+DROP POLICY IF EXISTS "Authenticated can create or update bookings" ON public.campus_bookings;
+DROP POLICY IF EXISTS "Hosts create bookings" ON public.campus_bookings;
+DROP POLICY IF EXISTS "Hosts update bookings" ON public.campus_bookings;
+DROP POLICY IF EXISTS "Hosts delete bookings" ON public.campus_bookings;
+CREATE POLICY "Hosts create bookings"
+  ON public.campus_bookings FOR INSERT TO authenticated WITH CHECK (auth.uid() = host_id);
+CREATE POLICY "Hosts update bookings"
+  ON public.campus_bookings FOR UPDATE TO authenticated USING (auth.uid() = host_id) WITH CHECK (auth.uid() = host_id);
+CREATE POLICY "Hosts delete bookings"
+  ON public.campus_bookings FOR DELETE TO authenticated USING (auth.uid() = host_id);
+
+CREATE INDEX IF NOT EXISTS idx_common_messages_channel_created ON public.common_messages(channel, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_campus_bookings_host ON public.campus_bookings(host_id);
+CREATE INDEX IF NOT EXISTS idx_moderation_incidents_user ON public.moderation_incidents(user_id, created_at DESC);
+

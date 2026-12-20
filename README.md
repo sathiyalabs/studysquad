@@ -39,7 +39,7 @@ Copy `.env.example` to `.env.local` to configure email codes, Supabase, Google s
 - **Google sign-in:** follow [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md). Until it’s set up the
   button explains that it isn’t switched on, and email codes keep working.
 - **Supabase (optional):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Run
-  `supabase/schema.sql` once. Without Supabase everything is saved in the browser.
+  `supabase/schema.sql` once. It's safe to run again: it only creates what's missing and updates policies, never data. Each student can read only their own profile row; others see a name card through the `profile_cards` view. Without Supabase everything is saved in the browser.
 - **Launch film:** served from `public/media/`. Set `NEXT_PUBLIC_LAUNCH_FILM_URL` to serve it from a CDN.
 
 ## Adding books, notes and colleges
