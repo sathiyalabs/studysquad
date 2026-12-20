@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { createDadoPanellingGeo } from '@/lib/three/dado-panelling';
+import { createPierBookcase } from '@/lib/three/pier-bookcases';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   buildOutdoorCampusGroup,
@@ -921,6 +922,11 @@ export function LibraryWorld({
     });
     configurePackedRoughnessAlpha(walnutDadoMat);
     const dadoGeo = createDadoPanellingGeo(29.3, 0.62, [{ from: -2.05, to: 2.05 }]);
+    // Four bookcase variants (different book runs) for the piers between the north windows.
+    const pierXs = [-7.8, -2.6, 2.6, 7.8];
+    const pierBookcases = pierXs.map((_, i) => createPierBookcase(1.72, 3.3, 0.34, i + 1));
+    const pierBookMat = new THREE.MeshStandardMaterial({ roughness: 0.74, metalness: 0.0 });
+    const unitBookGeo = new THREE.BoxGeometry(1, 1, 1);
     const doorWoodBrassMat = new THREE.MeshStandardMaterial({
       map: walnutPbr.map,
       vertexColors: true,
@@ -979,10 +985,10 @@ export function LibraryWorld({
     configurePackedRoughnessAlpha(rugMat);
     const medallionRugPbr = createMedallionRugPbr(maxAniso);
     const medallionRugMat = new THREE.MeshStandardMaterial({
+      // No normal map of its own: the woven detail is in the colour map, and one fewer
+      // texture keeps the hall inside its GPU memory budget.
       map: medallionRugPbr.map,
-      normalMap: medallionRugPbr.normalMap,
       roughnessMap: medallionRugPbr.roughnessMap,
-      normalScale: new THREE.Vector2(0.6, 0.6),
       roughness: 0.95,
       metalness: 0.0,
       polygonOffset: true,
@@ -2042,7 +2048,6 @@ export function LibraryWorld({
         [
           { geo: new THREE.CylinderGeometry(0.24, 0.25, FLOOR_HEIGHT, 16), matrices: fb.cols },
           { geo: createColumnCapitalLatheGeo(), matrices: fb.colCaps },
-          { geo: new THREE.BoxGeometry(29.2, 0.34, 0.42), matrices: fb.beams },
           { geo: new THREE.BoxGeometry(0.58, 3.7, 4.2), matrices: fb.shelfFrames },
           { geo: new THREE.BoxGeometry(0.52, 0.045, 4.05), matrices: fb.shelfPlanks },
           { geo: new THREE.BoxGeometry(0.1, 3.1, 0.12), matrices: fb.mullions },
@@ -2058,6 +2063,35 @@ export function LibraryWorld({
 
       addMergedBatchTo(fg, [{ geo: dadoGeo, matrices: fb.wainscot }], [], walnutDadoMat, {
         castShadow: false,
+        receiveShadow: true,
+      });
+      // Bookcases against the north piers, each filled with its own run of books.
+      {
+        const fy = FLOOR_SPECS[fIdx].y;
+        const caseMatrices: THREE.Matrix4[][] = pierXs.map(() => []);
+        const bookMs: THREE.Matrix4[] = [];
+        const bookCs: THREE.Color[] = [];
+        pierXs.forEach((px, i) => {
+          const placement = new THREE.Matrix4().makeTranslation(px, fy, GRAND_HALL_BOUNDS.minZ - 0.33);
+          caseMatrices[i].push(placement);
+          const variant = pierBookcases[(i + fIdx) % pierBookcases.length];
+          variant.bookMatrices.forEach((bm, k) => {
+            bookMs.push(placement.clone().multiply(bm));
+            bookCs.push(variant.bookColors[k]);
+          });
+          pushShadow(fIdx as FloorIndex, px, fy, GRAND_HALL_BOUNDS.minZ - 0.1, 2.0, 0.6);
+        });
+        addMergedBatchTo(
+          fg,
+          pierXs.map((_, i) => ({ geo: pierBookcases[i].frame, matrices: caseMatrices[i] })),
+          [],
+          walnutDadoMat,
+          { castShadow: false, receiveShadow: true }
+        );
+        addInstancedTo(fg, unitBookGeo, pierBookMat, bookMs, { colors: bookCs, receiveShadow: true });
+      }
+      addMergedBatchTo(fg, [{ geo: new THREE.BoxGeometry(29.2, 0.34, 0.42), matrices: fb.beams }], [], walnutDadoMat, {
+        castShadow: graphicsRef.current !== 'ultra-lite',
         receiveShadow: true,
       });
 
@@ -2083,6 +2117,7 @@ export function LibraryWorld({
     });
 
     dadoGeo.dispose();
+    pierBookcases.forEach((b) => b.frame.dispose());
 
     // Active Taken Book Placed on Seated Desk
     const deskBookMesh = new THREE.Mesh(

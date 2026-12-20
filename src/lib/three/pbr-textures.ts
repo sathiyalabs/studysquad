@@ -1120,7 +1120,6 @@ export function createMedallionRugPbr(anisotropy = 4): PbrTextureSet {
   bindWovenDesign(map, '/textures/wool/diffuse.webp', '/textures/wool/roughness.webp', 8);
   const set: PbrTextureSet = {
     map,
-    normalMap: createFlatNormalTexture('cc0-wool-nor-round', '/textures/wool/normal-gl.webp', 8, 8, anisotropy),
     roughnessMap: map,
   };
   pbrSetCache.set('medallion-rug', set);
