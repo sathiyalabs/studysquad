@@ -180,7 +180,7 @@ export function SyllabusTracker({
                       {subject.name}
                     </span>
                     {subject.assessment_split && (
-                      <span className="block truncate text-[10px] text-zinc-400">
+                      <span className="block truncate text-[12px] text-zinc-400">
                         {subject.credits ? `${subject.credits} Credits · ` : ''}
                         {subject.assessment_split}
                       </span>
@@ -215,7 +215,7 @@ export function SyllabusTracker({
                       className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2"
                     >
                       <div className="min-w-0 flex-1">
-                        <span className="mr-2 font-mono text-[11px] text-amber-400/80">
+                        <span className="mr-2 font-mono text-[12.5px] text-amber-400/80">
                           U{ch.unit_number}
                         </span>
                         <span className="text-xs text-zinc-200">{ch.title}</span>
@@ -227,7 +227,7 @@ export function SyllabusTracker({
                           onUpdateChapterStatus(ch.id, e.target.value as ChapterStatus)
                         }
                         aria-label={`Status for ${ch.title}`}
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium focus:outline-none ${
+                        className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-medium focus:outline-none ${
                           STATUS_BADGE[ch.status]
                         }`}
                       >
@@ -259,7 +259,7 @@ export function SyllabusTracker({
                     />
                     <button
                       type="submit"
-                      className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-amber-200 hover:bg-white/10"
+                      className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[12.5px] font-medium text-amber-200 hover:bg-white/10"
                     >
                       + Unit
                     </button>

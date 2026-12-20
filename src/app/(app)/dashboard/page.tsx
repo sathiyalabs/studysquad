@@ -4,7 +4,6 @@ import { recordChapterDone, recordFocus } from '@/lib/progress';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import { isSupabaseConfigured } from '@/lib/env';
 import { moderateContent } from '@/lib/ai-moderation';
 import { createClient } from '@/lib/supabase/client';
@@ -571,7 +570,7 @@ function DashboardContent() {
 
   const pageTitle =
     activeTab === 'overview'
-      ? 'Overview'
+      ? 'Your desk'
       : activeTab === 'syllabus'
         ? 'Syllabus and notes'
         : activeTab === 'sgpa'
@@ -609,8 +608,7 @@ function DashboardContent() {
                 href="/welcome?next=/dashboard"
                 className="btn-theme-primary inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
               >
-                Add my campus
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+                Add my college
               </Link>
             </div>
           )}
@@ -621,14 +619,14 @@ function DashboardContent() {
             <div className="glass-panel flex flex-col justify-between p-6 lg:col-span-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-white/50">
-                    Next Exam
+                  <p className="text-sm font-semibold text-white/70">
+                    Next exam
                   </p>
                   <p className="mt-2 font-display text-[52px] font-bold leading-none tabular-nums text-white">
                     {nextExamDays === null ? '—' : `${nextExamDays}d`}
                   </p>
                 </div>
-                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-white/75">
+                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[12.5px] text-white/75">
                   {nextExam?.target_exam_date ?? 'No date yet'}
                 </span>
               </div>
@@ -657,7 +655,6 @@ function DashboardContent() {
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
                 >
                   {nextExam?.target_exam_date ? 'Open the syllabus' : 'Set an exam date'}
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>
               </div>
             </div>
@@ -666,7 +663,7 @@ function DashboardContent() {
             <div className="glass-panel flex flex-col justify-between p-6 lg:col-span-3">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-white/50">
+                  <p className="text-sm font-semibold text-white/70">
                     Projected GPA
                   </p>
                   <div className="mt-2 flex items-baseline gap-1.5">
@@ -710,7 +707,6 @@ function DashboardContent() {
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
                 >
                   {totalCredits > 0 ? 'Update marks' : 'Add courses'}
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>
               </div>
             </div>
@@ -719,10 +715,10 @@ function DashboardContent() {
             <div className="glass-panel flex flex-col justify-between p-6 lg:col-span-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-medium uppercase tracking-widest text-white/50">
+                  <p className="text-sm font-semibold text-white/70">
                     The 3D library
                   </p>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-white/60">
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] text-white/60">
                     <AudioWaveform active={false} color="#34D399" />
                     Voice stays at your table
                   </span>
@@ -751,7 +747,7 @@ function DashboardContent() {
                     onChange={(e) => setQuickJoinCode(e.target.value.toUpperCase())}
                     placeholder="Room code"
                     aria-label="Room code"
-                    className="flex-1 rounded-xl border border-white/10 bg-black/35 px-3 py-2 font-mono text-xs uppercase text-white placeholder:text-white/40 focus:outline-none"
+                    className="flex-1 rounded-xl border border-white/10 bg-black/35 px-3 py-2 font-mono text-xs text-white placeholder:text-white/40 focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -767,7 +763,6 @@ function DashboardContent() {
                   className="btn-theme-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition"
                 >
                   Open the 3D library
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
                 </button>
               </div>
             </div>
@@ -776,7 +771,7 @@ function DashboardContent() {
           {/* ROW 2: Balanced 12-Column Equal-Height Grid (Zero Dead Space) */}
           <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
             <div className="lg:col-span-7" id="todays-focus">
-              <ErrorBoundary title="Today's Focus">
+              <ErrorBoundary title="Today’s focus">
                 <DailyPlanPanel
                   plan={dailyPlan}
                   subjects={subjects}
@@ -788,7 +783,7 @@ function DashboardContent() {
             </div>
 
             <div className="lg:col-span-5">
-              <ErrorBoundary title="Upcoming Exams">
+              <ErrorBoundary title="Upcoming exams">
                 <ExamCountdown
                   subjects={subjects}
                   selectedLanguageCode={selectedLanguageCode}
@@ -826,7 +821,7 @@ function DashboardContent() {
             <ErrorBoundary title="Notes and past papers">
               <AcademicVaultPanel />
             </ErrorBoundary>
-            <ErrorBoundary title="Upcoming Exams">
+            <ErrorBoundary title="Upcoming exams">
               <ExamCountdown
                 subjects={subjects}
                 selectedLanguageCode={selectedLanguageCode}

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { TEMPLATE_CONFIG } from '@/config/template.config';
+import { TEMPLATE_CONFIG, normalizeThemeId } from '@/config/template.config';
 import { getThemeSpec, type ThemeSpec } from '@/config/themes.config';
 import type { ThemeId } from '@/lib/types';
 import { LiveAtmosphere } from '@/components/themes/LiveAtmosphere';
@@ -36,7 +36,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
       const savedLogo = window.localStorage.getItem(LOGO_STORAGE_KEY);
       const savedLang = window.localStorage.getItem(LANG_STORAGE_KEY);
-      if (savedTheme) setThemeIdState(savedTheme);
+      if (savedTheme) setThemeIdState(normalizeThemeId(savedTheme));
       if (savedLogo) setCustomLogoState(savedLogo);
       if (savedLang) setSelectedLanguageState(savedLang);
     });
@@ -80,7 +80,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  function setThemeId(id: ThemeId) {
+  function setThemeId(next: ThemeId) {
+    const id = normalizeThemeId(next);
     setThemeIdState(id);
     setIrisBurstKey(Date.now());
     if (typeof window !== 'undefined') {

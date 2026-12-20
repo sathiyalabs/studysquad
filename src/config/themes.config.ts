@@ -49,53 +49,53 @@ export interface ThemeSpec {
 export const THEME_CATALOG: ThemeSpec[] = [
   {
     id: 'campus-paper',
-    name: 'Campus Paper',
-    subtitle: 'Warm paper, ink and one orange spark, as in the film',
+    name: 'Reading Room',
+    subtitle: 'Limewash, indigo ink and turmeric, like the hall by day',
     tag: 'DAY',
-    bgBase: '#F4F2F0',
-    meshPrimary: 'rgba(232, 89, 12, 0.10)',
-    meshSecondary: 'rgba(20, 20, 20, 0.04)',
-    glassBg: 'rgba(255, 255, 255, 0.86)',
-    glassBorder: 'rgba(20, 20, 20, 0.10)',
+    bgBase: '#F1F2F5',
+    meshPrimary: 'rgba(232, 168, 49, 0.10)',
+    meshSecondary: 'rgba(28, 39, 71, 0.05)',
+    glassBg: 'rgba(255, 255, 255, 0.94)',
+    glassBorder: 'rgba(28, 39, 71, 0.13)',
     specularTop: 'rgba(255, 255, 255, 0.9)',
-    cardRadius: '18px',
+    cardRadius: '12px',
     cardClipPath: 'none',
     headingItalic: false,
-    headingTracking: '-0.035em',
-    accentPrimary: '#141414',
-    accentSecondary: '#E8590C',
-    accentTextOnPrimary: '#FFFFFF',
-    ringFocus: '#E8590C',
-    ringBreak: '#17663A',
+    headingTracking: '-0.01em',
+    accentPrimary: '#E8A831',
+    accentSecondary: '#1C2747',
+    accentTextOnPrimary: '#121A33',
+    ringFocus: '#E8A831',
+    ringBreak: '#2D6A52',
     isLight: true,
     dialStyle: 'swiss-minimal',
-    spring: { stiffness: 400, damping: 34 },
-    previewGradient: 'linear-gradient(135deg, #F4F2F0 0%, #EBE8E3 60%, #E8590C 100%)',
+    spring: { stiffness: 380, damping: 34 },
+    previewGradient: 'linear-gradient(135deg, #F1F2F5 0%, #E6E8EE 55%, #E8A831 100%)',
     motif: 'campus-grid',
   },
   {
     id: 'imperial-prestige',
     name: 'Night Library',
-    subtitle: 'Deep cobalt and soft lamp light',
-    tag: 'CAMPUS',
-    bgBase: '#070B16',
-    meshPrimary: 'rgba(37, 99, 235, 0.34)',
-    meshSecondary: 'rgba(245, 158, 11, 0.22)',
-    glassBg: 'rgba(13, 18, 32, 0.56)',
-    glassBorder: 'rgba(147, 197, 253, 0.16)',
-    specularTop: 'rgba(255, 255, 255, 0.18)',
-    cardRadius: '18px',
+    subtitle: 'Indigo night and lamp light, for late study',
+    tag: 'NIGHT',
+    bgBase: '#121A33',
+    meshPrimary: 'rgba(232, 168, 49, 0.12)',
+    meshSecondary: 'rgba(166, 58, 44, 0.10)',
+    glassBg: 'rgba(28, 39, 71, 0.82)',
+    glassBorder: 'rgba(233, 223, 203, 0.14)',
+    specularTop: 'rgba(255, 255, 255, 0.08)',
+    cardRadius: '12px',
     cardClipPath: 'none',
     headingItalic: false,
-    headingTracking: '-0.035em',
-    accentPrimary: '#E2E8F0',
-    accentSecondary: '#3B82F6',
-    accentTextOnPrimary: '#070B16',
-    ringFocus: '#3B82F6',
-    ringBreak: '#34D399',
-    dialStyle: 'chronometer',
-    spring: { stiffness: 420, damping: 32 },
-    previewGradient: 'linear-gradient(135deg, #090D18 0%, #1E3A8A 60%, #E2E8F0 100%)',
+    headingTracking: '-0.01em',
+    accentPrimary: '#E8A831',
+    accentSecondary: '#E9DFCB',
+    accentTextOnPrimary: '#121A33',
+    ringFocus: '#E8A831',
+    ringBreak: '#5FB08C',
+    dialStyle: 'swiss-minimal',
+    spring: { stiffness: 380, damping: 34 },
+    previewGradient: 'linear-gradient(135deg, #121A33 0%, #1C2747 55%, #E8A831 100%)',
     motif: 'campus-grid',
   },
   {
@@ -276,6 +276,21 @@ export const THEME_CATALOG: ThemeSpec[] = [
   },
 ];
 
+/**
+ * The two looks people can choose: the Reading Room by day and the Night Library. The older
+ * themed looks stay in the catalogue only so saved choices still load, mapped to one of these.
+ */
+export const PICKER_THEME_IDS: ThemeId[] = ['campus-paper', 'imperial-prestige'];
+export const PICKER_THEMES: ThemeSpec[] = THEME_CATALOG.filter((t) => PICKER_THEME_IDS.includes(t.id));
+
+export function normalizeThemeId(id: ThemeId | null | undefined): ThemeId {
+  if (!id) return 'campus-paper';
+  if (PICKER_THEME_IDS.includes(id)) return id;
+  const spec = THEME_CATALOG.find((t) => t.id === id);
+  return spec && !spec.isLight ? 'imperial-prestige' : 'campus-paper';
+}
+
 export function getThemeSpec(id: ThemeId): ThemeSpec {
-  return THEME_CATALOG.find((t) => t.id === id) ?? THEME_CATALOG[0];
+  const normalized = normalizeThemeId(id);
+  return THEME_CATALOG.find((t) => t.id === normalized) ?? THEME_CATALOG[0];
 }

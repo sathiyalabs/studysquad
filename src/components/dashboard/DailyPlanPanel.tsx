@@ -66,7 +66,7 @@ export function DailyPlanPanel({
         <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
           <div>
             <h2 className="font-display text-lg font-semibold tracking-tight text-white">
-              Today&apos;s Focus
+              Today&apos;s focus
             </h2>
             <div className="mt-1.5 flex items-center gap-3">
               <span className="font-mono text-xs tabular-nums text-white/60">

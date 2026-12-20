@@ -92,3 +92,13 @@ describe('8-Theme Engine, 2026 Syllabus, SGPA Predictor, AI Moderation & Common 
     expect(remaining).toHaveLength(0);
   });
 });
+
+describe('theme choices', () => {
+  it('offers two looks and maps older saved themes onto them', async () => {
+    const { PICKER_THEMES, normalizeThemeId } = await import('@/config/template.config');
+    expect(PICKER_THEMES.map((t) => t.id)).toEqual(['campus-paper', 'imperial-prestige']);
+    expect(normalizeThemeId('campus-paper')).toBe('campus-paper');
+    expect(normalizeThemeId('naruto-sage')).toBe('imperial-prestige');
+    expect(normalizeThemeId(null)).toBe('campus-paper');
+  });
+});

@@ -20,17 +20,17 @@ export function LibraryLoading({ label = 'Opening the library…' }: { label?: s
   const tip = TIPS[tipIndex];
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#f4f2f0] px-6 text-center text-[#141414]"
+      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#f1f2f5] px-6 text-center text-[#1c2747]"
       role="status"
       aria-live="polite"
       data-testid="library-loading"
     >
       <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
-        <path d="M32 4 56.2 18v28L32 60 7.8 46V18Z" fill="none" stroke="#dcd8d1" strokeWidth="3" />
+        <path d="M32 4 56.2 18v28L32 60 7.8 46V18Z" fill="none" stroke="#d5d9e2" strokeWidth="3" />
         <path
           d="M32 4 56.2 18v28L32 60 7.8 46V18Z"
           fill="none"
-          stroke="#e8590c"
+          stroke="#e8a831"
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray="168"
@@ -39,7 +39,7 @@ export function LibraryLoading({ label = 'Opening the library…' }: { label?: s
       </svg>
       <div>
         <p className="text-base font-semibold">{label}</p>
-        <p className="mt-1 text-sm text-[#5b5853]">{tip}</p>
+        <p className="mt-1 text-sm text-[#4e5670]">{tip}</p>
       </div>
     </div>
   );

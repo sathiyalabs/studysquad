@@ -574,7 +574,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
           <p className="mt-1 text-lg font-semibold text-ink">This is how you’ll appear in the library.</p>
           <div className="mt-4">
             {isDesktop ? (
-              <AvatarPreview3D config={avatar} accentHex="#e8590c" />
+              <AvatarPreview3D config={avatar} accentHex="#e8a831" />
             ) : null}
           </div>
           <p className="mt-4 text-[0.95rem] leading-6 text-muted">

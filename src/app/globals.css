@@ -12,6 +12,11 @@
   --font-serif: var(--font-literata), Georgia, serif;
   --font-mono: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
   --font-code: var(--font-jetbrains), ui-monospace, monospace;
+  /* Hind runs small, so the two smallest steps are a little larger than Tailwind's. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
 
   /* Reading Room: the same indigo, turmeric, madder and leaf as the woven rugs in the
      3D library, on a cool limewash page, so the site and the hall feel like one place. */
@@ -97,10 +102,10 @@ body {
 .btn-theme-primary {
   background: var(--accent-primary);
   color: var(--accent-fg);
-  box-shadow: 0 0 28px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent-primary) 70%, black);
 }
 .btn-theme-primary:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.06);
 }
 
 /* 8 Distinct Theme Background Motifs */
@@ -362,47 +367,105 @@ body {
    theme flips those utilities to ink-on-paper by remapping Tailwind's colour
    variables while the app is mounted; dark themes leave them untouched. */
 :root {
-  --panel-deep: #0e1016;
+  --panel-deep: #1c2747;
 }
+/* Reading Room (day): ink-on-limewash, with turmeric for actions, madder for warnings
+   and leaf for success, matching the site and the rugs in the hall. */
 html[data-surface='paper'] {
   color-scheme: light;
   --panel-deep: #ffffff;
-  --color-white: #141414;
-  --color-black: #fbfaf8;
-  --color-zinc-50: #18181b;
-  --color-zinc-100: #18181b;
-  --color-zinc-200: #27272a;
-  --color-zinc-300: #3f3f46;
-  --color-zinc-400: #52525b;
-  --color-zinc-500: #5b5853;
+  --color-white: #1c2747;
+  --color-black: #f1f2f5;
+  --color-zinc-50: #1c2747;
+  --color-zinc-100: #1c2747;
+  --color-zinc-200: #2f3a5a;
+  --color-zinc-300: #3e4868;
+  --color-zinc-400: #4e5670;
+  --color-zinc-500: #5d6580;
   --color-zinc-950: #ffffff;
-  --color-amber-50: #fdeadf;
-  --color-amber-100: #7c2d05;
-  --color-amber-200: #8f3406;
-  --color-amber-300: #a13b07;
-  --color-amber-400: #b03f07;
-  --color-amber-500: #e8590c;
-  --color-emerald-200: #14532d;
-  --color-emerald-300: #166534;
-  --color-emerald-400: #17663a;
-  --color-rose-200: #881337;
-  --color-rose-300: #9f1239;
-  --color-rose-400: #be123c;
-  --color-sky-200: #0c4a6e;
-  --color-sky-400: #075985;
-  --color-indigo-300: #3730a3;
-  --color-stone-400: #57534e;
+  --color-amber-50: #fbefd5;
+  --color-amber-100: #5c3c00;
+  --color-amber-200: #6e4800;
+  --color-amber-300: #7d5200;
+  --color-amber-400: #8a5a00;
+  --color-amber-500: #e8a831;
+  --color-emerald-200: #1f4b3a;
+  --color-emerald-300: #276049;
+  --color-emerald-400: #2d6a52;
+  --color-rose-200: #6e241b;
+  --color-rose-300: #85291f;
+  --color-rose-400: #a63a2c;
+  --color-sky-200: #1c2747;
+  --color-sky-400: #2f3a5a;
+  --color-indigo-300: #2f3a5a;
+  --color-stone-400: #4e5670;
 }
 html[data-surface='paper'] body {
   color: var(--color-ink);
 }
 html[data-surface='paper'] .motif-campus-grid {
-  background-image:
-    linear-gradient(to right, rgba(20, 20, 20, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 20, 20, 0.045) 1px, transparent 1px);
+  background-image: none;
 }
 html[data-surface='paper'] .glass-panel {
-  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.05), 0 12px 32px -16px rgba(20, 20, 20, 0.18);
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 rgba(28, 39, 71, 0.04), 0 14px 30px -20px rgba(28, 39, 71, 0.28);
+}
+/* Night Library: the same family of colours, lit by lamps. */
+html[data-surface='night'] {
+  --panel-deep: #1c2747;
+  --color-black: #121a33;
+  --color-zinc-950: #121a33;
+  --color-amber-50: #fbefd5;
+  --color-amber-100: #fbefd5;
+  --color-amber-200: #f6dda4;
+  --color-amber-300: #f0c46a;
+  --color-amber-400: #e8a831;
+  --color-amber-500: #e8a831;
+  --color-emerald-300: #7cc4a3;
+  --color-emerald-400: #5fb08c;
+  --color-rose-300: #e4968b;
+  --color-rose-400: #d76f61;
+}
+html[data-surface='night'] .motif-campus-grid {
+  background-image: none;
+}
+html[data-surface='night'] .glass-panel {
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -24px rgba(0, 0, 0, 0.6);
+}
+
+/* A night panel inside either look: the app's sidebar and the hall's controls stay indigo
+   by day too, like the reading room's walnut against the limewash. */
+.surface-night {
+  background: #121a33;
+  color: #ffffff;
+}
+.surface-night, .night-vars {
+  color-scheme: dark;
+  --panel-deep: #1c2747;
+  --color-white: #ffffff;
+  --color-black: #121a33;
+  --color-zinc-50: #f4f5f8;
+  --color-zinc-100: #eceef4;
+  --color-zinc-200: #d9dde7;
+  --color-zinc-300: #bcc2d2;
+  --color-zinc-400: #a3abbf;
+  --color-zinc-500: #8a92a8;
+  --color-zinc-950: #121a33;
+  --color-amber-50: #fbefd5;
+  --color-amber-100: #fbefd5;
+  --color-amber-200: #f6dda4;
+  --color-amber-300: #f0c46a;
+  --color-amber-400: #e8a831;
+  --color-amber-500: #e8a831;
+  --color-emerald-200: #a8dcc4;
+  --color-emerald-300: #7cc4a3;
+  --color-emerald-400: #5fb08c;
+  --color-rose-200: #f0c0b9;
+  --color-rose-300: #e4968b;
+  --color-rose-400: #d76f61;
+  --color-sky-200: #c8d6f0;
+  --color-sky-400: #8eaee0;
 }
 
 @keyframes ss-trace {

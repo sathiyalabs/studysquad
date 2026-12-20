@@ -18,9 +18,9 @@ interface Props {
 }
 
 const ZONE_STYLE = {
-  coed: { fill: '#fdeadf', stroke: '#e8590c', text: '#b03f07' },
-  women: { fill: '#f3ecfb', stroke: '#8b5cf6', text: '#5b21b6' },
-  men: { fill: '#e8f1fb', stroke: '#3b82f6', text: '#1d4f8f' },
+  coed: { fill: '#fbefd5', stroke: '#e8a831', text: '#8a5a00' },
+  women: { fill: '#f6e3df', stroke: '#a63a2c', text: '#85291f' },
+  men: { fill: '#e3e8f3', stroke: '#1c2747', text: '#1c2747' },
 } as const;
 
 const PRESETS = [25, 50] as const;
@@ -66,10 +66,10 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f4f2f0] text-[#141414]" data-testid="library-2d">
-      <header className="sticky top-0 z-20 border-b border-[#dcd8d1] bg-[#f4f2f0]/90 backdrop-blur">
+    <div className="min-h-screen bg-[#f1f2f5] text-[#1c2747]" data-testid="library-2d">
+      <header className="sticky top-0 z-20 border-b border-[#d5d9e2] bg-[#f1f2f5]/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#2e2c29] hover:text-[#141414]">
+          <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#2f3a5a] hover:text-[#1c2747]">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Dashboard
           </Link>
@@ -77,22 +77,22 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
             <button
               type="button"
               onClick={onTry3D}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#141414] px-4 text-sm font-semibold text-[#ffffff] transition hover:-translate-y-0.5 motion-reduce:transform-none"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#1c2747] px-4 text-sm font-semibold text-[#ffffff] transition hover:-translate-y-0.5 motion-reduce:transform-none"
               data-testid="switch-to-3d"
             >
               <Box className="h-4 w-4" aria-hidden="true" />
               Open the 3D library
             </button>
           ) : (
-            <span className="text-xs text-[#5b5853]">3D isn’t available in this browser</span>
+            <span className="text-xs text-[#4e5670]">3D isn’t available in this browser</span>
           )}
         </div>
       </header>
 
       <main id="main" className="mx-auto max-w-6xl px-5 pb-24 pt-8 sm:px-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#b03f07]">Simple view</p>
+        <p className="font-mono text-[12.5px] tracking-[0.18em] text-[#8a5a00]">Simple view</p>
         <h1 className="mt-2 text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">{roomTitle}</h1>
-        <p className="mt-2 max-w-2xl text-[#2e2c29]">
+        <p className="mt-2 max-w-2xl text-[#2f3a5a]">
           {reason === 'no-webgl' || reason === 'webgl-failed'
             ? 'This browser can’t draw the 3D hall, so here is the same library as a floor plan. Pick a table, start a focus block and read from the shelves.'
             : 'The same library as a floor plan. Pick a table, start a focus block and read from the shelves. It’s lighter on slow phones and older laptops.'}
@@ -100,14 +100,14 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
 
         <section aria-labelledby="tables-heading" className="mt-10">
           <h2 id="tables-heading" className="text-lg font-semibold">Pick a table</h2>
-          <p className="mt-1 text-sm text-[#5b5853]">Ground floor. Each table seats four.</p>
+          <p className="mt-1 text-sm text-[#4e5670]">Ground floor. Each table seats four.</p>
 
           <div className="mt-5 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-            <div className="rounded-3xl border border-[#dcd8d1] bg-[#ffffff] p-4 sm:p-6">
+            <div className="rounded-3xl border border-[#d5d9e2] bg-[#ffffff] p-4 sm:p-6">
               <svg viewBox="0 0 400 260" className="h-auto w-full" role="img" aria-label="Floor plan with six tables in two rows">
-                <rect x="6" y="6" width="388" height="248" rx="18" fill="#faf8f5" stroke="#dcd8d1" />
-                <rect x="170" y="118" width="60" height="24" rx="6" fill="#ebe8e3" />
-                <text x="200" y="134" textAnchor="middle" fontSize="9" fill="#5b5853">Entrance</text>
+                <rect x="6" y="6" width="388" height="248" rx="18" fill="#faf8f5" stroke="#d5d9e2" />
+                <rect x="170" y="118" width="60" height="24" rx="6" fill="#e6e8ee" />
+                <text x="200" y="134" textAnchor="middle" fontSize="9" fill="#4e5670">Entrance</text>
                 {tables.map((t) => {
                   const cx = 200 + t.x * 24;
                   const cy = 130 + t.z * 13;
@@ -133,7 +133,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                             cx={cx + sx * 18}
                             cy={cy + sz * 24}
                             r="5"
-                            fill={active && sx === -1 && sz === 1 ? '#141414' : '#ffffff'}
+                            fill={active && sx === -1 && sz === 1 ? '#1c2747' : '#ffffff'}
                             stroke={z.stroke}
                           />
                         ))
@@ -145,7 +145,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                   );
                 })}
               </svg>
-              <ul className="mt-4 flex flex-wrap gap-3 text-xs text-[#5b5853]" aria-label="Key">
+              <ul className="mt-4 flex flex-wrap gap-3 text-xs text-[#4e5670]" aria-label="Key">
                 {(['coed', 'women', 'men'] as const).map((zone) => (
                   <li key={zone} className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: ZONE_STYLE[zone].stroke }} />
@@ -167,15 +167,15 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                       aria-pressed={active}
                       className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition ${
                         active
-                          ? 'border-[#141414] bg-[#141414] text-[#ffffff]'
-                          : 'border-[#dcd8d1] bg-[#ffffff] hover:border-[#141414]'
+                          ? 'border-[#1c2747] bg-[#1c2747] text-[#ffffff]'
+                          : 'border-[#d5d9e2] bg-[#ffffff] hover:border-[#1c2747]'
                       } ${allowed ? '' : 'opacity-60'}`}
                     >
                       <span>
                         <span className="block text-sm font-semibold">
                           Table {t.tableNumber} · {tableSubjectName(t.subjectCode)}
                         </span>
-                        <span className={`block text-xs ${active ? 'text-[#cfcac3]' : 'text-[#5b5853]'}`}>
+                        <span className={`block text-xs ${active ? 'text-[#cfcac3]' : 'text-[#4e5670]'}`}>
                           {zoneLabel(t.zone)}
                           {!allowed && ' · not for your avatar'}
                         </span>
@@ -188,7 +188,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
             </ul>
           </div>
           {notice && (
-            <p role="alert" className="mt-4 rounded-xl border border-[#f3c3a6] bg-[#fdeadf] px-4 py-3 text-sm text-[#7c2d05]">
+            <p role="alert" className="mt-4 rounded-xl border border-[#f3c3a6] bg-[#fbefd5] px-4 py-3 text-sm text-[#7c2d05]">
               {notice}
             </p>
           )}
@@ -206,9 +206,9 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="shelves-heading" className="text-lg font-semibold">On the shelves</h2>
-              <p className="mt-1 text-sm text-[#5b5853]">The openly licensed books you can also open in the 3D hall.</p>
+              <p className="mt-1 text-sm text-[#4e5670]">The openly licensed books you can also open in the 3D hall.</p>
             </div>
-            <Link href="/library" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#141414] underline-offset-4 hover:underline">
+            <Link href="/library" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#1c2747] underline-offset-4 hover:underline">
               Whole library
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -216,7 +216,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
           <div className="mt-6 space-y-8">
             {shelves.map(([subject, books]) => (
               <div key={subject}>
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b5853]">{subject}</h3>
+                <h3 className="font-mono text-[12.5px] tracking-[0.16em] text-[#4e5670]">{subject}</h3>
                 <ul className="mt-3 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:thin]">
                   {books.map((b, i) => (
                     <li key={b.id} className="shrink-0">
@@ -225,9 +225,9 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
                         className="group flex h-44 w-32 flex-col justify-between rounded-r-lg rounded-l-sm border-l-[6px] p-3 text-[#ffffff] shadow-[inset_-8px_0_12px_-10px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 motion-reduce:transform-none"
                         style={{ background: SPINES[i % SPINES.length], borderLeftColor: 'rgba(0,0,0,0.25)' }}
                       >
-                        <span className="text-[10px] font-medium uppercase tracking-wider text-[#ffffff]/70">{KIND_SINGULAR[b.kind]}</span>
+                        <span className="text-[12px] font-medium text-[#ffffff]/70">{KIND_SINGULAR[b.kind]}</span>
                         <span className="text-sm font-semibold leading-snug">{b.title}</span>
-                        <span className="text-[10px] text-[#ffffff]/70">{b.license.name}</span>
+                        <span className="text-[12px] text-[#ffffff]/70">{b.license.name}</span>
                       </Link>
                     </li>
                   ))}
@@ -241,7 +241,7 @@ export function LibraryMap2D({ roomTitle, webglAvailable, reason, onTry3D }: Pro
   );
 }
 
-const SPINES = ['#1f3a5f', '#5c1f26', '#2e4a3a', '#3b2a4f', '#6b2e1f', '#24436b', '#34405a', '#4a3b22'];
+const SPINES = ['#1c2747', '#a63a2c', '#2d6a52', '#56607e', '#7a2e2a', '#25395c', '#8a5a00', '#3c4f6b'];
 
 
 const FocusTimer = forwardRef<HTMLElement, { tableName: string; onLeave: () => void }>(function FocusTimer(
@@ -287,27 +287,27 @@ const FocusTimer = forwardRef<HTMLElement, { tableName: string; onLeave: () => v
       ref={ref}
       tabIndex={-1}
       aria-labelledby="timer-heading"
-      className="mt-8 rounded-3xl border border-[#dcd8d1] bg-[#ffffff] p-6 outline-none sm:p-8"
+      className="mt-8 rounded-3xl border border-[#d5d9e2] bg-[#ffffff] p-6 outline-none sm:p-8"
       data-testid="focus-timer"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b5853]">You’re at {tableName}</p>
+          <p className="font-mono text-[12.5px] tracking-[0.16em] text-[#4e5670]">You’re at {tableName}</p>
           <h2 id="timer-heading" className="mt-1 text-lg font-semibold">Focus block</h2>
         </div>
-        <button type="button" onClick={onLeave} className="text-sm font-medium text-[#2e2c29] underline-offset-4 hover:underline">
+        <button type="button" onClick={onLeave} className="text-sm font-medium text-[#2f3a5a] underline-offset-4 hover:underline">
           Leave the table
         </button>
       </div>
       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
         <svg viewBox="0 0 128 128" className="h-40 w-40 shrink-0" aria-hidden="true">
-          <circle cx="64" cy="64" r={r} fill="none" stroke="#ebe8e3" strokeWidth="8" />
+          <circle cx="64" cy="64" r={r} fill="none" stroke="#e6e8ee" strokeWidth="8" />
           <circle
             cx="64"
             cy="64"
             r={r}
             fill="none"
-            stroke="#e8590c"
+            stroke="#e8a831"
             strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={c}
@@ -315,7 +315,7 @@ const FocusTimer = forwardRef<HTMLElement, { tableName: string; onLeave: () => v
             transform="rotate(-90 64 64)"
             className="transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none"
           />
-          <text x="64" y="70" textAnchor="middle" fontSize="22" fontWeight="600" fill="#141414" fontFamily="ui-monospace, monospace">
+          <text x="64" y="70" textAnchor="middle" fontSize="22" fontWeight="600" fill="#1c2747" fontFamily="ui-monospace, monospace">
             {mm}:{ss}
           </text>
         </svg>
@@ -338,9 +338,9 @@ const FocusTimer = forwardRef<HTMLElement, { tableName: string; onLeave: () => v
             {running ? `${mm} minutes ${ss} seconds left` : done ? 'Focus block finished.' : ''}
           </p>
           {done ? (
-            <div className="rounded-2xl bg-[#f1f9f4] p-4" role="status">
-              <p className="font-semibold text-[#17663a]">Block finished. {preset} minutes added to your progress.</p>
-              <p className="mt-1 text-sm text-[#2e2c29]">Take a short break, then start another if you like.</p>
+            <div className="rounded-2xl bg-[#e1efe8] p-4" role="status">
+              <p className="font-semibold text-[#2d6a52]">Block finished. {preset} minutes added to your progress.</p>
+              <p className="mt-1 text-sm text-[#2f3a5a]">Take a short break, then start another if you like.</p>
             </div>
           ) : null}
           <div className="flex gap-2">

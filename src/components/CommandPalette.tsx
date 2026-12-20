@@ -13,7 +13,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { THEME_CATALOG } from '@/config/template.config';
+import { PICKER_THEMES } from '@/config/template.config';
 import { KIND_SINGULAR, LIBRARY_RESOURCES, filterResources } from '@/config/library-catalog';
 import { useThemeStudio } from '@/components/ThemeProvider';
 
@@ -27,7 +27,7 @@ export function CommandPaletteButton() {
     >
       <Search className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.5} />
       <span>Quick Jump</span>
-      <kbd className="rounded border border-white/15 bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+      <kbd className="rounded border border-white/15 bg-black/40 px-1.5 py-0.5 font-mono text-[12px] text-zinc-400">
         ⌘K
       </kbd>
     </button>
@@ -61,13 +61,13 @@ export function CommandPalette() {
   const q = query.trim().toLowerCase();
 
   const navItems = [
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
+    { label: 'Your desk', path: '/dashboard', icon: LayoutGrid },
     { label: 'Common Room', path: '/common-room', icon: MessageSquare },
     { label: 'Demo table · DEMO-7K2', path: '/room/DEMO-7K2', icon: Users },
     { label: 'Home', path: '/', icon: BookOpen },
   ].filter((item) => !q || item.label.toLowerCase().includes(q));
 
-  const themeItems = THEME_CATALOG.filter(
+  const themeItems = PICKER_THEMES.filter(
     (t) =>
       !q ||
       t.name.toLowerCase().includes(q) ||
@@ -119,7 +119,7 @@ export function CommandPalette() {
             <div className="max-h-[380px] space-y-4 overflow-y-auto p-4">
               {navItems.length > 0 && (
                 <div>
-                  <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  <p className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">
                     Navigation
                   </p>
                   <div className="space-y-1">
@@ -143,7 +143,7 @@ export function CommandPalette() {
 
               {themeItems.length > 0 && (
                 <div>
-                  <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  <p className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">
                     Switch Theme Atmosphere
                   </p>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -167,7 +167,7 @@ export function CommandPalette() {
 
               {subjectItems.length > 0 && (
                 <div>
-                  <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                  <p className="mb-2 px-2 text-[12px] font-semibold text-zinc-500">
                     Library
                   </p>
                   <div className="space-y-1">
@@ -182,7 +182,7 @@ export function CommandPalette() {
                         className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
                       >
                         <span className="truncate">{s.title}</span>
-                        <span className="shrink-0 text-[10px] text-zinc-500">{KIND_SINGULAR[s.kind]}</span>
+                        <span className="shrink-0 text-[12px] text-zinc-500">{KIND_SINGULAR[s.kind]}</span>
                       </button>
                     ))}
                   </div>

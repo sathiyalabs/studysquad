@@ -39,7 +39,7 @@ export function StudyHeatmap({ sessions }: StudyHeatmapProps) {
             14-Day Study Log
           </h3>
         </div>
-        <span className="text-[11px] text-zinc-400">Minutes / Day</span>
+        <span className="text-[12.5px] text-zinc-400">Minutes / Day</span>
       </div>
 
       <div className="mt-4 grid grid-cols-7 gap-2">
@@ -47,12 +47,12 @@ export function StudyHeatmap({ sessions }: StudyHeatmapProps) {
           <div
             key={day.iso}
             title={`${day.label}: ${day.mins} min`}
-            className={`flex flex-col items-center justify-center rounded-xl border py-2.5 text-[10px] transition ${getCellColor(
+            className={`flex flex-col items-center justify-center rounded-xl border py-2.5 text-[12px] transition ${getCellColor(
               day.mins
             )}`}
           >
             <span className="font-mono text-zinc-200">{day.iso.slice(8)}</span>
-            <span className="font-mono tabular-nums text-[9px] text-zinc-400">
+            <span className="font-mono tabular-nums text-[12.5px] text-zinc-400">
               {day.mins > 0 ? `${day.mins}m` : '—'}
             </span>
           </div>
@@ -77,7 +77,7 @@ export function StudyHeatmap({ sessions }: StudyHeatmapProps) {
                 <span className="font-mono tabular-nums font-medium text-emerald-300">
                   +{sess.duration_minutes}m
                 </span>
-                <span className="font-mono text-[10px] text-zinc-500">
+                <span className="font-mono text-[12px] text-zinc-500">
                   {sess.created_at.slice(0, 10)}
                 </span>
               </div>

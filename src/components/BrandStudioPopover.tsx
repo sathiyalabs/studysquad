@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Palette, X } from 'lucide-react';
-import { TEMPLATE_CONFIG, THEME_CATALOG } from '@/config/template.config';
+import { TEMPLATE_CONFIG, PICKER_THEMES } from '@/config/template.config';
 import { useThemeStudio } from '@/components/ThemeProvider';
 
 export function BrandLogoMonogram({ customLogoUrl }: { customLogoUrl: string | null }) {
@@ -63,7 +63,7 @@ export function BrandStudioButton() {
               {TEMPLATE_CONFIG.appName}
             </span>
             <span
-              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-semibold"
               style={{
                 borderColor: `${theme.accentPrimary}55`,
                 backgroundColor: `${theme.accentPrimary}18`,
@@ -77,7 +77,7 @@ export function BrandStudioButton() {
               />
             </span>
           </div>
-          <p className="text-[10px] font-medium tracking-wide text-zinc-400">
+          <p className="text-[12px] font-medium tracking-wide text-zinc-400">
             {TEMPLATE_CONFIG.institutionName}
           </p>
         </div>
@@ -109,8 +109,8 @@ export function BrandStudioButton() {
                     <h3 className="font-display text-sm font-semibold text-white">
                       Look of the library
                     </h3>
-                    <p className="text-[11px] text-zinc-400">
-                      {THEME_CATALOG.length} looks. Your choice stays on this device.
+                    <p className="text-[12.5px] text-zinc-400">
+                      Day or night. Your choice stays on this device.
                     </p>
                   </div>
                 </div>
@@ -126,7 +126,7 @@ export function BrandStudioButton() {
 
               {/* 8 Theme Grid */}
               <div className="mt-4 grid grid-cols-2 gap-2.5 max-h-[320px] overflow-y-auto pr-1">
-                {THEME_CATALOG.map((spec) => {
+                {PICKER_THEMES.map((spec) => {
                   const selected = spec.id === themeId;
                   return (
                     <button
@@ -151,7 +151,7 @@ export function BrandStudioButton() {
                           <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" strokeWidth={2} />
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-[10px] text-zinc-400">
+                      <p className="mt-0.5 truncate text-[12px] text-zinc-400">
                         {spec.subtitle}
                       </p>
                     </button>

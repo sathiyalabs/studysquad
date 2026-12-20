@@ -81,7 +81,7 @@ export function SubjectPropViewer3D() {
       className="rounded-2xl border border-white/12 bg-black/45 p-3"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+        <span className="text-[12.5px] font-semibold text-white/70">
           3D Subject Artifact Inspector
         </span>
         <div className="flex flex-wrap gap-1">
@@ -90,7 +90,7 @@ export function SubjectPropViewer3D() {
               key={t.code}
               type="button"
               onClick={() => setSelectedCode(t.code)}
-              className={`rounded-lg border px-2 py-0.5 font-mono text-[10px] transition ${
+              className={`rounded-lg border px-2 py-0.5 font-mono text-[12px] transition ${
                 selectedCode === t.code
                   ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
                   : 'border-white/10 bg-white/5 text-white/60 hover:text-white'

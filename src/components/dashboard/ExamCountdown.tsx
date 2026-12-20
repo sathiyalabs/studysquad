@@ -30,7 +30,7 @@ export function ExamCountdown({
         <div className="flex items-center justify-between border-b border-white/[0.06] pb-4">
           <div>
             <h2 className="font-display text-lg font-semibold tracking-tight text-white">
-              Upcoming Exams
+              Upcoming exams
             </h2>
             <p className="mt-1 text-xs text-white/45">
               {visibleSubjects.length > 0 ? 'Set a date on any subject to count down to it' : 'Your subjects and exam dates appear here'}
@@ -47,7 +47,7 @@ export function ExamCountdown({
             <svg viewBox="0 0 48 48" className="h-10 w-10 text-zinc-400" aria-hidden="true">
               <rect x="8" y="10" width="32" height="30" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
               <path d="M8 18h32M16 6v8M32 6v8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="31" cy="30" r="3.5" fill="#e8590c" />
+              <circle cx="31" cy="30" r="3.5" fill="#e8a831" />
             </svg>
             <p className="text-sm font-medium text-white">No exams yet</p>
             <p className="max-w-[16rem] text-xs leading-5 text-zinc-400">
@@ -91,7 +91,7 @@ export function ExamCountdown({
                       value={subj.target_exam_date ?? ''}
                       onChange={(e) => onUpdateExamDate(subj.id, e.target.value)}
                       aria-label={`Exam date for ${subj.name}`}
-                      className="mt-0.5 bg-transparent font-mono text-[11px] text-white/45 focus:text-white focus:outline-none"
+                      className="mt-0.5 bg-transparent font-mono text-[12.5px] text-white/45 focus:text-white focus:outline-none"
                     />
                   </div>
                 </div>

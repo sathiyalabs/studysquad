@@ -797,7 +797,7 @@ export function PlayableLibraryHall({
 
   return (
     <div
-      className="relative h-screen w-screen overflow-hidden bg-[var(--panel-deep)] text-white"
+      className="night-vars relative h-screen w-screen overflow-hidden bg-[#121a33] text-white"
     >
       {/* Full-Viewport 3D Library World */}
       <LibraryWorld
@@ -924,7 +924,7 @@ export function PlayableLibraryHall({
                   setTimeout(() => setCopiedCode(false), 1400);
                 }}
                 title="Copy the room code to invite friends"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[11px] text-[#D4AF6E] hover:bg-white/15 tabular-nums"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[12.5px] text-[#D4AF6E] hover:bg-white/15 tabular-nums"
               >
                 {roomCode}
                 {copiedCode ? (
@@ -937,7 +937,7 @@ export function PlayableLibraryHall({
               <span
                 data-testid="online-count-badge"
                 data-online-count={onlineCount}
-                className="inline-flex items-center gap-1 text-[11px] text-white/80 tabular-nums"
+                className="inline-flex items-center gap-1 text-[12.5px] text-white/80 tabular-nums"
               >
                 <Users className="h-3 w-3 text-emerald-400" />
                 {onlineCount} online · {totalSeatedCount} seated
@@ -947,7 +947,7 @@ export function PlayableLibraryHall({
                   type="button"
                   data-testid="open-held-book-btn"
                   onClick={() => setReaderOpen(true)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8A464]/45 bg-[#C8A464]/20 px-2 py-0.5 text-[11px] font-medium text-[#E5C98E] hover:bg-[#C8A464]/30"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#C8A464]/45 bg-[#C8A464]/20 px-2 py-0.5 text-[12.5px] font-medium text-[#E5C98E] hover:bg-[#C8A464]/30"
                 >
                   <BookOpen className="h-3 w-3" />
                   Read Book
@@ -1024,7 +1024,7 @@ export function PlayableLibraryHall({
                     return next;
                   });
                 }}
-                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 font-mono text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 font-mono text-[12.5px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white sm:inline-flex"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -1053,7 +1053,7 @@ export function PlayableLibraryHall({
                 title="Switch to the simple 2D view"
                 aria-label="Switch to the simple 2D view"
                 onClick={() => window.dispatchEvent(new CustomEvent(LIBRARY_VIEW_EVENT, { detail: '2d' }))}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-[12.5px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white"
               >
                 <MapIcon className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
                 <span className="hidden sm:inline">2D view</span>
@@ -1109,7 +1109,7 @@ export function PlayableLibraryHall({
           </button>
 
           {/* Bottom-Left Understated Control Line (clean clearance strictly above GTA Minimap) */}
-          <div className="pointer-events-none fixed bottom-[252px] left-14 z-20 hidden rounded-xl border border-white/12 bg-black/62 px-3 py-1 font-mono text-[10px] text-white/75 backdrop-blur-md sm:block">
+          <div className="pointer-events-none fixed bottom-[252px] left-14 z-20 hidden rounded-xl border border-white/12 bg-black/62 px-3 py-1 font-mono text-[12px] text-white/75 backdrop-blur-md sm:block">
             WASD Walk · Shift Jog · E Sit / Door · Tab Map
           </div>
         </>
@@ -1125,10 +1125,10 @@ export function PlayableLibraryHall({
             className="glass-panel fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center gap-2.5 rounded-2xl px-4 py-2.5 shadow-2xl"
           >
             <div className="border-r border-white/10 pr-3">
-              <p className="text-[11px] font-semibold text-white">
+              <p className="text-[12.5px] font-semibold text-white">
                 {seatedSeat.tableLabel} · Seat {seatedSeat.seatIndex + 1}
               </p>
-              <p className="font-mono text-[10px] text-emerald-300">
+              <p className="font-mono text-[12px] text-emerald-300">
                 {tableMembers.length}/4 at table · {tableSubjectName(seatedSeat.subjectCode)}
               </p>
             </div>
@@ -1162,7 +1162,7 @@ export function PlayableLibraryHall({
                   key={p}
                   type="button"
                   onClick={() => handleSelectPreset(p)}
-                  className={`hidden rounded-md px-1.5 py-0.5 font-mono text-[10px] sm:inline-block ${
+                  className={`hidden rounded-md px-1.5 py-0.5 font-mono text-[12px] sm:inline-block ${
                     preset === p
                       ? 'bg-white/20 text-white'
                       : 'text-white/50 hover:text-white'
@@ -1210,7 +1210,7 @@ export function PlayableLibraryHall({
               type="button"
               onClick={() => setAutoAcceptConsent((v) => !v)}
               title="Toggle Seat Consent Policy"
-              className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-medium ${
+              className={`rounded-xl border px-2.5 py-1.5 text-[12.5px] font-medium ${
                 autoAcceptConsent
                   ? 'border-sky-400/40 bg-sky-500/15 text-sky-200'
                   : 'border-white/15 bg-white/10 text-white/80'
@@ -1265,7 +1265,7 @@ export function PlayableLibraryHall({
 
               {/* Global Outdoor Campus Landmarks & Vehicle Plaza */}
               <div className="mt-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">
+                <p className="font-mono text-[12px] font-semibold tracking-[0.2em] text-amber-300/90">
                   Outdoor Global Campus · 5 Landmarks &amp; Parking Fleet
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -1284,7 +1284,7 @@ export function PlayableLibraryHall({
                         style={{ backgroundColor: lm.accentHex }}
                       />
                       <p className="mt-1 text-xs font-semibold text-white">{lm.shortLabel}</p>
-                      <p className="line-clamp-1 text-[10px] text-white/55">{lm.subtitle}</p>
+                      <p className="line-clamp-1 text-[12px] text-white/55">{lm.subtitle}</p>
                     </button>
                   ))}
                   <button
@@ -1297,7 +1297,7 @@ export function PlayableLibraryHall({
                   >
                     <span className="inline-block h-2 w-2 rounded-full bg-amber-300" />
                     <p className="mt-1 text-xs font-semibold text-amber-100">Vehicle Bay</p>
-                    <p className="line-clamp-1 text-[10px] text-amber-200/70">2 Coupes · 2 Bikes</p>
+                    <p className="line-clamp-1 text-[12px] text-amber-200/70">2 Coupes · 2 Bikes</p>
                   </button>
                 </div>
               </div>
@@ -1312,13 +1312,13 @@ export function PlayableLibraryHall({
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                          <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[12px] font-bold text-amber-300">
                             {fl.label}
                           </span>{' '}
                           <span className="text-sm font-semibold text-white">
                             {fl.name}
                           </span>
-                          <p className="text-[11px] text-white/50">{fl.subtitle}</p>
+                          <p className="text-[12.5px] text-white/50">{fl.subtitle}</p>
                         </div>
                         <button
                           type="button"
@@ -1326,7 +1326,7 @@ export function PlayableLibraryHall({
                             setTeleportFloor(fl.index);
                             setBlueprintOpen(false);
                           }}
-                          className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20"
+                          className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[12.5px] font-medium text-white hover:bg-white/20"
                         >
                           Elevator → {fl.label}
                         </button>
@@ -1350,10 +1350,10 @@ export function PlayableLibraryHall({
                               }}
                               className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-left transition hover:border-emerald-400/50"
                             >
-                              <p className="font-mono text-[10px] font-bold text-white">
+                              <p className="font-mono text-[12px] font-bold text-white">
                                 T{tb.tableNumber} · {occ}/4
                               </p>
-                              <p className="truncate text-[10px] text-white/60">
+                              <p className="truncate text-[12px] text-white/60">
                                 {zoneLabel(tb.zone)}
                               </p>
                             </button>
@@ -1548,7 +1548,7 @@ export function PlayableLibraryHall({
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-rose-200">{inc.user_name}</span>
-                          <span className="font-mono text-[10px] text-rose-300">
+                          <span className="font-mono text-[12px] text-rose-300">
                             {Math.round(inc.confidence * 100)}% conf · {inc.source}
                           </span>
                         </div>

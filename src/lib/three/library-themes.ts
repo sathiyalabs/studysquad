@@ -37,7 +37,7 @@ export const LIBRARY_3D_THEMES: Record<ThemeId, Library3DTheme> = {
     windowGlow: '#F5EAD7',
     floorTint: '#DED5C7',
     wallTint: '#EAE2D5',
-    accentHex: '#E8590C',
+    accentHex: '#E8A831',
     particleColor: '#F3E7D3',
     particleMode: 'dust',
     showHexGrid: false,

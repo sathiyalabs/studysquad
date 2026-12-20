@@ -1,6 +1,8 @@
 import type { ThemeId } from '@/lib/types';
 export {
   THEME_CATALOG,
+  PICKER_THEMES,
+  normalizeThemeId,
   getThemeSpec,
   type ThemeSpec,
   type DialStyle,

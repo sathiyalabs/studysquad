@@ -108,7 +108,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
             type="checkbox"
             checked={notListed}
             onChange={(e) => setNotListed(e.target.checked)}
-            className="h-4 w-4 accent-[#141414]"
+            className="h-4 w-4 accent-[#1c2747]"
           />
           My college isn’t listed
         </label>

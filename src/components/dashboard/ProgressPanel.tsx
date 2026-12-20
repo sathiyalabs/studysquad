@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { MILESTONES, useProgress } from '@/lib/progress';
 
 const NEXT_STEP: Record<string, { hint: string; label: string; href: string }> = {
@@ -11,7 +11,7 @@ const NEXT_STEP: Record<string, { hint: string; label: string; href: string }> =
   'first-answer': { hint: 'try a practice question and check it.', label: 'Practice sets', href: '/library?kind=practice' },
   'practice-set': { hint: 'mark every answer in one practice set.', label: 'Practice sets', href: '/library?kind=practice' },
   'first-seat': { hint: 'take a seat at a table in the library.', label: 'Walk in', href: '/common-room' },
-  'first-focus': { hint: 'add a task to Today’s Focus and tick it off.', label: 'Plan a block', href: '#todays-focus' },
+  'first-focus': { hint: 'add a task to today’s focus and tick it off.', label: 'Plan a block', href: '#todays-focus' },
   'focus-hour': { hint: 'reach sixty minutes of finished tasks.', label: 'Plan a block', href: '#todays-focus' },
   'first-chapter': { hint: 'mark a chapter as completed.', label: 'Syllabus', href: '/dashboard?tab=syllabus' },
 };
@@ -46,7 +46,7 @@ export function ProgressPanel() {
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-            <dt className="text-[11px] font-medium text-zinc-400">{s.label}</dt>
+            <dt className="text-[12.5px] font-medium text-zinc-400">{s.label}</dt>
             <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-white">{s.value}</dd>
           </div>
         ))}
@@ -68,8 +68,8 @@ export function ProgressPanel() {
             >
               {earned ? (
                 <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" aria-hidden="true">
-                  <path d="M10 1.2 17.6 5.6v8.8L10 18.8 2.4 14.4V5.6Z" fill="#e8590c" />
-                  <path d="m6.6 10.2 2.3 2.2 4.4-4.6" fill="none" stroke="#141414" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M10 1.2 17.6 5.6v8.8L10 18.8 2.4 14.4V5.6Z" fill="#e8a831" />
+                  <path d="m6.6 10.2 2.3 2.2 4.4-4.6" fill="none" stroke="#121a33" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ) : (
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -93,7 +93,6 @@ export function ProgressPanel() {
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-black transition-transform hover:-translate-y-0.5 motion-reduce:transform-none"
           >
             {NEXT_STEP[next.id].label}
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
       )}

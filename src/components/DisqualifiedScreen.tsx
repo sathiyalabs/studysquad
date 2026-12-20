@@ -19,7 +19,7 @@ export function DisqualifiedScreen({
           <ShieldBan className="h-8 w-8" strokeWidth={1.5} />
         </div>
 
-        <p className="mt-5 font-mono text-xs uppercase tracking-widest text-rose-300">
+        <p className="mt-5 font-mono text-xs text-rose-300">
           AI MODERATION ENFORCEMENT
         </p>
         <h1 className="mt-2 font-display text-2xl font-bold text-white">

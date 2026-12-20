@@ -49,18 +49,18 @@ export function MilestoneToaster() {
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl bg-[#141414] py-3 pl-3 pr-4 text-[#ffffff] shadow-[0_18px_40px_-18px_rgba(20,20,20,0.55)]"
+            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border border-[#2f3a5a] bg-[#121a33] py-3 pl-3 pr-5 text-[#ffffff] shadow-[0_20px_44px_-18px_rgba(18,26,51,0.7)]"
             role="status"
             data-testid="milestone-toast"
           >
             <span className="relative grid h-10 w-10 shrink-0 place-items-center" aria-hidden="true">
               <svg viewBox="0 0 40 40" className="h-10 w-10">
-                <path d="M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5Z" fill="#e8590c" />
-                <path d="m13.5 20.5 4.6 4.5 8.4-9" fill="none" stroke="#141414" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M20 2.5 35.2 11.25v17.5L20 37.5 4.8 28.75v-17.5Z" fill="#e8a831" />
+                <path d="m13.5 20.5 4.6 4.5 8.4-9" fill="none" stroke="#121a33" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               {!reduceMotion && (
                 <motion.span
-                  className="absolute inset-0 rounded-full border-2 border-[#e8590c]"
+                  className="absolute inset-0 rounded-full border-2 border-[#e8a831]"
                   initial={{ opacity: 0.7, scale: 0.6 }}
                   animate={{ opacity: 0, scale: 1.5 }}
                   transition={{ duration: 0.9, ease: 'easeOut' }}
@@ -68,9 +68,9 @@ export function MilestoneToaster() {
               )}
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f6a36f]">Milestone</span>
-              <span className="block text-sm font-semibold leading-5">{current.title}</span>
-              {current.detail && <span className="block text-xs leading-5 text-[#cfcac3]">{current.detail}</span>}
+              <span className="block text-[0.85rem] font-semibold text-[#e8a831]">Milestone reached</span>
+              <span className="block font-[family-name:var(--font-literata)] text-[1.02rem] font-semibold leading-6">{current.title}</span>
+              {current.detail && <span className="block text-[0.86rem] leading-5 text-[#c8cddb]">{current.detail}</span>}
             </span>
           </motion.div>
         )}

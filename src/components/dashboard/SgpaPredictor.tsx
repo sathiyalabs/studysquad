@@ -95,7 +95,7 @@ export function SgpaPredictor() {
           <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5">
             <Award className="h-5 w-5 text-emerald-400" strokeWidth={1.5} aria-hidden="true" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-300">Projected GPA</p>
+              <p className="text-[12.5px] font-semibold text-emerald-300">Projected GPA</p>
               <p className="font-mono text-2xl font-bold tabular-nums text-white" aria-live="polite">
                 <RollingNumber value={displayedGpa} />{' '}
                 <span className="text-xs font-normal text-zinc-300">/ {gpaScale === '4' ? '4.0' : '10.0'}</span>
@@ -240,11 +240,11 @@ export function SgpaPredictor() {
                   <div className="lg:col-span-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-[var(--accent-primary)]">{course.code}</span>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[12.5px] text-zinc-300">
                         {course.credits} credits
                       </span>
                       {caOnly && (
-                        <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-200">
+                        <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[12.5px] font-medium text-sky-200">
                           Internal marks only
                         </span>
                       )}
@@ -257,7 +257,7 @@ export function SgpaPredictor() {
                       const max = [course.ca1Max, course.ca2Max, course.ca3Max][i];
                       return (
                         <label key={field} className="block">
-                          <span className="block text-[11px] text-zinc-300">
+                          <span className="block text-[12.5px] text-zinc-300">
                             Int. {i + 1} <span className="text-zinc-500">/{max}</span>
                           </span>
                           <input
@@ -274,12 +274,12 @@ export function SgpaPredictor() {
                     })}
                     {caOnly ? (
                       <div className="flex flex-col justify-end">
-                        <span className="text-[11px] text-zinc-500">End-sem</span>
+                        <span className="text-[12.5px] text-zinc-500">End-sem</span>
                         <span className="mt-1 rounded-xl border border-white/5 bg-black/25 px-2.5 py-2 font-mono text-sm text-zinc-500">None</span>
                       </div>
                     ) : (
                       <label className="block">
-                        <span className="block text-[11px] text-zinc-300">
+                        <span className="block text-[12.5px] text-zinc-300">
                           End-sem <span className="text-zinc-500">/100</span>
                         </span>
                         <input

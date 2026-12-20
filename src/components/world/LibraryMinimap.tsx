@@ -486,18 +486,18 @@ export function LibraryMinimap({
           <AnimatedFloorCompassIcon className="h-3.5 w-3.5 text-amber-400" />
           <span
             data-testid="minimap-floor-badge"
-            className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white"
+            className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[12px] font-bold text-white"
           >
             {floorSpec.label}
           </span>
-          <span className="text-[10px] font-medium text-white/75">
+          <span className="text-[12px] font-medium text-white/75">
             {floorSpec.name}
           </span>
         </div>
         <button
           type="button"
           onClick={onExpandBlueprint}
-          className="rounded px-1.5 py-0.5 text-[10px] font-medium text-amber-300 transition hover:bg-white/10"
+          className="rounded px-1.5 py-0.5 text-[12px] font-medium text-amber-300 transition hover:bg-white/10"
         >
           Map [M]
         </button>
@@ -512,7 +512,7 @@ export function LibraryMinimap({
         className="block cursor-crosshair"
       />
 
-      <div className="flex items-center justify-between border-t border-white/10 px-2.5 py-1 text-[9px] text-white/70">
+      <div className="flex items-center justify-between border-t border-white/10 px-2.5 py-1 text-[12.5px] text-white/70">
         {gpsTarget ? (
           <span className="flex items-center gap-1 text-emerald-300">
             <Navigation className="h-2.5 w-2.5" />

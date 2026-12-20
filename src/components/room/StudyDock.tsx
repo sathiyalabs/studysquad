@@ -129,7 +129,7 @@ export function StudyDock({
               <h3 className="font-display text-sm font-semibold text-white">
                 Table Screen Share
               </h3>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[12.5px] text-zinc-400">
                 Visible only to the {tableMemberCount} seated member{tableMemberCount === 1 ? '' : 's'} here
               </p>
             </div>
@@ -163,11 +163,11 @@ export function StudyDock({
             className="mt-3 rounded-xl border border-emerald-500/30 bg-black/70 overflow-hidden"
             data-testid="screen-share-live-banner"
           >
-            <div className="flex items-center justify-between px-3 py-1.5 bg-emerald-500/12 text-[11px] text-emerald-200">
+            <div className="flex items-center justify-between px-3 py-1.5 bg-emerald-500/12 text-[12.5px] text-emerald-200">
               <span className="font-medium">
                 Screen Live · {activeSharerName ?? 'Tablemate'}
               </span>
-              <span className="font-mono uppercase tracking-wider text-[10px] text-emerald-300">
+              <span className="font-mono text-[12px] text-emerald-300">
                 Table Only
               </span>
             </div>
@@ -202,7 +202,7 @@ export function StudyDock({
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-200"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[12.5px] font-medium text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-200"
               >
                 <item.icon className="h-3 w-3 text-amber-400" strokeWidth={1.5} />
                 {item.label}
@@ -245,7 +245,7 @@ export function StudyDock({
               <h3 className="font-display text-sm font-semibold text-white">
                 Table YouTube Study Stream
               </h3>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[12.5px] text-zinc-400">
                 Requires 100% unanimous approval from seated tablemates
               </p>
             </div>
@@ -255,7 +255,7 @@ export function StudyDock({
             <button
               type="button"
               onClick={onStopYoutubeStream}
-              className="rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+              className="rounded-lg border border-white/15 px-2.5 py-1 text-[12.5px] text-zinc-300 hover:bg-white/10"
             >
               Stop Stream
             </button>
@@ -271,11 +271,11 @@ export function StudyDock({
             <div className="font-semibold text-amber-200">
               {pendingConsent.requesterName} wants to play YouTube: {pendingConsent.videoTitle}
             </div>
-            <div className="mt-1 text-[11px] text-amber-100/75 truncate">
+            <div className="mt-1 text-[12.5px] text-amber-100/75 truncate">
               {pendingConsent.youtubeUrl}
             </div>
             <div className="mt-2.5 flex items-center justify-between gap-2">
-              <span className="text-[11px] text-amber-200/80">
+              <span className="text-[12.5px] text-amber-200/80">
                 Approvals: {pendingConsent.approvedVoterIds.length}/{pendingConsent.requiredVoterIds.length}
               </span>
               {!isRequester && !alreadyVotedAllow ? (
@@ -300,7 +300,7 @@ export function StudyDock({
                   </button>
                 </div>
               ) : (
-                <span className="text-[11px] text-amber-200">
+                <span className="text-[12.5px] text-amber-200">
                   Waiting for tablemates...
                 </span>
               )}
@@ -350,7 +350,7 @@ export function StudyDock({
               key={p.label}
               type="button"
               onClick={() => handleSelectPreset(p.url, p.label)}
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-200"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12.5px] text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-200"
             >
               {p.label}
             </button>

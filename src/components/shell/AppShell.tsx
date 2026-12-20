@@ -45,7 +45,7 @@ interface AppShellProps {
 
 export function AppShell({
   pageTitle,
-  pageSubtitle = 'The Library · Study',
+  pageSubtitle,
   profile,
   activeRoute,
   activeTab = 'overview',
@@ -57,7 +57,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const router = useRouter();
-  const { theme, selectedLanguageCode, setSelectedLanguageCode } = useThemeStudio();
+  const { selectedLanguageCode, setSelectedLanguageCode } = useThemeStudio();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -75,7 +75,7 @@ export function AppShell({
   }[] = [
     {
       id: 'overview',
-      label: 'Overview',
+      label: 'Your desk',
       icon: LayoutGrid,
       active: activeRoute === 'dashboard' && activeTab === 'overview',
       onClick: () => {
@@ -157,16 +157,6 @@ export function AppShell({
         {/* Top Brand & Theme Studio Card */}
         <div>
           <BrandStudioButton />
-          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-1.5 text-[11px]">
-            <span className="text-white/55">Theme</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-white/85">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: theme.accentPrimary }}
-              />
-              {theme.name}
-            </span>
-          </div>
         </div>
 
         {/* Primary Vertical Navigation */}
@@ -176,18 +166,19 @@ export function AppShell({
               key={item.id}
               type="button"
               onClick={item.onClick}
-              className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
-                item.active ? 'text-white' : 'text-white/55 hover:bg-white/[0.04] hover:text-white'
+              aria-current={item.active ? 'page' : undefined}
+              className={`relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[0.95rem] font-medium transition ${
+                item.active ? 'text-white' : 'text-white/70 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
               {item.active && (
                 <motion.span
                   layoutId="sidebarNavPill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl border border-white/10 bg-white/[0.08]"
+                  className="absolute inset-0 rounded-lg bg-white/[0.08] shadow-[inset_3px_0_0_#e8a831]"
                 />
               )}
-              <item.icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.6} />
+              <item.icon className="relative z-10 h-[18px] w-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
               <span className="relative z-10 truncate">{item.label}</span>
             </button>
           ))}
@@ -195,16 +186,16 @@ export function AppShell({
 
         {/* Where the student studies (saved on this device) */}
         <div className="border-t border-white/[0.07] pt-4">
-          <p className="text-[10px] font-medium uppercase tracking-widest text-white/50">Your campus</p>
+          <p className="text-sm font-semibold text-white/60">Your college</p>
           {studyProfileLoaded && campusLabel ? (
             <div className="mt-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2.5">
               <p className="truncate text-xs font-medium text-white/90" title={campusLabel}>
                 {campusLabel}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-white/55">
+              <p className="mt-0.5 truncate text-[12.5px] text-white/55">
                 {[studyProfile.program, studyProfile.year ? `Year ${studyProfile.year}` : null].filter(Boolean).join(' · ')}
               </p>
-              <Link href="/welcome?next=/dashboard" className="mt-1.5 inline-block text-[11px] font-medium text-white/70 underline-offset-2 hover:text-white hover:underline">
+              <Link href="/welcome?next=/dashboard" className="mt-1.5 inline-block text-[12.5px] font-medium text-white/70 underline-offset-2 hover:text-white hover:underline">
                 Edit
               </Link>
             </div>
@@ -218,7 +209,7 @@ export function AppShell({
           )}
           {studyProfile.institutionId === 'srm-ktr' && (
             <div className="mt-3">
-              <label htmlFor="sidebar-lang-select" className="block text-[10px] font-medium uppercase tracking-widest text-white/50">
+              <label htmlFor="sidebar-lang-select" className="block text-[12px] font-medium text-white/50">
                 Language elective
               </label>
               <select
@@ -260,7 +251,7 @@ export function AppShell({
               <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
               Quick Jump
             </span>
-            <kbd className="font-mono text-[10px] text-white/45">⌘K</kbd>
+            <kbd className="font-mono text-[12px] text-white/45">⌘K</kbd>
           </button>
           {onSignOut && (
             <button
@@ -280,7 +271,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen w-full">
       {/* Desktop Fixed Left Sidebar (248px) */}
-      <aside className="relative z-40 hidden w-[248px] shrink-0 border-r border-white/[0.08] bg-black/30 backdrop-blur-2xl lg:block">
+      <aside className="surface-night relative z-40 hidden w-[256px] shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -302,7 +293,7 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: -260 }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="relative z-10 h-full w-[260px] border-r border-white/10 bg-[var(--panel-deep)]"
+              className="surface-night relative z-10 h-full w-[268px]"
             >
               <button
                 type="button"
@@ -321,7 +312,7 @@ export function AppShell({
       {/* Main Full-Bleed Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Minimal 64px Top Workspace Header (Max 3 items) */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[0.07] bg-black/30 px-4 backdrop-blur-2xl sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[0.09] bg-black/90 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -332,12 +323,12 @@ export function AppShell({
               <Menu className="h-4 w-4" strokeWidth={1.6} />
             </button>
             <div className="flex items-baseline gap-3 min-w-0">
-              <h1 className="truncate font-display text-lg font-semibold tracking-tight text-white">
+              <h1 className="truncate font-display text-[1.35rem] font-semibold text-white">
                 {pageTitle}
               </h1>
-              <span className="hidden truncate text-xs text-white/45 sm:inline">
-                {pageSubtitle}
-              </span>
+              {pageSubtitle && (
+                <span className="hidden truncate text-sm text-white/55 sm:inline">{pageSubtitle}</span>
+              )}
             </div>
           </div>
 
@@ -349,7 +340,7 @@ export function AppShell({
               onClick={() => setJoinOpen((prev) => !prev)}
               aria-expanded={joinOpen}
               aria-label="Join a room with a code"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/80 transition hover:border-white/25 hover:text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 bg-zinc-950 px-3 py-2 text-sm font-medium text-white/85 transition hover:border-white/40 hover:text-white"
             >
               <DoorOpen className="h-4 w-4 text-white/60" strokeWidth={1.6} aria-hidden="true" />
               <span className="hidden sm:inline">Join with code</span>
@@ -359,7 +350,7 @@ export function AppShell({
               type="button"
               onClick={onOpenNewRoom}
               aria-label="New study room"
-              className="btn-theme-primary inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition"
+              className="btn-theme-primary inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition"
             >
               <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               <span className="hidden sm:inline">New study room</span>
@@ -387,7 +378,7 @@ export function AppShell({
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="Room code"
                     aria-label="Join room code"
-                    className="flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 font-mono text-xs uppercase text-white placeholder:text-white/40 focus:outline-none"
+                    className="flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-sm tracking-wider text-white placeholder:text-white/45 focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -403,17 +394,17 @@ export function AppShell({
 
         <main className="flex-1 px-6 py-6 lg:px-8">{children}</main>
 
-        <footer className="border-t border-white/[0.06] px-6 py-3 text-[11px] text-white/40 lg:px-8">
+        <footer className="border-t border-white/[0.08] px-6 py-3 text-sm text-white/55 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>StudySquad v0.1.0</span>
             <span className="flex flex-wrap items-center gap-4">
-              <Link href="/" className="hover:text-white/70">
+              <Link href="/" className="hover:text-white">
                 Home
               </Link>
-              <Link href="/library" className="hover:text-white/70">
+              <Link href="/library" className="hover:text-white">
                 Reading library
               </Link>
-              <Link href="/about#privacy" className="hover:text-white/70">
+              <Link href="/about#privacy" className="hover:text-white">
                 Privacy
               </Link>
             </span>

@@ -75,7 +75,7 @@ export function WardrobeDrawer({
                 <h2 className="font-display text-base font-semibold tracking-tight text-white">
                   Your look
                 </h2>
-                <p className="inline-flex items-center gap-1 text-[10px] text-emerald-300/90">
+                <p className="inline-flex items-center gap-1 text-[12px] text-emerald-300/90">
                   <ShieldCheck className="h-3 w-3" />
                   Campus outfits, hair and shoes
                 </p>
@@ -103,7 +103,7 @@ export function WardrobeDrawer({
                     sfx.playUiClick();
                     setTab(t.id);
                   }}
-                  className={`relative overflow-hidden rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                  className={`relative overflow-hidden rounded-lg border px-2 py-1.5 text-[12.5px] font-semibold transition ${
                     active
                       ? 'border-white/40 text-white'
                       : 'border-white/10 bg-black/30 text-white/60 hover:text-white'
@@ -155,16 +155,16 @@ export function WardrobeDrawer({
                         <span className="text-xs font-bold text-white">{item.brand}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-white/70">
+                        <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[12.5px] text-white/70">
                           {item.fabricLabel}
                         </span>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </div>
                     </div>
-                    <p className="mt-1.5 text-[11px] font-medium text-amber-200/90">
+                    <p className="mt-1.5 text-[12.5px] font-medium text-amber-200/90">
                       {item.title}
                     </p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed text-white/60">
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-white/60">
                       {avatar.gender === 'female' ? item.femaleSilhouette : item.maleSilhouette}
                     </p>
                   </motion.button>
@@ -174,7 +174,7 @@ export function WardrobeDrawer({
             {tab === 'hair' && (
               <div className="space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                  <p className="mb-1.5 text-[12px] font-semibold text-white/55">
                     Hair Shade
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -188,7 +188,7 @@ export function WardrobeDrawer({
                             sfx.playUiClick();
                             onUpdateAvatar({ hairColorHex: sw.hex, hairColor: sw.hex });
                           }}
-                          className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] ${
+                          className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[12.5px] ${
                             active ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-white/12 bg-black/35 text-white/70'
                           }`}
                         >
@@ -217,7 +217,7 @@ export function WardrobeDrawer({
                       >
                         <div>
                           <p className="text-xs font-semibold text-white">{opt.label}</p>
-                          <p className="text-[10px] text-white/60">{opt.detail}</p>
+                          <p className="text-[12px] text-white/60">{opt.detail}</p>
                         </div>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </button>
@@ -230,7 +230,7 @@ export function WardrobeDrawer({
             {tab === 'shirt' && (
               <div className="space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                  <p className="mb-1.5 text-[12px] font-semibold text-white/55">
                     Shirt Tone
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -272,7 +272,7 @@ export function WardrobeDrawer({
                       >
                         <div>
                           <p className="text-xs font-semibold text-white">{opt.label}</p>
-                          <p className="text-[10px] text-white/60">{opt.detail}</p>
+                          <p className="text-[12px] text-white/60">{opt.detail}</p>
                         </div>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </button>
@@ -285,7 +285,7 @@ export function WardrobeDrawer({
             {tab === 'blazer' && (
               <div className="space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                  <p className="mb-1.5 text-[12px] font-semibold text-white/55">
                     Blazer / Jacket Color &amp; Weave
                   </p>
                   <div className="flex flex-wrap gap-1.5 mb-2">
@@ -317,7 +317,7 @@ export function WardrobeDrawer({
                           sfx.playUiClick();
                           onUpdateAvatar({ fabricWeave: fw.id });
                         }}
-                        className={`rounded-lg border px-2 py-1 text-[10px] font-mono ${
+                        className={`rounded-lg border px-2 py-1 text-[12px] font-mono ${
                           resolved.fabricWeave === fw.id
                             ? 'border-amber-400 bg-amber-500/15 text-amber-200'
                             : 'border-white/12 bg-black/35 text-white/65'
@@ -346,7 +346,7 @@ export function WardrobeDrawer({
                       >
                         <div>
                           <p className="text-xs font-semibold text-white">{opt.label}</p>
-                          <p className="text-[10px] text-white/60">{opt.detail}</p>
+                          <p className="text-[12px] text-white/60">{opt.detail}</p>
                         </div>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </button>
@@ -359,7 +359,7 @@ export function WardrobeDrawer({
             {tab === 'pants' && (
               <div className="space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                  <p className="mb-1.5 text-[12px] font-semibold text-white/55">
                     Baggy Trouser Color
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -401,7 +401,7 @@ export function WardrobeDrawer({
                       >
                         <div>
                           <p className="text-xs font-semibold text-white">{opt.label}</p>
-                          <p className="text-[10px] text-white/60">{opt.detail}</p>
+                          <p className="text-[12px] text-white/60">{opt.detail}</p>
                         </div>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </button>
@@ -414,7 +414,7 @@ export function WardrobeDrawer({
             {tab === 'shoes' && (
               <div className="space-y-3">
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                  <p className="mb-1.5 text-[12px] font-semibold text-white/55">
                     Footwear Material Color
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -456,7 +456,7 @@ export function WardrobeDrawer({
                       >
                         <div>
                           <p className="text-xs font-semibold text-white">{opt.label}</p>
-                          <p className="text-[10px] text-white/60">{opt.detail}</p>
+                          <p className="text-[12px] text-white/60">{opt.detail}</p>
                         </div>
                         {active && <Check className="h-3.5 w-3.5 text-emerald-400" />}
                       </button>
@@ -487,7 +487,7 @@ export function WardrobeDrawer({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <span className="text-[10px] uppercase tracking-wider text-white/55">
+                        <span className="text-[12px] text-white/55">
                           {scent.brand}
                         </span>
                         <p className="text-xs font-bold text-white">{scent.name}</p>
@@ -504,7 +504,7 @@ export function WardrobeDrawer({
                         )}
                       </div>
                     </div>
-                    <p className="mt-1 font-mono text-[10px] text-amber-200/80">{scent.notes}</p>
+                    <p className="mt-1 font-mono text-[12px] text-amber-200/80">{scent.notes}</p>
                   </motion.button>
                 );
               })}

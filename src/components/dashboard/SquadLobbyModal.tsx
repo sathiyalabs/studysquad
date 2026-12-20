@@ -190,7 +190,7 @@ export function SquadLobbyModal({
                         <div className="font-mono text-xs font-semibold tabular-nums">
                           {p.label}
                         </div>
-                        <div className="text-[10px] opacity-75">{p.desc}</div>
+                        <div className="text-[12px] opacity-75">{p.desc}</div>
                       </button>
                     ))}
                   </div>
@@ -207,7 +207,7 @@ export function SquadLobbyModal({
                       <p className="text-xs font-medium text-white">
                         {startLocked ? 'Private (Start Locked)' : 'Open Table (4 Seats)'}
                       </p>
-                      <p className="text-[11px] text-zinc-400">
+                      <p className="text-[12.5px] text-zinc-400">
                         Auto-locks when the 4th scholar joins
                       </p>
                     </div>
@@ -215,7 +215,7 @@ export function SquadLobbyModal({
                   <button
                     type="button"
                     onClick={() => setStartLocked((prev) => !prev)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-medium transition ${
                       startLocked
                         ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
                         : 'border-white/15 bg-white/5 text-zinc-300'
@@ -243,11 +243,11 @@ export function SquadLobbyModal({
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                     placeholder="e.g. DEMO-7K2"
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 font-mono text-sm uppercase tracking-wider text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-[11px] text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-[12.5px] text-zinc-400">
                   <span>Demo tables to try:</span>
                   <div className="flex items-center gap-2">
                     <button

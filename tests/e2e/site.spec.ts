@@ -6,7 +6,7 @@ test.describe('StudySquad website', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Study together');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('A quiet library for every college');
     await expect(page.getByRole('link', { name: /Join free/ }).first()).toHaveAttribute('href', /\/sign-in/);
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
     await expect(page).toHaveURL(/\/library$/);
@@ -19,7 +19,7 @@ test.describe('StudySquad website', () => {
     await expect(page.getByRole('status')).toContainText('match');
     await expect(page.getByRole('heading', { name: 'C pointers on one page' })).toBeVisible();
     await page.getByLabel('Search the library').fill('zzzz-nothing');
-    await expect(page.getByText('Nothing matches yet')).toBeVisible();
+    await expect(page.getByText('Nothing on the shelf matches that')).toBeVisible();
     await page.getByRole('button', { name: 'Clear search and filters' }).last().click();
     await page.getByRole('button', { name: 'Fiction and reading' }).click();
     await expect(page).toHaveURL(/kind=reading/);
@@ -49,7 +49,7 @@ test.describe('StudySquad website', () => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/sign-in\?next=%2Fdashboard/);
     await signInWithDevCode(page, '/dashboard');
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Your desk' })).toBeVisible({ timeout: 20_000 });
     const cookie = (await context.cookies()).find((c) => c.name === 'studysquad_campus_session');
     expect(cookie?.httpOnly).toBe(true);
   });

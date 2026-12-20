@@ -70,7 +70,7 @@ export function ShelfBookPickerModal({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#141720]">
           <div>
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#C8A464]">
+            <div className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#C8A464]">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Global Engineering Stack · Open Catalog</span>
             </div>
@@ -107,7 +107,7 @@ export function ShelfBookPickerModal({
                     className="h-1 w-full rounded-full opacity-90"
                     style={{ backgroundColor: book.accentColor }}
                   />
-                  <span className="text-[8px] font-bold tracking-wider uppercase text-white/95 [writing-mode:vertical-rl] rotate-180 self-center line-clamp-1">
+                  <span className="text-[8px] font-bold text-white/95 [writing-mode:vertical-rl] rotate-180 self-center line-clamp-1">
                     {book.shortSpineTitle}
                   </span>
                   <div
@@ -119,10 +119,10 @@ export function ShelfBookPickerModal({
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white/8 text-[#D4AF6E]">
+                      <span className="text-[12.5px] font-mono px-2 py-0.5 rounded bg-white/8 text-[#D4AF6E]">
                         {book.courseCode}
                       </span>
-                      <span className="text-[10px] font-mono text-white/55 tabular-nums">
+                      <span className="text-[12px] font-mono text-white/55 tabular-nums">
                         {book.pageCount} pp. · {book.callNumber}
                       </span>
                     </div>
@@ -136,11 +136,11 @@ export function ShelfBookPickerModal({
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/8">
                     {heldByOther ? (
-                      <span className="text-[11px] text-amber-300/90 truncate">
+                      <span className="text-[12.5px] text-amber-300/90 truncate">
                         Checked out · {loan?.holderName}
                       </span>
                     ) : heldByMe ? (
-                      <span className="text-[11px] text-emerald-300 flex items-center gap-1">
+                      <span className="text-[12.5px] text-emerald-300 flex items-center gap-1">
                         <Check className="w-3 h-3" />
                         {activeBookId === book.id ? 'In hand / on desk' : 'Held by you'}
                       </span>
@@ -149,7 +149,7 @@ export function ShelfBookPickerModal({
                         href={book.opacUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-[#D4AF6E]"
+                        className="inline-flex items-center gap-1 text-[12.5px] text-white/55 hover:text-[#D4AF6E]"
                       >
                         Source
                         <ExternalLink className="w-2.5 h-2.5" />
@@ -482,7 +482,7 @@ export function BookReaderModal({
                   href={book.opacUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-white/80 hover:text-[#D4AF6E]"
+                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#D4AF6E]"
                 >
                   Source
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -491,7 +491,7 @@ export function BookReaderModal({
                   href={book.nptelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-white/80 hover:text-[#D4AF6E]"
+                  className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[12px] text-white/80 hover:text-[#D4AF6E]"
                 >
                   Licence and details
                   <ExternalLink className="w-2.5 h-2.5" />
@@ -579,7 +579,7 @@ export function BookReaderModal({
                 data-testid="book-toc-sidebar"
               >
                 <div className="overflow-y-auto space-y-1.5 pr-1 max-h-[400px]">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-[#C8A464] px-1">
+                  <p className="text-[12px] font-semibold text-[#C8A464] px-1">
                     Table of Contents
                   </p>
                   {toc.map((entry) => {
@@ -596,7 +596,7 @@ export function BookReaderModal({
                         }`}
                       >
                         <div className="font-medium leading-snug">{entry.title}</div>
-                        <div className="font-mono text-[10px] text-white/45 mt-0.5 tabular-nums">
+                        <div className="font-mono text-[12px] text-white/45 mt-0.5 tabular-nums">
                           pp. {entry.startPage}–{entry.endPage}
                         </div>
                       </button>
@@ -690,18 +690,18 @@ export function BookReaderModal({
                       zoomMode === '125' ? 'text-[15px]' : zoomMode === '100' ? 'text-[14px]' : ''
                     }`}
                   >
-                    <p className="mb-3 rounded-md bg-[#6D3B26]/10 px-2.5 py-1.5 text-[11px] leading-snug text-[#5B3A24]" data-testid="book-notes-disclaimer">
+                    <p className="mb-3 rounded-md bg-[#6D3B26]/10 px-2.5 py-1.5 text-[12.5px] leading-snug text-[#5B3A24]" data-testid="book-notes-disclaimer">
                       {pdfStatus === 'fallback'
                         ? 'The book’s PDF couldn’t load, so these are StudySquad study notes on its topics. They are not text from the book.'
                         : 'StudySquad study notes on this book’s topics. They are not text from the book. Use “Read the book (PDF)” for the real thing.'}
                     </p>
-                    <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#7D664B] pb-2.5 border-b border-[#CBBAA0]/60">
+                    <div className="flex items-center justify-between text-[12.5px] tracking-[0.16em] text-[#7D664B] pb-2.5 border-b border-[#CBBAA0]/60">
                       <span>StudySquad notes</span>
                       <span className="truncate pl-2">{book.title}</span>
                     </div>
 
                     <div className="mt-4">
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6D3B26] bg-[#6D3B26]/10 px-2.5 py-0.5 rounded">
+                      <div className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#6D3B26] bg-[#6D3B26]/10 px-2.5 py-0.5 rounded">
                         <Layers className="w-3 h-3" />
                         {leftPage.chapterTitle}
                       </div>
@@ -719,7 +719,7 @@ export function BookReaderModal({
                     </div>
 
                     <div className="mt-4 rounded-lg border border-[#C3B192] bg-[#EAE0C8]/80 p-3">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6D563B]">
+                      <div className="text-[12px] font-semibold text-[#6D563B]">
                         Technical Schematic &amp; Architecture Note
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-[#2D241B] font-mono">
@@ -756,7 +756,7 @@ export function BookReaderModal({
                   </div>
                 ) : (
                   <div data-testid="book-right-body" className="select-text">
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em] text-[#7D664B] pb-2.5 border-b border-[#CBBAA0]/60">
+                  <div className="flex items-center justify-between text-[12.5px] tracking-[0.16em] text-[#7D664B] pb-2.5 border-b border-[#CBBAA0]/60">
                     <span className="truncate">{rightPage ? rightPage.sectionTitle : book.title}</span>
                     <button
                       type="button"
@@ -776,7 +776,7 @@ export function BookReaderModal({
                   </div>
 
                   <div className="mt-4">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6D563B]">
+                    <div className="text-[12.5px] font-semibold text-[#6D563B]">
                       Core Engineering Equations
                     </div>
                     <ul className="mt-2 space-y-1.5">
@@ -794,7 +794,7 @@ export function BookReaderModal({
                   {/* Worked Numerical Example */}
                   {rightPage && (
                     <div className="mt-3.5 rounded-lg border border-[#C5B392] bg-[#F3EAD5] p-3">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5C1F26]">
+                      <div className="text-[12px] font-semibold text-[#5C1F26]">
                         Worked Example
                       </div>
                       <p className="mt-1 text-xs text-[#2B2219] leading-snug">
