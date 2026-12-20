@@ -68,13 +68,13 @@ export function ShelfBookPickerModal({
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-3xl rounded-2xl border border-[#D9A441]/30 bg-[var(--panel-deep)]/96 text-[#F5EFE6] shadow-2xl overflow-hidden"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#141720]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#121a33]">
           <div>
-            <div className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#D9A441]">
+            <div className="flex items-center gap-2 text-xs text-[#D9A441]">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Global Engineering Stack · Open Catalog</span>
+              <span>From the open shelf</span>
             </div>
-            <h2 className="text-lg font-semibold mt-0.5 text-[#F8F3EC]">{shelfLabel}</h2>
+            <h2 className="font-display text-[1.3rem] font-semibold mt-0.5 text-[#F8F3EC]">{shelfLabel}</h2>
           </div>
           <button
             type="button"

@@ -58,10 +58,6 @@ const StudyDock = dynamic(
   () => import('@/components/room/StudyDock').then((m) => m.StudyDock),
   { ssr: false }
 );
-const SubjectPropViewer3D = dynamic(
-  () => import('@/components/world/SubjectPropViewer3D').then((m) => m.SubjectPropViewer3D),
-  { ssr: false }
-);
 const WardrobeDrawer = dynamic(
   () => import('@/components/world/WardrobeDrawer').then((m) => m.WardrobeDrawer),
   { ssr: false }
@@ -1392,11 +1388,11 @@ export function PlayableLibraryHall({
             className="glass-panel fixed bottom-24 right-4 top-16 z-40 flex w-[94vw] max-w-xl flex-col rounded-3xl p-5 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h2 className="font-display text-base font-semibold text-white">
-                {activeDrawer === 'table' && `${seatedSeat?.tableLabel ?? 'Table'} · Squad Hub`}
-                {activeDrawer === 'syllabus' && 'Global Engineering Syllabus & Vault'}
-                {activeDrawer === 'sgpa' && 'Global 10.0 / 4.0 GPA Predictor'}
-                {activeDrawer === 'mod' && 'Group Moderator Command'}
+              <h2 className="font-display text-[1.2rem] font-semibold text-white">
+                {activeDrawer === 'table' && `${seatedSeat?.tableLabel ?? 'Your table'}`}
+                {activeDrawer === 'syllabus' && 'Subjects and notes'}
+                {activeDrawer === 'sgpa' && 'Grade predictor'}
+                {activeDrawer === 'mod' && 'Reports to review'}
               </h2>
               <button
                 type="button"
@@ -1518,7 +1514,6 @@ export function PlayableLibraryHall({
 
               {activeDrawer === 'syllabus' && (
                 <div className="space-y-6">
-                  <SubjectPropViewer3D />
                   <SyllabusTracker
                     subjects={subjects}
                     chapters={chapters}

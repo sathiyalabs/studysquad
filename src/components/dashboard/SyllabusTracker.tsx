@@ -72,10 +72,10 @@ export function SyllabusTracker({
           <BookMarked className="h-4.5 w-4.5 text-white/55" strokeWidth={1.6} />
           <div>
             <h2 className="font-display text-lg font-semibold tracking-tight text-white">
-              2026 Syllabus
+              Your syllabus
             </h2>
             <p className="text-xs text-zinc-400">
-              Global Engineering Curriculum · Unit progress
+              Tick off each unit as you finish it
             </p>
           </div>
         </div>
