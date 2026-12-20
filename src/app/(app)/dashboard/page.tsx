@@ -652,7 +652,7 @@ function DashboardContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('syllabus')}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline decoration-amber-500 decoration-2 underline-offset-4 transition hover:decoration-amber-400"
                 >
                   {nextExam?.target_exam_date ? 'Open the syllabus' : 'Set an exam date'}
                 </button>
@@ -704,7 +704,7 @@ function DashboardContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('sgpa')}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline decoration-amber-500 decoration-2 underline-offset-4 transition hover:decoration-amber-400"
                 >
                   {totalCredits > 0 ? 'Update marks' : 'Add courses'}
                 </button>

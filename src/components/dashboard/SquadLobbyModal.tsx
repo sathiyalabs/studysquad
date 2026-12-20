@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { DoorOpen, Lock, Plus, Unlock, Users, X } from 'lucide-react';
 import type { Subject } from '@/lib/types';
@@ -33,9 +33,9 @@ const GENERAL_FOCUS_OPTIONS = [
 ];
 
 const PRESETS: { value: '25/5' | '50/10' | '90/15'; label: string; desc: string }[] = [
-  { value: '25/5', label: '25 / 5', desc: 'Sprint' },
-  { value: '50/10', label: '50 / 10', desc: 'Deep Work' },
-  { value: '90/15', label: '90 / 15', desc: 'Marathon' },
+  { value: '25/5', label: '25 / 5', desc: 'Short rounds' },
+  { value: '50/10', label: '50 / 10', desc: 'Long focus' },
+  { value: '90/15', label: '90 / 15', desc: 'Full session' },
 ];
 
 export function SquadLobbyModal({
@@ -46,18 +46,34 @@ export function SquadLobbyModal({
   onJoinSquad,
 }: SquadLobbyModalProps) {
   const [tab, setTab] = useState<'create' | 'join'>('create');
-  const [roomName, setRoomName] = useState('Engineering Wing · Table 04');
+  const [roomName, setRoomName] = useState('');
   const [subjectFocus, setSubjectFocus] = useState(
     subjects[0]?.name ?? GENERAL_FOCUS_OPTIONS[0]
   );
   const [preset, setPreset] = useState<'25/5' | '50/10' | '90/15'>('25/5');
   const [startLocked, setStartLocked] = useState(false);
   const [joinCode, setJoinCode] = useState('');
+  const uid = useId();
+  const titleId = `${uid}-title`;
+  const firstFieldRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const t = window.setTimeout(() => firstFieldRef.current?.focus(), 60);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, tab, onClose]);
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     onCreateSquad({
-      roomName: roomName.trim() || 'Engineering Wing · Table 04',
+      roomName: roomName.trim() || `${subjectFocus} table`,
       subjectFocus,
       preset,
       startLocked,
@@ -71,6 +87,10 @@ export function SquadLobbyModal({
     onJoinSquad(cleaned);
   }
 
+  const label = 'block text-[0.95rem] font-semibold text-white';
+  const field =
+    'mt-1.5 w-full min-h-11 rounded-lg border border-white/15 bg-[var(--panel-deep)] px-3.5 text-[0.95rem] text-white placeholder:text-zinc-500 focus:border-amber-500 focus:outline-none';
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -78,87 +98,91 @@ export function SquadLobbyModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(18,26,51,0.62)] p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className="glass-panel w-full max-w-lg rounded-3xl p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="glass-panel w-full max-w-lg rounded-xl p-6"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4 text-white/60" strokeWidth={1.6} />
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Users className="mt-1 h-5 w-5 text-amber-400" strokeWidth={1.7} aria-hidden="true" />
                 <div>
-                  <h2 className="font-display text-lg font-semibold tracking-tight text-white">
-                    New Study Room
+                  <h2 id={titleId} className="font-display text-[1.4rem] font-semibold text-white">
+                    {tab === 'create' ? 'Start a study room' : 'Join a study room'}
                   </h2>
-                  <p className="text-xs text-zinc-400">
-                    4 seats with synced timer and voice
+                  <p className="mt-1 text-[0.95rem] text-zinc-400">
+                    Four seats, one shared focus timer, and voice that stays at the table.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close squad lobby"
-                className="rounded-xl border border-white/10 p-2 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+                aria-label="Close"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/15 text-zinc-300 transition hover:bg-white/5 hover:text-white"
               >
-                <X className="h-4 w-4" strokeWidth={1.5} />
+                <X className="h-4 w-4" strokeWidth={1.7} />
               </button>
             </div>
 
-            {/* Segmented Switch */}
-            <div className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-black/30 p-1">
+            <div className="mt-5 grid grid-cols-2 gap-1 rounded-lg border border-white/15 p-1" role="tablist" aria-label="Start or join">
               {[
-                { id: 'create' as const, label: 'Create Room', icon: Plus },
-                { id: 'join' as const, label: 'Join via Code', icon: DoorOpen },
+                { id: 'create' as const, label: 'Start a room', icon: Plus },
+                { id: 'join' as const, label: 'Join with a code', icon: DoorOpen },
               ].map((item) => (
                 <button
                   key={item.id}
                   type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
                   onClick={() => setTab(item.id)}
-                  className={`relative flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-medium transition ${
-                    tab === item.id ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                  className={`flex min-h-11 items-center justify-center gap-2 rounded-md text-[0.95rem] font-semibold transition ${
+                    tab === item.id ? 'bg-amber-500 text-[#121a33]' : 'text-zinc-300 hover:text-white'
                   }`}
                 >
-                  {tab === item.id && (
-                    <motion.span
-                      layoutId="lobbyTabPill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 rounded-xl border border-white/10 bg-white/10"
-                    />
-                  )}
-                  <item.icon className="relative z-10 h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span className="relative z-10">{item.label}</span>
+                  <item.icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                  {item.label}
                 </button>
               ))}
             </div>
 
             {tab === 'create' ? (
-              <form onSubmit={handleCreate} className="mt-5 space-y-4">
+              <form onSubmit={handleCreate} className="mt-5 space-y-5">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Room Name
+                  <label htmlFor={`${uid}-name`} className={label}>
+                    Room name <span className="font-normal text-zinc-400">(optional)</span>
                   </label>
                   <input
+                    ref={firstFieldRef}
+                    id={`${uid}-name`}
                     type="text"
                     value={roomName}
+                    maxLength={60}
                     onChange={(e) => setRoomName(e.target.value)}
-                    placeholder="e.g. Thursday revision table"
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
+                    placeholder="Thursday revision table"
+                    className={field}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Primary Subject Focus
+                  <label htmlFor={`${uid}-subject`} className={label}>
+                    Subject
                   </label>
                   <select
+                    id={`${uid}-subject`}
                     value={subjectFocus}
                     onChange={(e) => setSubjectFocus(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-[var(--panel-deep)] px-3.5 py-2.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
+                    className={field}
                   >
                     {(subjects.length > 0
                       ? subjects.map((s) => s.name)
@@ -171,108 +195,114 @@ export function SquadLobbyModal({
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Pomodoro Cadence
-                  </label>
+                <fieldset>
+                  <legend className={label}>Focus and break, in minutes</legend>
                   <div className="mt-1.5 grid grid-cols-3 gap-2">
                     {PRESETS.map((p) => (
                       <button
                         key={p.value}
                         type="button"
+                        aria-pressed={preset === p.value}
                         onClick={() => setPreset(p.value)}
-                        className={`rounded-xl border px-3 py-2 text-left transition ${
+                        className={`min-h-14 rounded-lg border px-3 py-2 text-left transition ${
                           preset === p.value
-                            ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
-                            : 'border-white/10 bg-black/30 text-zinc-400 hover:border-white/20'
+                            ? 'border-amber-500 bg-amber-500/15 text-white'
+                            : 'border-white/15 text-zinc-300 hover:border-white/30'
                         }`}
                       >
-                        <div className="font-mono text-xs font-semibold tabular-nums">
-                          {p.label}
-                        </div>
-                        <div className="text-[12px] opacity-75">{p.desc}</div>
+                        <span className="block text-[0.95rem] font-semibold tabular-nums">{p.label}</span>
+                        <span className="block text-[13px] text-zinc-300">{p.desc}</span>
                       </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
 
-                <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-white/15 px-4 py-3">
+                  <div className="flex items-start gap-2.5">
                     {startLocked ? (
-                      <Lock className="h-4 w-4 text-rose-400" strokeWidth={1.5} />
+                      <Lock className="mt-0.5 h-4 w-4 text-rose-400" strokeWidth={1.7} aria-hidden="true" />
                     ) : (
-                      <Unlock className="h-4 w-4 text-emerald-400" strokeWidth={1.5} />
+                      <Unlock className="mt-0.5 h-4 w-4 text-emerald-400" strokeWidth={1.7} aria-hidden="true" />
                     )}
                     <div>
-                      <p className="text-xs font-medium text-white">
-                        {startLocked ? 'Private (Start Locked)' : 'Open Table (4 Seats)'}
+                      <p className="text-[0.95rem] font-semibold text-white">
+                        {startLocked ? 'Invite only' : 'Open to anyone with the code'}
                       </p>
-                      <p className="text-[12.5px] text-zinc-400">
-                        Auto-locks when the 4th scholar joins
-                      </p>
+                      <p className="text-[13px] text-zinc-400">The room closes to new people once all four seats are taken.</p>
                     </div>
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={startLocked}
+                    aria-label="Invite only"
                     onClick={() => setStartLocked((prev) => !prev)}
-                    className={`rounded-lg border px-2.5 py-1 text-[12.5px] font-medium transition ${
-                      startLocked
-                        ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
-                        : 'border-white/15 bg-white/5 text-zinc-300'
+                    className={`relative h-7 w-12 shrink-0 rounded-full border transition ${
+                      startLocked ? 'border-amber-500 bg-amber-500' : 'border-white/25 bg-white/10'
                     }`}
                   >
-                    {startLocked ? 'Locked' : 'Open'}
+                    <span
+                      className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                        startLocked ? 'left-[1.45rem]' : 'left-0.5'
+                      }`}
+                    />
                   </button>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 py-3 text-xs font-semibold text-zinc-950 shadow-[0_0_28px_rgba(245,158,11,0.3)] transition hover:brightness-110"
+                  className="min-h-12 w-full rounded-lg bg-amber-500 text-[1rem] font-semibold text-[#121a33] transition hover:brightness-105"
                 >
-                  Launch Room &amp; Take Seat 1
+                  Start the room
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleJoin} className="mt-5 space-y-4">
+              <form onSubmit={handleJoin} className="mt-5 space-y-5">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Room Invite Code
+                  <label htmlFor={`${uid}-code`} className={label}>
+                    Room code
                   </label>
                   <input
+                    ref={firstFieldRef}
+                    id={`${uid}-code`}
                     type="text"
                     value={joinCode}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. DEMO-7K2"
-                    className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 font-mono text-sm text-white placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none"
+                    placeholder="DEMO-7K2"
+                    className={`${field} font-code tracking-wide`}
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-[12.5px] text-zinc-400">
-                  <span>Demo tables to try:</span>
-                  <div className="flex items-center gap-2">
+                <div className="rounded-lg border border-white/15 px-4 py-3 text-[0.95rem] text-zinc-300">
+                  <p>No code yet? Try a sample table:</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => onJoinSquad('DEMO-7K2')}
-                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-emerald-300 transition hover:bg-emerald-500/20"
+                      className="min-h-11 rounded-lg border border-white/20 px-3 font-code text-[0.9rem] text-white transition hover:border-amber-500"
                     >
-                      DEMO-7K2
+                      DEMO-7K2 <span className="font-sans text-zinc-400">(open)</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onJoinSquad('LOCKED-4')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-mono text-rose-300 transition hover:bg-rose-500/20"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-3 font-code text-[0.9rem] text-white transition hover:border-amber-500"
                     >
-                      <Lock className="h-3 w-3" strokeWidth={1.5} />
-                      LOCKED-4
+                      <Lock className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                      LOCKED-4 <span className="font-sans text-zinc-400">(full)</span>
                     </button>
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-white py-3 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+                  disabled={!joinCode.trim()}
+                  className="min-h-12 w-full rounded-lg bg-amber-500 text-[1rem] font-semibold text-[#121a33] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Join Study Table
+                  Join the room
                 </button>
               </form>
             )}

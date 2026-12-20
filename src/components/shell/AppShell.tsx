@@ -195,8 +195,8 @@ export function AppShell({
               <p className="mt-0.5 truncate text-[12.5px] text-white/55">
                 {[studyProfile.program, studyProfile.year ? `Year ${studyProfile.year}` : null].filter(Boolean).join(' · ')}
               </p>
-              <Link href="/welcome?next=/dashboard" className="mt-1.5 inline-block text-[12.5px] font-medium text-white/70 underline-offset-2 hover:text-white hover:underline">
-                Edit
+              <Link href="/welcome?next=/dashboard" className="mt-1 inline-flex min-h-9 items-center text-[13px] font-semibold text-white underline decoration-amber-500 decoration-2 underline-offset-4">
+                Edit college
               </Link>
             </div>
           ) : (
@@ -397,14 +397,14 @@ export function AppShell({
         <footer className="border-t border-white/[0.08] px-6 py-3 text-sm text-white/55 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>StudySquad v0.1.0</span>
-            <span className="flex flex-wrap items-center gap-4">
-              <Link href="/" className="hover:text-white">
+            <span className="flex flex-wrap items-center gap-x-5">
+              <Link href="/" className="inline-flex min-h-11 items-center hover:text-white">
                 Home
               </Link>
-              <Link href="/library" className="hover:text-white">
+              <Link href="/library" className="inline-flex min-h-11 items-center hover:text-white">
                 Reading library
               </Link>
-              <Link href="/about#privacy" className="hover:text-white">
+              <Link href="/about#privacy" className="inline-flex min-h-11 items-center hover:text-white">
                 Privacy
               </Link>
             </span>
