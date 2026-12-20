@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
-import { ArrowLeft, ArrowRight, Check, MailCheck, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Check, MailCheck, RefreshCw } from 'lucide-react';
 import { GoogleButton } from './GoogleButton';
 import { useSessionStatus } from '@/lib/use-session-status';
 import { DEFAULT_AVATAR_CONFIG, loadScholarEntry, saveScholarEntry } from '@/lib/demo-store';
@@ -273,15 +273,14 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
   if (session === 'signed-in' && stage !== 'done') {
     return (
       <div className="site-card mx-auto max-w-md p-8 text-center">
-        <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#e4f2ea] text-ok">
+        <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok">
           <Check className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink">You’re already signed in</h1>
+        <h1 className="site-display mt-5 text-[1.9rem] text-ink">You’re already signed in</h1>
         <p className="mt-2 text-ink-2">Carry on where you left off.</p>
         <div className="mt-6 flex flex-col gap-3">
           <Link href={nextPath} className="site-btn site-btn-primary h-12">
             Continue
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <button type="button" onClick={signOut} className="site-btn site-btn-secondary h-12">
             Sign out
@@ -298,7 +297,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
       <div className="site-card p-6 sm:p-8">
         {stage === 'start' && (
           <>
-            <h1 className="text-[1.75rem] font-semibold tracking-[-0.03em] text-ink">{heading}</h1>
+            <h1 className="site-display text-[2rem] text-ink">{heading}</h1>
             <p className="mt-2 text-ink-2">Free for college students across India. No password needed.</p>
 
             {emailEnabled && (
@@ -307,7 +306,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
               <GoogleButton enabled={googleEnabled} nextPath={nextPath} gender={avatar.gender} onError={setError} />
             </div>
 
-                <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted">
+                <div className="my-6 flex items-center gap-3 text-[0.86rem] font-medium text-muted">
                   <span className="h-px flex-1 bg-line" />
                   or get a code by email
                   <span className="h-px flex-1 bg-line" />
@@ -328,7 +327,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
               noValidate
             >
               <div>
-                <label htmlFor="signin-name" className="text-sm font-semibold text-ink">
+                <label htmlFor="signin-name" className="text-[0.95rem] font-semibold text-ink">
                   {emailEnabled ? 'Your name' : 'What should we call you?'}
                   {!emailEnabled && <span className="font-normal text-muted"> (optional)</span>}
                 </label>
@@ -346,7 +345,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
 {emailEnabled && (
   <>
               <div>
-                <label htmlFor="signin-email" className="text-sm font-semibold text-ink">
+                <label htmlFor="signin-email" className="text-[0.95rem] font-semibold text-ink">
                   Email address
                 </label>
                 <input
@@ -365,8 +364,8 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
   </>
 )}
               <fieldset>
-                <legend className="text-sm font-semibold text-ink">Your avatar in the 3D library</legend>
-                <p className="mt-0.5 text-xs leading-5 text-muted">
+                <legend className="text-[0.95rem] font-semibold text-ink">Your avatar in the 3D library</legend>
+                <p className="mt-0.5 text-[0.86rem] leading-5 text-muted">
                   Also decides which women-only or men-only tables you can sit at. You can change your look later.
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup">
@@ -386,7 +385,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
               </fieldset>
 
               {error && (
-                <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-[#f1b8b0] bg-[#fdf0ee] px-4 py-3 text-sm text-[#8a2116]">
+                <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-xl border border-[#e2b3aa] bg-madder-soft px-4 py-3 text-[0.95rem] text-madder">
                   {error}
                 </p>
               )}
@@ -395,7 +394,6 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
               {emailEnabled ? (
                 <button type="submit" disabled={sending} className="site-btn site-btn-primary h-12 w-full text-base">
                   {sending ? 'Sending your code…' : 'Email me a code'}
-                  {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 </button>
               ) : (
                 <button
@@ -405,7 +403,6 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
                   data-testid="guest-start"
                 >
                   {startingGuest ? 'Opening StudySquad…' : 'Continue as a guest'}
-                  {!startingGuest && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
                 </button>
               )}
             </form>
@@ -424,12 +421,12 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
 
             {!emailEnabled && (
               <>
-                <p className="mt-3 text-xs leading-5 text-muted">
+                <p className="mt-3 text-[0.86rem] leading-5 text-muted">
                   {guestEnabled
                     ? 'As a guest, everything you make stays in this browser. Nothing is sent to our servers.'
                     : 'Sign-in isn’t set up on this copy of StudySquad yet. You can still browse the library and watch the film.'}
                 </p>
-                <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted">
+                <div className="my-6 flex items-center gap-3 text-[0.86rem] font-medium text-muted">
                   <span className="h-px flex-1 bg-line" />
                   or sign in to keep your work
                   <span className="h-px flex-1 bg-line" />
@@ -451,7 +448,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
               </>
             )}
 
-            <p className="mt-6 text-xs leading-5 text-muted">
+            <p className="mt-6 text-[0.86rem] leading-5 text-muted">
               By continuing you agree to use StudySquad kindly: tables and chats are moderated. Read{' '}
               <Link href="/about#privacy" className="underline underline-offset-4">
                 what we store
@@ -474,12 +471,12 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
                 setStage('start');
                 setError(null);
               }}
-              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-ink"
+              className="inline-flex min-h-10 items-center gap-1.5 text-[0.95rem] font-medium text-ink-2 hover:text-ink"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Change email
             </button>
-            <h1 ref={codeHeadingRef} tabIndex={-1} className="mt-4 text-[1.75rem] font-semibold tracking-[-0.03em] text-ink">
+            <h1 ref={codeHeadingRef} tabIndex={-1} className="site-display mt-4 text-[2rem] text-ink">
               Check your email
             </h1>
             <p className="mt-2 text-ink-2">
@@ -489,7 +486,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
             </p>
 
             {devCode && (
-              <div className="mt-5 rounded-xl border border-[#f3c3a6] bg-brand-soft p-4 text-sm text-ink">
+              <div className="mt-5 rounded-xl border border-[#e3c27e] bg-brand-soft p-4 text-[0.95rem] text-ink">
                 <p className="font-semibold">Local development mode</p>
                 <p className="mt-1 text-ink-2">No email service is set up, so here is the code:</p>
                 <button
@@ -504,7 +501,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
             )}
 
             <fieldset className="mt-6">
-              <legend className="text-sm font-semibold text-ink">Six-digit code</legend>
+              <legend className="text-[0.95rem] font-semibold text-ink">Six-digit code</legend>
               <div className="mt-2 grid grid-cols-6 gap-2" data-testid="otp-box-group">
                 {digits.map((d, idx) => (
                   <input
@@ -537,7 +534,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
             </fieldset>
 
             {error && (
-              <p ref={errorRef} tabIndex={-1} role="alert" className="mt-4 rounded-xl border border-[#f1b8b0] bg-[#fdf0ee] px-4 py-3 text-sm text-[#8a2116]">
+              <p ref={errorRef} tabIndex={-1} role="alert" className="mt-4 rounded-xl border border-[#e2b3aa] bg-madder-soft px-4 py-3 text-[0.95rem] text-madder">
                 {error}
               </p>
             )}
@@ -545,7 +542,7 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
             <button type="submit" disabled={verifying} className="site-btn site-btn-primary mt-6 h-12 w-full text-base">
               {verifying ? 'Checking…' : 'Verify and continue'}
             </button>
-            <div className="mt-4 flex items-center justify-between text-sm text-muted">
+            <div className="mt-4 flex items-center justify-between text-[0.95rem] text-muted">
               <span>Didn’t get it? Check spam.</span>
               <button
                 type="button"
@@ -562,10 +559,10 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
 
         {stage === 'done' && (
           <div className="py-6 text-center" role="status">
-            <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#e4f2ea] text-ok">
+            <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h1 className="mt-5 text-2xl font-semibold tracking-[-0.02em] text-ink">You’re in</h1>
+            <h1 className="site-display mt-5 text-[1.9rem] text-ink">You’re in</h1>
             <p className="mt-2 text-ink-2">Taking you to StudySquad…</p>
           </div>
         )}
@@ -573,14 +570,14 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
 
       <aside className="hidden lg:block" aria-label="Avatar preview">
         <div className="site-card overflow-hidden p-6">
-          <p className="site-label text-muted">Your scholar</p>
+          <p className="text-[0.95rem] font-semibold text-ink">Your character</p>
           <p className="mt-1 text-lg font-semibold text-ink">This is how you’ll appear in the library.</p>
           <div className="mt-4">
             {isDesktop ? (
               <AvatarPreview3D config={avatar} accentHex="#e8590c" />
             ) : null}
           </div>
-          <p className="mt-4 text-sm leading-6 text-muted">
+          <p className="mt-4 text-[0.95rem] leading-6 text-muted">
             Change clothes, hair and more from the wardrobe once you’re inside.
           </p>
         </div>

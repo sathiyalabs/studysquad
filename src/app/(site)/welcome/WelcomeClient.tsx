@@ -14,8 +14,8 @@ export function WelcomeClient() {
 
   return (
     <div className="site-card p-6 sm:p-8">
-      <p className="site-label text-brand-ink">Step 2 of 2</p>
-      <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] text-ink">Where do you study?</h1>
+      <p className="text-[0.95rem] font-semibold text-brand-ink">Step 2 of 2</p>
+      <h1 className="site-display mt-2 text-[2rem] text-ink">Where do you study?</h1>
       <p className="mt-2 text-ink-2">
         This labels your profile and helps us suggest books. StudySquad isn’t connected to your college; nothing is shared
         with it.

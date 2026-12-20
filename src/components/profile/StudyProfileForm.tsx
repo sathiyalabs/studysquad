@@ -76,7 +76,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
   return (
     <form onSubmit={submit} className="space-y-6" noValidate>
       <div>
-        <p id={institutionLabelId} className="text-sm font-semibold text-ink">College or university</p>
+        <p id={institutionLabelId} className="text-[0.95rem] font-semibold text-ink">College or university</p>
         {!notListed ? (
           <div className="mt-1.5">
             <InstitutionCombobox
@@ -103,7 +103,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
             />
           </div>
         )}
-        <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+        <label className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-[0.95rem] text-ink-2">
           <input
             type="checkbox"
             checked={notListed}
@@ -115,7 +115,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
       </div>
 
       <div>
-        <label htmlFor={programId} className="text-sm font-semibold text-ink">
+        <label htmlFor={programId} className="text-[0.95rem] font-semibold text-ink">
           Programme
         </label>
         <select id={programId} value={program} onChange={(e) => setProgram(e.target.value)} className="site-input mt-1.5">
@@ -129,7 +129,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
       </div>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-ink">Year</legend>
+        <legend className="text-[0.95rem] font-semibold text-ink">Year</legend>
         <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Year">
           {STUDY_YEARS.map((y) => (
             <button key={y} type="button" role="radio" aria-checked={year === y} onClick={() => setYear(y)} className="site-chip min-w-14 justify-center">
@@ -140,10 +140,10 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-ink">
+        <legend className="text-[0.95rem] font-semibold text-ink">
           Subjects you study <span className="font-normal text-muted">(optional)</span>
         </legend>
-        <p className="mt-0.5 text-xs text-muted">We use these to suggest books in the library.</p>
+        <p className="mt-0.5 text-[0.86rem] text-muted">We use these to suggest books in the library.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {PICKABLE_SUBJECTS.map((s) => (
             <button key={s} type="button" aria-pressed={subjects.includes(s)} onClick={() => toggleSubject(s)} className="site-chip">
@@ -154,7 +154,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
       </fieldset>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-[#f1b8b0] bg-[#fdf0ee] px-4 py-3 text-sm text-[#8a2116]">
+        <p role="alert" className="rounded-xl border border-[#e2b3aa] bg-madder-soft px-4 py-3 text-[0.95rem] text-madder">
           {error}
         </p>
       )}
@@ -165,7 +165,7 @@ export function StudyProfileForm({ initial, submitLabel, onSubmit, secondaryActi
         </button>
         {secondaryAction}
       </div>
-      <p className="text-xs leading-5 text-muted">Saved in this browser only. You can change it any time from your dashboard.</p>
+      <p className="text-[0.86rem] leading-5 text-muted">Saved in this browser only. You can change it any time from your dashboard.</p>
     </form>
   );
 }

@@ -26,17 +26,16 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:px-8 md:pt-14">
       <header className="max-w-3xl">
-        <p className="site-label text-brand-ink">About</p>
-        <h1 className="site-display mt-3 text-4xl text-ink sm:text-5xl">Made by a student, for students.</h1>
+        <h1 className="site-display text-[2.6rem] text-ink sm:text-[3.4rem]">Made by a student, for students.</h1>
       </header>
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[220px_1fr]">
         <nav aria-label="On this page" className="h-fit lg:sticky lg:top-24">
-          <p className="site-label text-muted">On this page</p>
+          <p className="text-[0.95rem] font-semibold text-ink">On this page</p>
           <ul className="mt-3 space-y-1 border-l border-line">
             {TOC.map((t) => (
               <li key={t.id}>
-                <a href={`#${t.id}`} className="-ml-px flex min-h-10 items-center border-l border-transparent pl-4 text-sm text-ink-2 hover:border-ink hover:text-ink">
+                <a href={`#${t.id}`} className="-ml-px flex min-h-10 items-center border-l-2 border-transparent pl-4 text-[0.95rem] text-ink-2 hover:border-brand hover:text-ink">
                   {t.label}
                 </a>
               </li>

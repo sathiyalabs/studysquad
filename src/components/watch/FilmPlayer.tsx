@@ -18,12 +18,12 @@ export function FilmPlayer({ src, poster, width, height, title }: Props) {
   if (failed) {
     return (
       <div
-        className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[20px] border border-line bg-card p-6 text-center"
+        className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#1c2747] p-6 text-center text-white"
         role="alert"
       >
-        <AlertTriangle className="h-7 w-7 text-brand-ink" aria-hidden="true" />
-        <p className="text-lg font-semibold text-ink">The film couldn’t load here.</p>
-        <p className="max-w-md text-sm leading-6 text-muted">
+        <AlertTriangle className="h-7 w-7 text-brand" aria-hidden="true" />
+        <p className="site-title text-[1.3rem] text-white">The film couldn’t load here.</p>
+        <p className="max-w-md text-[0.98rem] leading-7 text-white/75">
           Check your connection and try again, or open the video file directly.
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
@@ -39,9 +39,9 @@ export function FilmPlayer({ src, poster, width, height, title }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-line bg-ink shadow-[0_30px_80px_rgba(20,20,20,0.18)]">
+    <div className="overflow-hidden rounded-xl border border-white/15 bg-black shadow-[0_40px_90px_-30px_rgba(0,0,0,0.8)]">
       <video
-        className="block aspect-video h-auto w-full bg-ink"
+        className="block aspect-video h-auto w-full bg-black"
         controls
         playsInline
         preload="metadata"

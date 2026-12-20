@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function WelcomePage() {
   return (
-    <div className="site-grid-bg">
+    <div className="bg-[radial-gradient(ellipse_at_top,#e6e8ee,transparent_70%)]">
       <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8 md:py-16">
         <Suspense fallback={<div className="site-card h-[600px] animate-pulse" aria-hidden="true" />}>
           <WelcomeClient />

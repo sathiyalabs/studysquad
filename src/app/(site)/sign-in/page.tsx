@@ -38,7 +38,7 @@ async function SignInContent({ searchParams }: Props) {
 
 export default function SignInPage(props: Props) {
   return (
-    <div className="site-grid-bg">
+    <div className="bg-[radial-gradient(ellipse_at_top,#e6e8ee,transparent_70%)]">
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 md:py-16">
         <Suspense fallback={<div className="site-card mx-auto h-[540px] max-w-md animate-pulse" aria-hidden="true" />}>
           <SignInContent {...props} />
