@@ -1,30 +1,15 @@
 import { NextResponse } from 'next/server';
-import {
-  CAMPUS_SESSION_COOKIE,
-  checkIpRateLimit,
-  extractClientIp,
-  hasCampusSessionSecret,
-  isLocalhostRequest,
-  signCampusSessionToken,
-  verifyRequestOrigin,
-} from '@/lib/campus-otp';
-import { buildGuestSession } from '@/lib/guest-session';
+import { checkIpRateLimit, extractClientIp, verifyRequestOrigin } from '@/lib/campus-otp';
+import { cleanGuestName, GUEST_COOKIE, newGuestId } from '@/lib/guest-session';
 
 /**
- * Starts a guest visit: a signed session cookie with no email or account behind it.
- * Everything a guest makes stays in their own browser; nothing is stored on the server.
+ * Starts a guest visit: a cookie with a random id and no email or account behind it.
+ * Everything a guest makes stays in their own browser; nothing is stored on the server,
+ * and no API treats a guest as signed in. That's why it needs no session secret.
  */
 export async function POST(request: Request) {
   if (!verifyRequestOrigin(request)) {
     return NextResponse.json({ ok: false, error: 'This request came from another site.' }, { status: 403 });
-  }
-
-  const allowLocalFallback = isLocalhostRequest(request);
-  if (!hasCampusSessionSecret(allowLocalFallback)) {
-    return NextResponse.json(
-      { ok: false, error: 'Guest visits aren’t switched on for this copy of StudySquad yet.' },
-      { status: 503 }
-    );
   }
 
   const limit = checkIpRateLimit(extractClientIp(request), Date.now(), 'verify');
@@ -42,16 +27,20 @@ export async function POST(request: Request) {
     // An empty body is fine: the guest gets the default name.
   }
 
-  const session = buildGuestSession({ name: body.name, gender: body.gender });
-  const token = await signCampusSessionToken(session, allowLocalFallback);
+  const id = newGuestId();
+  const session = {
+    guest: true as const,
+    name: cleanGuestName(body.name),
+    gender: body.gender === 'male' ? ('male' as const) : ('female' as const),
+  };
   const response = NextResponse.json({ ok: true, session });
   const isHttps =
     new URL(request.url).protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https';
-  response.cookies.set(CAMPUS_SESSION_COOKIE, token, {
+  response.cookies.set(GUEST_COOKIE, id, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * 30,
     secure: isHttps,
   });
   return response;

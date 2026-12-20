@@ -5,7 +5,6 @@ import { sanitizeNextPath } from '@/lib/auth-redirect';
 import { headers } from 'next/headers';
 import { isGoogleSignInEnabled } from '@/lib/google-auth';
 import { hasCampusMailCredentials } from '@/lib/campus-mailer';
-import { hasCampusSessionSecret } from '@/lib/campus-otp';
 
 function isLocalHost(host: string | null): boolean {
   const name = (host ?? '').split(':')[0].toLowerCase();
@@ -32,7 +31,7 @@ async function SignInContent({ searchParams }: Props) {
       initialError={params.error ?? null}
       mode={params.mode === 'join' ? 'join' : 'sign-in'}
       emailEnabled={hasCampusMailCredentials() || local}
-      guestEnabled={hasCampusSessionSecret(local)}
+      guestEnabled
     />
   );
 }

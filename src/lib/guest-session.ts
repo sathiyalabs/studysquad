@@ -1,13 +1,21 @@
-import type { CampusSessionPayload } from '@/lib/campus-otp';
-import type { AvatarGender } from '@/lib/types';
-
-/** Guests get an address on the reserved .invalid domain, so it can never reach a real inbox. */
-export const GUEST_EMAIL_DOMAIN = 'guest.invalid';
 export const DEFAULT_GUEST_NAME = 'Guest scholar';
 
-export function isGuestEmail(email: string | null | undefined): boolean {
-  return typeof email === 'string' && email.toLowerCase().endsWith(`@${GUEST_EMAIL_DOMAIN}`);
+/**
+ * Guest visits use their own cookie, holding only a random id. It is not signed because it
+ * grants nothing on the server: a guest's work lives in their browser, and no API trusts it.
+ * That keeps guest visits working even before CAMPUS_SESSION_SECRET is configured.
+ */
+export const GUEST_COOKIE = 'studysquad_guest';
+const GUEST_ID_RE = /^guest-[a-f0-9]{12}$/;
+
+export function newGuestId(): string {
+  return `guest-${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
+
+export function isValidGuestId(value: string | undefined | null): value is string {
+  return typeof value === 'string' && GUEST_ID_RE.test(value);
+}
+
 
 export function cleanGuestName(raw: unknown): string {
   if (typeof raw !== 'string') return DEFAULT_GUEST_NAME;
@@ -19,18 +27,4 @@ export function cleanGuestName(raw: unknown): string {
     .trim()
     .slice(0, 40);
   return cleaned || DEFAULT_GUEST_NAME;
-}
-
-export function buildGuestSession(input: { name?: unknown; gender?: unknown }, now = Date.now()): CampusSessionPayload {
-  const id = Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), (b) =>
-    b.toString(16).padStart(2, '0')
-  ).join('');
-  const gender: AvatarGender = input.gender === 'male' ? 'male' : 'female';
-  return {
-    email: `guest-${id}@${GUEST_EMAIL_DOMAIN}`,
-    name: cleanGuestName(input.name),
-    gender,
-    verifiedAt: now,
-    guest: true,
-  };
 }

@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { GUEST_COOKIE, isValidGuestId } from '@/lib/guest-session';
 import {
   CAMPUS_SESSION_COOKIE,
   isLocalhostRequest,
@@ -15,6 +16,13 @@ export async function GET(request: Request) {
   );
 
   if (!session) {
+    const guestId = cookieStore.get(GUEST_COOKIE)?.value;
+    if (isValidGuestId(guestId)) {
+      return NextResponse.json(
+        { authenticated: true, session: { guest: true } },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     // 200 with authenticated:false, so signed-out visitors don't see an error in the console.
     return NextResponse.json(
       { authenticated: false, session: null },

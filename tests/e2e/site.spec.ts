@@ -59,13 +59,13 @@ test.describe('StudySquad website', () => {
     await page.getByLabel('Your name').fill('Meera');
     await page.getByTestId('guest-start').click();
     await expect(page).toHaveURL(/\/welcome/, { timeout: 20_000 });
-    const cookie = (await context.cookies()).find((c) => c.name === 'studysquad_campus_session');
+    const cookie = (await context.cookies()).find((c) => c.name === 'studysquad_guest');
     expect(cookie?.httpOnly).toBe(true);
+    expect(cookie?.value).toMatch(/^guest-[a-f0-9]{12}$/);
     const me = await page.request.get('/api/auth/me');
-    const body = (await me.json()) as { authenticated: boolean; session: { guest?: boolean; email: string } };
+    const body = (await me.json()) as { authenticated: boolean; session: { guest?: boolean } };
     expect(body.authenticated).toBe(true);
     expect(body.session.guest).toBe(true);
-    expect(body.session.email).toMatch(/@guest\.invalid$/);
   });
 
   test('the library offers a 2D view with a working table and focus timer', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { GUEST_COOKIE } from '@/lib/guest-session';
 import {
   CAMPUS_OTP_CHALLENGE_COOKIE,
   CAMPUS_SESSION_COOKIE,
@@ -15,5 +16,6 @@ export async function POST(request: Request) {
   const response = NextResponse.json({ ok: true });
   response.cookies.delete(CAMPUS_SESSION_COOKIE);
   response.cookies.delete(CAMPUS_OTP_CHALLENGE_COOKIE);
+  response.cookies.delete(GUEST_COOKIE);
   return response;
 }

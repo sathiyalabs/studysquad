@@ -1,3 +1,4 @@
+import { GUEST_COOKIE, isValidGuestId } from '@/lib/guest-session';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   isLocalhostRequest,
@@ -41,10 +42,9 @@ export function resolveRouteAccess(params: {
 
 export async function updateSession(request: NextRequest) {
   const campusToken = request.cookies.get(CAMPUS_SESSION_COOKIE)?.value;
-  const hasCampusSession = await hasValidCampusSessionCookie(
-    campusToken,
-    isLocalhostRequest(request)
-  );
+  const hasCampusSession =
+    (await hasValidCampusSessionCookie(campusToken, isLocalhostRequest(request))) ||
+    isValidGuestId(request.cookies.get(GUEST_COOKIE)?.value);
   const decision = resolveRouteAccess({
     pathname: request.nextUrl.pathname,
     isConfigured: false,
