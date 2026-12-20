@@ -68,6 +68,17 @@ test.describe('StudySquad website', () => {
     expect(body.session.email).toMatch(/@guest\.invalid$/);
   });
 
+  test('the library offers a 2D view with a working table and focus timer', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('studysquad_library_view_v1', '2d'));
+    await signInWithDevCode(page, '/common-room');
+    await expect(page.getByTestId('library-2d')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /Table 1/ }).click();
+    await expect(page.getByTestId('focus-timer')).toBeVisible();
+    await page.getByTestId('timer-toggle').click();
+    await expect(page.getByTestId('timer-toggle')).toHaveText(/Pause/);
+    await expect(page.getByTestId('milestone-toast')).toContainText('Pulled up a chair');
+  });
+
   test('mobile menu opens, traps nothing and closes with Escape', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

@@ -156,7 +156,7 @@ function createRoughnessTexture(
 export function getSharedFabricNormalTexture(anisotropy = 8): THREE.CanvasTexture {
   return createFlatNormalTexture(
     'cc0-fabric-nor',
-    '/textures/linen/normal-gl.jpg',
+    '/textures/linen/normal-gl.webp',
     6,
     6,
     anisotropy
@@ -176,8 +176,8 @@ export function getSharedFabricAlbedoTexture(anisotropy = 8): THREE.CanvasTextur
   const tex = finishTexture(c, true, 5, 5, anisotropy, false);
   bindCC0DiffuseAndRoughness(
     tex,
-    '/textures/linen/diffuse.jpg',
-    '/textures/linen/roughness.jpg'
+    '/textures/linen/diffuse.webp',
+    '/textures/linen/roughness.webp'
   );
   singleTexCache.set('cc0-fabric-albedo', tex);
   return tex;
@@ -186,7 +186,7 @@ export function getSharedFabricAlbedoTexture(anisotropy = 8): THREE.CanvasTextur
 export function getSharedFabricRoughnessTexture(anisotropy = 8): THREE.CanvasTexture {
   return createRoughnessTexture(
     'cc0-fabric-rough',
-    '/textures/linen/roughness.jpg',
+    '/textures/linen/roughness.webp',
     5,
     5,
     anisotropy
@@ -196,7 +196,7 @@ export function getSharedFabricRoughnessTexture(anisotropy = 8): THREE.CanvasTex
 export function getBrushedBrassNormalTexture(anisotropy = 4): THREE.CanvasTexture {
   return createFlatNormalTexture(
     'cc0-brass-nor',
-    '/textures/brass/normal-gl.jpg',
+    '/textures/brass/normal-gl.webp',
     2,
     2,
     anisotropy
@@ -301,10 +301,10 @@ export function createHerringboneWalnutPbr(anisotropy = 8): PbrTextureSet {
   }
 
   const map = finishTexture(albedoC, true, 9, 8, anisotropy);
-  bindCC0DiffuseAndRoughness(map, '/textures/oak/diffuse.jpg', '/textures/oak/roughness.jpg');
+  bindCC0DiffuseAndRoughness(map, '/textures/oak/diffuse.webp', '/textures/oak/roughness.webp');
   const normalMap = createFlatNormalTexture(
     'cc0-oak-nor',
-    '/textures/oak/normal-gl.jpg',
+    '/textures/oak/normal-gl.webp',
     9,
     8,
     anisotropy
@@ -347,14 +347,14 @@ export function createVeinedMarblePbr(anisotropy = 4): PbrTextureSet {
   const map = finishTexture(albedoC, true, 6, 5, anisotropy);
   bindCC0DiffuseAndRoughness(
     map,
-    '/textures/travertine/diffuse.jpg',
-    '/textures/travertine/roughness.jpg'
+    '/textures/travertine/diffuse.webp',
+    '/textures/travertine/roughness.webp'
   );
   const marbleSet: PbrTextureSet = {
     map,
     normalMap: createFlatNormalTexture(
       'cc0-travertine-nor',
-      '/textures/travertine/normal-gl.jpg',
+      '/textures/travertine/normal-gl.webp',
       6,
       5,
       anisotropy
@@ -390,14 +390,14 @@ export function createWarmPlasterPbr(anisotropy = 4): PbrTextureSet {
   const map = finishTexture(albedoC, true, 5, 2.5, anisotropy);
   bindCC0DiffuseAndRoughness(
     map,
-    '/textures/plaster/diffuse.jpg',
-    '/textures/plaster/roughness.jpg'
+    '/textures/plaster/diffuse.webp',
+    '/textures/plaster/roughness.webp'
   );
   const plasterSet: PbrTextureSet = {
     map,
     normalMap: createFlatNormalTexture(
       'cc0-plaster-nor',
-      '/textures/plaster/normal-gl.jpg',
+      '/textures/plaster/normal-gl.webp',
       5,
       2.5,
       anisotropy
@@ -427,12 +427,12 @@ export function createSlattedOakPbr(anisotropy = 4): PbrTextureSet {
   const map = finishTexture(albedoC, true, 4, 2, anisotropy);
   bindCC0DiffuseAndRoughness(
     map,
-    '/textures/walnut/diffuse.jpg',
-    '/textures/walnut/roughness.jpg'
+    '/textures/walnut/diffuse.webp',
+    '/textures/walnut/roughness.webp'
   );
   const normalMap = createFlatNormalTexture(
     'cc0-walnut-nor',
-    '/textures/walnut/normal-gl.jpg',
+    '/textures/walnut/normal-gl.webp',
     4,
     2,
     anisotropy
@@ -569,7 +569,7 @@ export function createCodeScreenTexture(anisotropy = 4): THREE.CanvasTexture {
   ctx.fillRect(0, 0, 256, 16);
   ctx.fillStyle = '#38BDF8';
   ctx.font = 'bold 8px monospace';
-  ctx.fillText('main.c — 26CSE1002J', 8, 11);
+  ctx.fillText('main.c', 8, 11);
 
   const lines: [string, string][] = [
     ['#include <stdio.h>', '#F472B6'],
@@ -626,7 +626,7 @@ export function createOpenNotebookTexture(
   ctx.fillStyle = '#1E293B';
   ctx.font = 'bold 8.5px serif';
   if (mode === 'math') {
-    ctx.fillText('26MAB1001T · Calculus', 12, 24);
+    ctx.fillText('Calculus · notes', 12, 24);
     ctx.font = '8px monospace';
     ctx.fillText('det(A - λI) = 0', 12, 48);
     ctx.fillText('∬ f(r,θ) r dr dθ', 144, 48);
@@ -635,11 +635,11 @@ export function createOpenNotebookTexture(
     ctx.font = '8px monospace';
     ctx.fillText('Hψ = Eψ · sp³ 109.5°', 12, 48);
   } else if (mode === 'lang') {
-    ctx.fillText('26LCA · Lexicon', 12, 24);
+    ctx.fillText('Lexicon', 12, 24);
     ctx.font = '8px sans-serif';
     ctx.fillText('Bonjour · Guten Tag', 12, 48);
   } else {
-    ctx.fillText('26CSE1002J · Pointers', 12, 24);
+    ctx.fillText('Pointers · notes', 12, 24);
     ctx.font = '8px monospace';
     ctx.fillText('int *p = &arr[0];', 12, 48);
     ctx.fillText('O(n log n)', 144, 48);
@@ -806,12 +806,12 @@ export function createWovenRugPbr(anisotropy = 4): PbrTextureSet {
   }
 
   const map = finishTexture(albedoC, true, 1, 1, anisotropy);
-  bindCC0DiffuseAndRoughness(map, '/textures/wool/diffuse.jpg', '/textures/wool/roughness.jpg');
+  bindCC0DiffuseAndRoughness(map, '/textures/wool/diffuse.webp', '/textures/wool/roughness.webp');
   const set: PbrTextureSet = {
     map,
     normalMap: createFlatNormalTexture(
       'cc0-wool-nor',
-      '/textures/wool/normal-gl.jpg',
+      '/textures/wool/normal-gl.webp',
       1,
       1,
       anisotropy

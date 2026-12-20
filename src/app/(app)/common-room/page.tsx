@@ -1,13 +1,7 @@
 'use client';
 
-import { PlayableLibraryHall } from '@/components/world/PlayableLibraryHall';
+import { LibraryExperience } from '@/components/world/LibraryExperience';
 
 export default function CommonRoomPage() {
-  return (
-    <PlayableLibraryHall
-      roomCode="THE-LIBRARY"
-      roomTitle="The Library"
-      isCommonHall
-    />
-  );
+  return <LibraryExperience roomCode="THE-LIBRARY" roomTitle="The Library" isCommonHall />;
 }

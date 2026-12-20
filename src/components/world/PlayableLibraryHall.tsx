@@ -13,6 +13,7 @@ import {
   Check,
   Copy,
   LayoutDashboard,
+  Map as MapIcon,
   MessageSquare,
   MicOff,
   Pause,
@@ -121,6 +122,9 @@ function formatClock(totalSeconds: number): string {
   return `${mins}:${secs}`;
 }
 import type { SeatAnchor } from '@/lib/three/library-architecture';
+import { tableSubjectName } from '@/lib/three/library-architecture';
+import { LibraryLoading } from '@/components/world/LibraryLoading';
+import { LIBRARY_VIEW_EVENT } from '@/lib/library-view';
 import { ALL_LIBRARY_TABLES, FLOOR_SPECS, zoneLabel } from '@/lib/three/library-architecture';
 import type {
   AvatarConfig,
@@ -443,11 +447,7 @@ export function PlayableLibraryHall({
   }, [tableMembers, roomCode, seatedSeat]);
 
   if (loading || !profile) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--panel-deep)] text-sm text-zinc-300">
-        Loading 3D Engineering Campus...
-      </div>
-    );
+    return <LibraryLoading />;
   }
 
   if (profile.account_status === 'disqualified') {
@@ -1061,6 +1061,17 @@ export function PlayableLibraryHall({
 
               <button
                 type="button"
+                data-testid="switch-to-2d"
+                title="Switch to the simple 2D view"
+                onClick={() => window.dispatchEvent(new CustomEvent(LIBRARY_VIEW_EVENT, { detail: '2d' }))}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/14 bg-[var(--panel-deep)]/84 px-2.5 py-1.5 text-[11px] font-medium text-white/85 backdrop-blur-md transition hover:border-white/35 hover:text-white"
+              >
+                <MapIcon className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                <span>2D view</span>
+              </button>
+
+              <button
+                type="button"
                 aria-label="Toggle SFX Mute"
                 title={sfxMuted ? 'Unmute SFX' : 'Mute SFX'}
                 onClick={() => {
@@ -1129,7 +1140,7 @@ export function PlayableLibraryHall({
                 {seatedSeat.tableLabel} · Seat {seatedSeat.seatIndex + 1}
               </p>
               <p className="font-mono text-[10px] text-emerald-300">
-                {tableMembers.length}/4 at table · {seatedSeat.subjectCode}
+                {tableMembers.length}/4 at table · {tableSubjectName(seatedSeat.subjectCode)}
               </p>
             </div>
 

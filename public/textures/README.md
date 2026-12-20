@@ -21,3 +21,7 @@ by the material. Diffuse and roughness channels are packed into the diffuse
 texture's alpha channel for GPU texture-budget efficiency; the roughness maps
 remain separate source files. The downloaded source maps are retained locally
 at 1K; only the maps required by the active scene are uploaded to the GPU.
+
+The maps are stored as WebP (diffuse at quality 84, roughness at 80 in
+greyscale, normals at 92), re-encoded from the 1K JPEG downloads to cut the
+3D library's texture download from about 13 MB to under 4 MB.

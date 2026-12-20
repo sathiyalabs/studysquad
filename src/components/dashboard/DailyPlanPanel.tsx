@@ -34,7 +34,7 @@ export function DailyPlanPanel({
   const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [subjectName, setSubjectName] = useState(
-    subjects[0]?.name ?? '26CSE1002J · Programming for Problem Solving'
+    subjects[0]?.name ?? 'General study'
   );
   const [minutes, setMinutes] = useState(30);
   const [priority, setPriority] = useState<TaskPriority>('High');

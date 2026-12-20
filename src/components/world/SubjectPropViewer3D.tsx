@@ -6,11 +6,11 @@ import { disposeObject3D } from '@/lib/three/humanoid-loader';
 import { buildSubjectPropCluster } from '@/lib/three/pbr-textures';
 
 const SUBJECT_TABS = [
-  { code: '26CSE1002J', label: 'PPS (C)' },
-  { code: '26MAB1001T', label: 'Math' },
-  { code: '26CYB1002J', label: 'Chem' },
-  { code: '26BTB1001T', label: 'Comp Bio' },
-  { code: '26LCA1003J', label: '26LCA Lang' },
+  { code: '26CSE1002J', label: 'Programming' },
+  { code: '26MAB1001T', label: 'Maths' },
+  { code: '26CYB1002J', label: 'Chemistry' },
+  { code: '26BTB1001T', label: 'Biology' },
+  { code: '26LCA1003J', label: 'Languages' },
 ];
 
 export function SubjectPropViewer3D() {

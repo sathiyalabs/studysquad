@@ -44,7 +44,7 @@ export const MILESTONES: Milestone[] = [
   { id: 'five-books', title: 'Five books explored', detail: 'Five different books opened.', earned: (p) => p.booksOpened.length >= 5 },
   { id: 'first-answer', title: 'First answer checked', detail: 'You tried a practice question and checked it.', earned: (p) => p.answersChecked >= 1 },
   { id: 'practice-set', title: 'Practice set finished', detail: 'You checked every answer in a practice set.', earned: (p) => p.practiceSetsFinished.length >= 1 },
-  { id: 'first-seat', title: 'Pulled up a chair', detail: 'You took a seat in the 3D library.', earned: (p) => p.tookASeat },
+  { id: 'first-seat', title: 'Pulled up a chair', detail: 'You took a seat at a library table.', earned: (p) => p.tookASeat },
   { id: 'first-focus', title: 'First focus block', detail: 'You finished a timed study task.', earned: (p) => p.focusSessions >= 1 },
   { id: 'focus-hour', title: 'An hour of focus', detail: 'Sixty minutes of finished study tasks.', earned: (p) => p.focusMinutes >= 60 },
   { id: 'first-chapter', title: 'Chapter done', detail: 'You marked a chapter as completed.', earned: (p) => p.chaptersDone >= 1 },

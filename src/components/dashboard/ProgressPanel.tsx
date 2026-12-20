@@ -10,7 +10,7 @@ const NEXT_STEP: Record<string, { hint: string; label: string; href: string }> =
   'five-books': { hint: 'explore five different books.', label: 'Browse the library', href: '/library' },
   'first-answer': { hint: 'try a practice question and check it.', label: 'Practice sets', href: '/library?kind=practice' },
   'practice-set': { hint: 'mark every answer in one practice set.', label: 'Practice sets', href: '/library?kind=practice' },
-  'first-seat': { hint: 'take a seat at a table in the 3D library.', label: 'Walk in', href: '/common-room' },
+  'first-seat': { hint: 'take a seat at a table in the library.', label: 'Walk in', href: '/common-room' },
   'first-focus': { hint: 'add a task to Today’s Focus and tick it off.', label: 'Plan a block', href: '#todays-focus' },
   'focus-hour': { hint: 'reach sixty minutes of finished tasks.', label: 'Plan a block', href: '#todays-focus' },
   'first-chapter': { hint: 'mark a chapter as completed.', label: 'Syllabus', href: '/dashboard?tab=syllabus' },

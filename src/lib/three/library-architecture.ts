@@ -182,6 +182,22 @@ const FLOOR_SUBJECT_CODES: Record<FloorIndex, readonly string[]> = {
   7: ['26LCA1005J', '26LCA1002J', '26MAB1001T', '26CSE1002J', '26CYB1002J', '26BTB1001T'],
 };
 
+/** What a table is for, in plain words. The codes stay internal (they pick desk props). */
+const TABLE_SUBJECT_NAMES: Record<string, string> = {
+  '26CSE1002J': 'Programming',
+  '26MAB1001T': 'Mathematics',
+  '26CYB1002J': 'Chemistry',
+  '26BTB1001T': 'Biology',
+  '26LCA1003J': 'Languages',
+  '26LCA1004J': 'Physics',
+  '26LCA1005J': 'Electronics',
+  '26LCA1002J': 'Open study',
+};
+
+export function tableSubjectName(code: string): string {
+  return TABLE_SUBJECT_NAMES[code] ?? 'Open study';
+}
+
 export function zoneLabel(zone: TableGenderZone): string {
   if (zone === 'coed') return 'Co-Ed';
   if (zone === 'women') return 'Women Only';

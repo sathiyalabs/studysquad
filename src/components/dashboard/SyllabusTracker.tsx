@@ -81,6 +81,7 @@ export function SyllabusTracker({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {subjects.some((s) => s.category === 'language') && (
           <select
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value)}
@@ -93,6 +94,7 @@ export function SyllabusTracker({
             <option value="26LCA1005J">Japanese (26LCA1005J)</option>
             <option value="26LCA1002J">Chinese (26LCA1002J)</option>
           </select>
+          )}
           <button
             type="button"
             onClick={() => setShowAddSubject((prev) => !prev)}

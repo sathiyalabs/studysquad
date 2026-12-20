@@ -2,7 +2,8 @@
 
 import { Suspense, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { PlayableLibraryHall } from '@/components/world/PlayableLibraryHall';
+import { LibraryExperience } from '@/components/world/LibraryExperience';
+import { LibraryLoading } from '@/components/world/LibraryLoading';
 import { loadDemoDatabase } from '@/lib/demo-store';
 
 function RoomPageInner() {
@@ -16,22 +17,14 @@ function RoomPageInner() {
   });
 
   return (
-    <PlayableLibraryHall
-      roomCode={roomCode}
-      roomTitle={roomTitle}
-      isCommonHall={false}
-    />
+    <LibraryExperience roomCode={roomCode} roomTitle={roomTitle} isCommonHall={false} />
   );
 }
 
 export default function RoomPage() {
   return (
     <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--panel-deep)] text-sm text-zinc-300">
-          Loading 3D Study Room...
-        </div>
-      }
+      fallback={<LibraryLoading label="Opening your study room…" />}
     >
       <RoomPageInner />
     </Suspense>

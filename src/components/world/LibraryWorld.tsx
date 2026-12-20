@@ -63,6 +63,7 @@ import {
   LIBRARY_DOORS,
   LIBRARY_STAIRCASES,
   resolveGrandLibraryMovement,
+  tableSubjectName,
   VESTIBULE_BOUNDS,
   zoneLabel,
   type FloorIndex,
@@ -70,6 +71,7 @@ import {
   type SeatAnchor,
 } from '@/lib/three/library-architecture';
 import { LIBRARY_3D_THEMES } from '@/lib/three/library-themes';
+import { WEBGL_FAILED_EVENT } from '@/lib/library-view';
 import {
   createDustMotesShaderMaterial,
   createLampHaloShaderMaterial,
@@ -745,6 +747,8 @@ export function LibraryWorld({
         powerPreference: 'high-performance',
       });
     } catch {
+      // No usable WebGL here: hand over to the 2D view instead of leaving a blank screen.
+      window.dispatchEvent(new CustomEvent(WEBGL_FAILED_EVENT));
       return;
     }
     rendererRef.current = renderer;
@@ -2297,7 +2301,7 @@ export function LibraryWorld({
         makeCurvedPageGeo(false),
         new THREE.MeshStandardMaterial({
           map: buildSpreadPageTex(
-            'GLOBAL · 26CSE1002J / 26BTB1001T',
+            'Dynamic programming · notes',
             [
               'F(i,j) = max(F(i-1,j-1)+s,',
               '  F(i-1,j)-d, F(i,j-1)-d)',
@@ -3361,7 +3365,7 @@ export function LibraryWorld({
                       x: Math.round((projVec.x * 0.5 + 0.5) * cw),
                       y: Math.round((-projVec.y * 0.5 + 0.5) * ch),
                       text: `T${tb.tableNumber} · ${zoneLabel(tb.zone)}`,
-                      subtext: `${tb.members.length}/4 · ${tb.subjectCode}`,
+                      subtext: `${tb.members.length}/4 · ${tableSubjectName(tb.subjectCode)}`,
                       kind: 'table',
                     });
                   }
