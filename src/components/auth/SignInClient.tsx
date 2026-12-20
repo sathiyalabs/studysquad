@@ -439,7 +439,11 @@ export function SignInClient({ nextPath, googleEnabled, initialError, mode, emai
                   nextPath={nextPath}
                   gender={avatar.gender}
                   onError={setError}
-                  unavailableHint="Email codes aren’t switched on yet either, so a guest visit is the way in for now."
+                  unavailableHint={
+                    guestEnabled
+                      ? 'Email codes aren’t switched on yet either, so a guest visit is the way in for now.'
+                      : 'Email codes aren’t switched on yet either.'
+                  }
                 />
                 <span className="sr-only" data-testid="email-codes-off">
                   Email codes aren’t switched on for this copy of StudySquad yet.
