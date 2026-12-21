@@ -1,5 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyStudyMinutesToProfile, getTodayIsoDate } from '@/lib/planner-logic';
+import {
+  applyStudyMinutesToProfile,
+  getTodayIsoDate,
+  toLocalIsoDate,
+} from '@/lib/planner-logic';
 import type { Profile } from '@/lib/types';
 
 // StudySquad's students are in India (UTC+5:30). Run these checks in that
@@ -35,6 +39,10 @@ function makeProfile(lastStudyDate: string | null, streak: number): Profile {
 describe('study day follows the student’s own calendar', () => {
   it('treats 1 AM in India as the new day, not yesterday', () => {
     expect(getTodayIsoDate(ONE_AM_IST_DEC_22)).toBe('2026-12-22');
+  });
+
+  it('pads single-digit months and days', () => {
+    expect(toLocalIsoDate(new Date(2027, 0, 5, 23, 59))).toBe('2027-01-05');
   });
 
   it('keeps a streak going for a student who studies just after midnight', () => {

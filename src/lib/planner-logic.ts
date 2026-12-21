@@ -157,8 +157,22 @@ export const DEFAULT_SEM1_SUBJECTS: DefaultSubjectSeed[] = [
   },
 ];
 
+/**
+ * The calendar date (YYYY-MM-DD) of `date` in the device's own time zone.
+ *
+ * `toISOString()` is always UTC, so in India (UTC+5:30) it reports
+ * yesterday's date until 05:30 in the morning. Study days, plans and
+ * streaks have to follow the student's clock instead.
+ */
+export function toLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function getTodayIsoDate(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return toLocalIsoDate(now);
 }
 
 export function createPlanTask(input: {
