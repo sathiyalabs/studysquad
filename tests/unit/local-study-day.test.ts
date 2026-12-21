@@ -1,0 +1,49 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { applyStudyMinutesToProfile, getTodayIsoDate } from '@/lib/planner-logic';
+import type { Profile } from '@/lib/types';
+
+// StudySquad's students are in India (UTC+5:30). Run these checks in that
+// time zone so a UTC-only date calculation cannot pass by accident on a CI
+// machine that happens to run in UTC.
+const originalTz = process.env.TZ;
+beforeAll(() => {
+  process.env.TZ = 'Asia/Kolkata';
+});
+afterAll(() => {
+  process.env.TZ = originalTz;
+});
+
+// 01:00 on 22 Dec in India is still 19:30 on 21 Dec in UTC.
+const ONE_AM_IST_DEC_22 = new Date('2026-12-21T19:30:00Z');
+
+function makeProfile(lastStudyDate: string | null, streak: number): Profile {
+  return {
+    id: 'user-1',
+    email: 'scholar@gmail.com',
+    full_name: 'Aarav',
+    avatar_url: null,
+    role: 'student',
+    account_status: 'active',
+    streak_count: streak,
+    xp_points: 0,
+    total_study_minutes: 0,
+    last_study_date: lastStudyDate,
+    created_at: '2026-12-01T00:00:00Z',
+  };
+}
+
+describe('study day follows the student’s own calendar', () => {
+  it('treats 1 AM in India as the new day, not yesterday', () => {
+    expect(getTodayIsoDate(ONE_AM_IST_DEC_22)).toBe('2026-12-22');
+  });
+
+  it('keeps a streak going for a student who studies just after midnight', () => {
+    // Studied on 21 Dec, then again at 1 AM on 22 Dec: two days in a row.
+    const profile = makeProfile('2026-12-21', 4);
+    const today = getTodayIsoDate(ONE_AM_IST_DEC_22);
+    const updated = applyStudyMinutesToProfile(profile, 30, 60, today);
+
+    expect(updated.streak_count).toBe(5);
+    expect(updated.last_study_date).toBe('2026-12-22');
+  });
+});
