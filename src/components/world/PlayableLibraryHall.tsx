@@ -225,7 +225,9 @@ export function PlayableLibraryHall({
   // Table Pomodoro Timer
   const [preset, setPreset] = useState<FocusPreset>('25/5');
   const [pomodoro, setPomodoro] = useState(() => createFocusTimer('25/5'));
-  const [pomodoroNowMs, setPomodoroNowMs] = useState(() => Date.now());
+  // Starts at 0 because Date.now() can't be read while the page is prerendered. A stopped
+  // timer ignores the clock, and starting or ticking always sets the real time first.
+  const [pomodoroNowMs, setPomodoroNowMs] = useState(0);
   const timerRunning = pomodoro.isRunning;
   const remainingSec = computeRemainingSeconds(pomodoro, pomodoroNowMs);
 
