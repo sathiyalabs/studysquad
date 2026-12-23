@@ -99,6 +99,13 @@ import {
   returnBookToShelf,
   type BookLoanRecord,
 } from '@/lib/library-books';
+import {
+  computeRemainingSeconds,
+  createFocusTimer,
+  pauseTimer,
+  startTimer,
+  type FocusPreset,
+} from '@/lib/room-logic';
 import { sfx } from '@/lib/sfx-engine';
 import {
   applyTableMediaVote,
@@ -216,9 +223,13 @@ export function PlayableLibraryHall({
   }, [pendingMediaReq]);
 
   // Table Pomodoro Timer
-  const [preset, setPreset] = useState<'25/5' | '50/10' | '90/15'>('25/5');
-  const [remainingSec, setRemainingSec] = useState(1500);
-  const [timerRunning, setTimerRunning] = useState(false);
+  const [preset, setPreset] = useState<FocusPreset>('25/5');
+  const [pomodoro, setPomodoro] = useState(() => createFocusTimer('25/5'));
+  // Starts at 0 because Date.now() can't be read while the page is prerendered. A stopped
+  // timer ignores the clock, and starting or ticking always sets the real time first.
+  const [pomodoroNowMs, setPomodoroNowMs] = useState(0);
+  const timerRunning = pomodoro.isRunning;
+  const remainingSec = computeRemainingSeconds(pomodoro, pomodoroNowMs);
 
   // Voice State
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -332,21 +343,25 @@ export function PlayableLibraryHall({
     return () => window.clearInterval(id);
   }, [pendingMediaReq]);
 
-  // Pomodoro tick
+  // Pomodoro tick: the interval only refreshes the clock. Time left comes from when the
+  // timer started, so throttled ticks in a background tab can't slow the countdown.
   useEffect(() => {
-    if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          sfx.playPomodoroBell();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timerRunning]);
+    if (!pomodoro.isRunning) return;
+    const tick = () => {
+      const now = Date.now();
+      setPomodoroNowMs(now);
+      if (computeRemainingSeconds(pomodoro, now) <= 0) {
+        setPomodoro(pauseTimer(pomodoro, now));
+        sfx.playPomodoroBell();
+      }
+    };
+    const id = window.setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [pomodoro]);
 
   // Keyboard shortcuts: M Mic, D Deafen, Space PTT, Tab HUD
   useEffect(() => {
@@ -756,11 +771,17 @@ export function PlayableLibraryHall({
     sfx.playUiClick();
   }
 
-  function handleSelectPreset(p: '25/5' | '50/10' | '90/15') {
+  function handleSelectPreset(p: FocusPreset) {
     setPreset(p);
-    setTimerRunning(false);
-    setRemainingSec(p === '90/15' ? 5400 : p === '50/10' ? 3000 : 1500);
+    setPomodoro(createFocusTimer(p));
     sfx.playUiClick();
+  }
+
+  function handleTogglePomodoro() {
+    const now = Date.now();
+    setPomodoroNowMs(now);
+    setPomodoro((curr) => (curr.isRunning ? pauseTimer(curr, now) : startTimer(curr, now)));
+    sfx.playPomodoroBell();
   }
 
   function handleSelectOutfit(outfitId: string) {
@@ -1127,10 +1148,7 @@ export function PlayableLibraryHall({
               <button
                 type="button"
                 aria-label={timerRunning ? 'Pause Pomodoro' : 'Start Pomodoro'}
-                onClick={() => {
-                  setTimerRunning((r) => !r);
-                  sfx.playPomodoroBell();
-                }}
+                onClick={handleTogglePomodoro}
                 className="btn-theme-primary rounded-lg p-1.5"
               >
                 {timerRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
