@@ -7,6 +7,17 @@ import type {
   TableMediaVote,
 } from '@/lib/table-media-consent';
 import type { WorldPlayerState } from '@/lib/types';
+import {
+  parseBookLoans,
+  parseMediaRequest,
+  parseMediaState,
+  parseMediaVote,
+  parsePlayerLeaveId,
+  parseScreenShareState,
+  parseSeatConsentRequest,
+  parseSeatConsentResponse,
+  parseWorldPlayerState,
+} from '@/lib/world-sync-messages';
 
 export interface TableScreenShareStatus {
   tableId: string;
@@ -55,30 +66,62 @@ export function createWorldSyncBridge(
   const channelName = `studysquad_world_${roomCode}`;
   let bc: BroadcastChannel | null = null;
 
+  // Every incoming payload is untrusted: drop anything that fails its schema
+  // instead of letting it reach the render loop or the table UI.
+  const receive = {
+    player(raw: unknown) {
+      const player = parseWorldPlayerState(raw);
+      if (player) callbacks.onPlayerUpdate(player);
+    },
+    leave(raw: unknown) {
+      const playerId = parsePlayerLeaveId(raw);
+      if (playerId) callbacks.onPlayerLeave(playerId);
+    },
+    consentRequest(raw: unknown) {
+      const req = parseSeatConsentRequest(raw);
+      if (req) callbacks.onConsentRequest?.(req);
+    },
+    consentResponse(raw: unknown) {
+      const res = parseSeatConsentResponse(raw);
+      if (res) callbacks.onConsentResponse?.(res);
+    },
+    bookLoans(raw: unknown) {
+      const loans = parseBookLoans(raw);
+      if (loans) callbacks.onBookLoansSync?.(loans);
+    },
+    mediaRequest(raw: unknown) {
+      const req = parseMediaRequest(raw);
+      if (req) callbacks.onMediaRequest?.(req);
+    },
+    mediaVote(raw: unknown) {
+      const vote = parseMediaVote(raw);
+      if (vote) callbacks.onMediaVote?.(vote);
+    },
+    mediaState(raw: unknown) {
+      const state = parseMediaState(raw);
+      if (state) callbacks.onMediaState?.(state);
+    },
+    screenShare(raw: unknown) {
+      const state = parseScreenShareState(raw);
+      if (state) callbacks.onScreenShareState?.(state);
+    },
+  };
+
   if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
     bc = new BroadcastChannel(channelName);
     bc.onmessage = (ev) => {
-      const msg = ev.data;
-      if (!msg) return;
-      if (msg.type === 'PLAYER_STATE' && msg.player) {
-        callbacks.onPlayerUpdate(msg.player as WorldPlayerState);
-      } else if (msg.type === 'PLAYER_LEAVE' && msg.playerId) {
-        callbacks.onPlayerLeave(msg.playerId as string);
-      } else if (msg.type === 'CONSENT_REQ' && msg.request) {
-        callbacks.onConsentRequest?.(msg.request as SeatConsentRequest);
-      } else if (msg.type === 'CONSENT_RES' && msg.response) {
-        callbacks.onConsentResponse?.(msg.response as SeatConsentResponse);
-      } else if (msg.type === 'BOOK_LOANS_SYNC' && msg.loans) {
-        callbacks.onBookLoansSync?.(msg.loans as Record<string, BookLoanRecord>);
-      } else if (msg.type === 'MEDIA_CONSENT_REQ' && msg.request) {
-        callbacks.onMediaRequest?.(msg.request as TableMediaConsentRequest);
-      } else if (msg.type === 'MEDIA_CONSENT_VOTE' && msg.vote) {
-        callbacks.onMediaVote?.(msg.vote as TableMediaVote);
-      } else if (msg.type === 'MEDIA_STATE' && msg.state) {
-        callbacks.onMediaState?.(msg.state as { tableId: string; youtubeUrl: string | null });
-      } else if (msg.type === 'SCREEN_SHARE_STATE' && msg.state) {
-        callbacks.onScreenShareState?.(msg.state as TableScreenShareStatus);
-      }
+      const msg: unknown = ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      const m = msg as Record<string, unknown>;
+      if (m.type === 'PLAYER_STATE') receive.player(m.player);
+      else if (m.type === 'PLAYER_LEAVE') receive.leave(m.playerId);
+      else if (m.type === 'CONSENT_REQ') receive.consentRequest(m.request);
+      else if (m.type === 'CONSENT_RES') receive.consentResponse(m.response);
+      else if (m.type === 'BOOK_LOANS_SYNC') receive.bookLoans(m.loans);
+      else if (m.type === 'MEDIA_CONSENT_REQ') receive.mediaRequest(m.request);
+      else if (m.type === 'MEDIA_CONSENT_VOTE') receive.mediaVote(m.vote);
+      else if (m.type === 'MEDIA_STATE') receive.mediaState(m.state);
+      else if (m.type === 'SCREEN_SHARE_STATE') receive.screenShare(m.state);
     };
   }
 
@@ -88,37 +131,23 @@ export function createWorldSyncBridge(
       const supabase = createClient();
       sbChannel = supabase.channel(`world:${roomCode}`);
       sbChannel
-        .on('broadcast', { event: 'player_state' }, ({ payload }) => {
-          if (payload) callbacks.onPlayerUpdate(payload as WorldPlayerState);
-        })
-        .on('broadcast', { event: 'player_leave' }, ({ payload }) => {
-          if (payload?.playerId) callbacks.onPlayerLeave(payload.playerId as string);
-        })
-        .on('broadcast', { event: 'consent_req' }, ({ payload }) => {
-          if (payload) callbacks.onConsentRequest?.(payload as SeatConsentRequest);
-        })
-        .on('broadcast', { event: 'consent_res' }, ({ payload }) => {
-          if (payload) callbacks.onConsentResponse?.(payload as SeatConsentResponse);
-        })
-        .on('broadcast', { event: 'book_loans' }, ({ payload }) => {
-          if (payload?.loans) {
-            callbacks.onBookLoansSync?.(payload.loans as Record<string, BookLoanRecord>);
-          }
-        })
-        .on('broadcast', { event: 'media_req' }, ({ payload }) => {
-          if (payload) callbacks.onMediaRequest?.(payload as TableMediaConsentRequest);
-        })
-        .on('broadcast', { event: 'media_vote' }, ({ payload }) => {
-          if (payload) callbacks.onMediaVote?.(payload as TableMediaVote);
-        })
-        .on('broadcast', { event: 'media_state' }, ({ payload }) => {
-          if (payload) {
-            callbacks.onMediaState?.(payload as { tableId: string; youtubeUrl: string | null });
-          }
-        })
-        .on('broadcast', { event: 'screen_share' }, ({ payload }) => {
-          if (payload) callbacks.onScreenShareState?.(payload as TableScreenShareStatus);
-        })
+        .on('broadcast', { event: 'player_state' }, ({ payload }) => receive.player(payload))
+        .on('broadcast', { event: 'player_leave' }, ({ payload }) =>
+          receive.leave(payload?.playerId)
+        )
+        .on('broadcast', { event: 'consent_req' }, ({ payload }) =>
+          receive.consentRequest(payload)
+        )
+        .on('broadcast', { event: 'consent_res' }, ({ payload }) =>
+          receive.consentResponse(payload)
+        )
+        .on('broadcast', { event: 'book_loans' }, ({ payload }) =>
+          receive.bookLoans(payload?.loans)
+        )
+        .on('broadcast', { event: 'media_req' }, ({ payload }) => receive.mediaRequest(payload))
+        .on('broadcast', { event: 'media_vote' }, ({ payload }) => receive.mediaVote(payload))
+        .on('broadcast', { event: 'media_state' }, ({ payload }) => receive.mediaState(payload))
+        .on('broadcast', { event: 'screen_share' }, ({ payload }) => receive.screenShare(payload))
         .subscribe();
     } catch {
       sbChannel = null;
