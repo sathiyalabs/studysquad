@@ -143,3 +143,46 @@ export function computeRemainingSeconds(timer: TimerState, nowMs = Date.now()): 
   const elapsedSec = Math.floor((nowMs - new Date(timer.startedAt).getTime()) / 1000);
   return Math.max(0, timer.remainingSec - Math.max(0, elapsedSec));
 }
+
+export type FocusPreset = '25/5' | '50/10' | '90/15';
+
+const FOCUS_PRESET_SECONDS: Record<FocusPreset, number> = {
+  '25/5': 25 * 60,
+  '50/10': 50 * 60,
+  '90/15': 90 * 60,
+};
+
+/** A stopped focus timer at the full length of the preset. */
+export function createFocusTimer(preset: FocusPreset): TimerState {
+  const durationSec = FOCUS_PRESET_SECONDS[preset];
+  return {
+    mode: 'focus',
+    durationSec,
+    remainingSec: durationSec,
+    isRunning: false,
+    startedAt: null,
+    preset,
+  };
+}
+
+/**
+ * Starts (or resumes) a timer by remembering when it started. The remaining time is
+ * then worked out from the clock with computeRemainingSeconds, so it stays correct
+ * even when the browser delays or skips setInterval ticks (background tabs, a busy
+ * render loop).
+ */
+export function startTimer(timer: TimerState, nowMs = Date.now()): TimerState {
+  if (timer.isRunning) return timer;
+  return { ...timer, isRunning: true, startedAt: new Date(nowMs).toISOString() };
+}
+
+/** Pauses a running timer, freezing the time that was left at nowMs. */
+export function pauseTimer(timer: TimerState, nowMs = Date.now()): TimerState {
+  if (!timer.isRunning) return timer;
+  return {
+    ...timer,
+    isRunning: false,
+    startedAt: null,
+    remainingSec: computeRemainingSeconds(timer, nowMs),
+  };
+}

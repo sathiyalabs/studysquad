@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarDays, History } from 'lucide-react';
+import { summarizeStudyDays, toLocalIsoDate } from '@/lib/planner-logic';
 import type { StudySession } from '@/lib/types';
 
 interface StudyHeatmapProps {
@@ -9,19 +10,11 @@ interface StudyHeatmapProps {
 }
 
 export function StudyHeatmap({ sessions }: StudyHeatmapProps) {
-  const [nowMs] = useState(() => Date.now());
-  const days = Array.from({ length: 14 }, (_, idx) => {
-    const d = new Date(nowMs - (13 - idx) * 86400000);
-    const iso = d.toISOString().slice(0, 10);
-    const mins = sessions
-      .filter((s) => s.created_at.slice(0, 10) === iso)
-      .reduce((acc, s) => acc + s.duration_minutes, 0);
-    return {
-      iso,
-      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      mins,
-    };
-  });
+  const [now] = useState(() => new Date());
+  const days = summarizeStudyDays(sessions, now, 14).map((day) => ({
+    ...day,
+    label: day.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+  }));
 
   function getCellColor(mins: number): string {
     if (mins === 0) return 'bg-white/[0.03] border-white/8';
@@ -78,7 +71,7 @@ export function StudyHeatmap({ sessions }: StudyHeatmapProps) {
                   +{sess.duration_minutes}m
                 </span>
                 <span className="font-mono text-[10px] text-zinc-500">
-                  {sess.created_at.slice(0, 10)}
+                  {toLocalIsoDate(new Date(sess.created_at))}
                 </span>
               </div>
             </div>

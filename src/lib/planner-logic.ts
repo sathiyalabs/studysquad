@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import type { DailyPlan, PlanTask, Profile, TaskPriority } from '@/lib/types';
+import type {
+  DailyPlan,
+  PlanTask,
+  Profile,
+  StudySession,
+  TaskPriority,
+} from '@/lib/types';
 
 export const PlanTaskInputSchema = z.object({
   title: z.string().trim().min(1, 'Task title is required').max(140),
@@ -157,8 +163,57 @@ export const DEFAULT_SEM1_SUBJECTS: DefaultSubjectSeed[] = [
   },
 ];
 
+/**
+ * The calendar date (YYYY-MM-DD) of `date` in the device's own time zone.
+ *
+ * `toISOString()` is always UTC, so in India (UTC+5:30) it reports
+ * yesterday's date until 05:30 in the morning. Study days, plans and
+ * streaks have to follow the student's clock instead.
+ */
+export function toLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function getTodayIsoDate(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return toLocalIsoDate(now);
+}
+
+export interface StudyDayTotal {
+  /** Local calendar date, YYYY-MM-DD. */
+  iso: string;
+  /** Local midnight at the start of that day. */
+  date: Date;
+  mins: number;
+}
+
+/**
+ * Minutes studied on each of the last `dayCount` local calendar days,
+ * oldest first and ending today. Sessions are stored with a UTC
+ * `created_at`, so each one is converted to the student's own day before
+ * it is counted: a session at 1 AM belongs to the day that just started.
+ */
+export function summarizeStudyDays(
+  sessions: StudySession[],
+  now = new Date(),
+  dayCount = 14
+): StudyDayTotal[] {
+  const minutesByDay = new Map<string, number>();
+  for (const session of sessions) {
+    const iso = toLocalIsoDate(new Date(session.created_at));
+    minutesByDay.set(iso, (minutesByDay.get(iso) ?? 0) + session.duration_minutes);
+  }
+
+  return Array.from({ length: dayCount }, (_, idx) => {
+    // Step by calendar days, not 24-hour blocks, so a daylight-saving change
+    // can never skip or repeat a day.
+    const daysAgo = dayCount - 1 - idx;
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+    const iso = toLocalIsoDate(date);
+    return { iso, date, mins: minutesByDay.get(iso) ?? 0 };
+  });
 }
 
 export function createPlanTask(input: {
