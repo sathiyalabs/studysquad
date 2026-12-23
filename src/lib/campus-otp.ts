@@ -15,6 +15,7 @@ const LOCAL_SESSION_SECRET =
 const globalForOtp = globalThis as typeof globalThis & {
   __studysquadOtpStore?: Map<string, OtpRecord>;
   __studysquadRateStore?: Map<string, number[]>;
+  __studysquadSpentOtpNonces?: Map<string, number>;
   __studysquadDevSessionSecret?: string;
   __studysquadLocalSecretWarningShown?: boolean;
 };
@@ -170,6 +171,29 @@ function getRateStore(): Map<string, number[]> {
   return globalForOtp.__studysquadRateStore;
 }
 
+// Nonces of OTPs that were used up (verified, locked out after too many wrong
+// guesses, or replaced by a newer code). The signed challenge cookie is only a
+// fallback for when the in-memory record is gone, so without this list an old
+// cookie could be replayed to get a fresh set of guesses or a second session.
+function getSpentNonceStore(): Map<string, number> {
+  if (!globalForOtp.__studysquadSpentOtpNonces) {
+    globalForOtp.__studysquadSpentOtpNonces = new Map();
+  }
+  return globalForOtp.__studysquadSpentOtpNonces;
+}
+
+function markOtpNonceSpent(nonce: string, expiresAt: number, nowMs: number): void {
+  const spent = getSpentNonceStore();
+  for (const [storedNonce, until] of spent) {
+    if (until <= nowMs) spent.delete(storedNonce);
+  }
+  spent.set(nonce, expiresAt);
+}
+
+function isOtpNonceSpent(nonce: string): boolean {
+  return getSpentNonceStore().has(nonce);
+}
+
 export function normalizeCampusEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -291,7 +315,7 @@ export async function issueCampusOtp(params: {
   allowLocalFallback?: boolean;
 }):
   Promise<
-    | { ok: true; otp: string; expiresAt: number }
+    | { ok: true; otp: string; expiresAt: number; nonce: string }
     | { ok: false; error: string; retryAfterSec?: number }
   > {
   const now = params.nowMs ?? Date.now();
@@ -321,6 +345,8 @@ export async function issueCampusOtp(params: {
     };
   }
 
+  if (existing) markOtpNonceSpent(existing.nonce, existing.expiresAt, now);
+
   const otp = randomIntBelow(1_000_000).toString().padStart(6, '0');
   const nonce = toBase64Url(randomBytes(16));
   const codeHash = await hashOtp(otp, email, nonce, params.allowLocalFallback);
@@ -334,7 +360,7 @@ export async function issueCampusOtp(params: {
     createdAt: now,
     attempts: 0,
   });
-  return { ok: true, otp, expiresAt: now + OTP_TTL_MS };
+  return { ok: true, otp, expiresAt: now + OTP_TTL_MS, nonce };
 }
 
 export function discardCampusOtp(email: string): void {
@@ -417,6 +443,7 @@ export async function verifyCampusOtp(params: {
     }
     if (record.attempts >= OTP_MAX_ATTEMPTS) {
       store.delete(email);
+      markOtpNonceSpent(record.nonce, record.expiresAt, now);
       return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
     }
 
@@ -429,6 +456,10 @@ export async function verifyCampusOtp(params: {
     );
     if (!timingSafeEqual(candidateHash, record.codeHash)) {
       const attemptsLeft = Math.max(0, OTP_MAX_ATTEMPTS - record.attempts);
+      if (attemptsLeft === 0) {
+        store.delete(email);
+        markOtpNonceSpent(record.nonce, record.expiresAt, now);
+      }
       const payload: OtpChallengePayload = {
         emailHash,
         codeHash: record.codeHash,
@@ -449,6 +480,7 @@ export async function verifyCampusOtp(params: {
     }
 
     store.delete(email);
+    markOtpNonceSpent(record.nonce, record.expiresAt, now);
     return {
       ok: true,
       session: {
@@ -486,7 +518,7 @@ export async function verifyCampusOtp(params: {
   if (now > payload.expiresAt) {
     return { ok: false, error: 'Verification code expired. Request a new OTP.' };
   }
-  if (payload.attempts >= OTP_MAX_ATTEMPTS) {
+  if (payload.attempts >= OTP_MAX_ATTEMPTS || isOtpNonceSpent(payload.nonce)) {
     return { ok: false, error: 'Too many invalid attempts. Request a new OTP.' };
   }
 
@@ -509,6 +541,7 @@ export async function verifyCampusOtp(params: {
     };
   }
 
+  markOtpNonceSpent(payload.nonce, payload.expiresAt, now);
   return {
     ok: true,
     session: {
@@ -568,4 +601,5 @@ export async function verifyCampusSessionToken(
 export function clearOtpStoreForTests(): void {
   getOtpStore().clear();
   getRateStore().clear();
+  getSpentNonceStore().clear();
 }

@@ -145,6 +145,15 @@ DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile"
   ON public.profiles FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
 
+-- RLS picks the row, not the columns. Without this, a student could run
+-- UPDATE profiles SET role = 'admin' (or account_status = 'active') on their
+-- own row. Only the study-progress and display columns are writable by users;
+-- role and disqualification changes go through SECURITY DEFINER code or the
+-- service role.
+REVOKE UPDATE ON public.profiles FROM anon, authenticated;
+GRANT UPDATE (full_name, avatar_url, streak_count, xp_points, total_study_minutes, last_study_date)
+  ON public.profiles TO authenticated;
+
 -- Subjects: strictly own
 DROP POLICY IF EXISTS "Users manage own subjects" ON public.subjects;
 CREATE POLICY "Users manage own subjects"
@@ -478,8 +487,22 @@ CREATE POLICY "Bookings readable by authenticated"
   ON public.campus_bookings FOR SELECT TO authenticated USING (true);
 
 DROP POLICY IF EXISTS "Authenticated can create or update bookings" ON public.campus_bookings;
-CREATE POLICY "Authenticated can create or update bookings"
-  ON public.campus_bookings FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users create bookings they host" ON public.campus_bookings;
+CREATE POLICY "Users create bookings they host"
+  ON public.campus_bookings FOR INSERT TO authenticated WITH CHECK (auth.uid() = host_id);
+
+-- Joining a booking means appending to booked_user_ids on someone else's row,
+-- so UPDATE stays open to signed-in users, but only that one column is writable.
+DROP POLICY IF EXISTS "Authenticated can join bookings" ON public.campus_bookings;
+CREATE POLICY "Authenticated can join bookings"
+  ON public.campus_bookings FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+REVOKE UPDATE ON public.campus_bookings FROM anon, authenticated;
+GRANT UPDATE (booked_user_ids) ON public.campus_bookings TO authenticated;
+
+DROP POLICY IF EXISTS "Host can delete booking" ON public.campus_bookings;
+CREATE POLICY "Host can delete booking"
+  ON public.campus_bookings FOR DELETE TO authenticated USING (auth.uid() = host_id);
 
 DROP POLICY IF EXISTS "Common messages readable by authenticated" ON public.common_messages;
 CREATE POLICY "Common messages readable by authenticated"

@@ -546,7 +546,22 @@ describe('Gmail OTP, 8-Floor Gender Zoning & Seat Consent', () => {
     });
     expect(leadingZeroResult.ok).toBe(true);
 
-    let attemptsToken = challengeToken;
+    // A verified challenge cannot be replayed for a second session.
+    const replay = await verifyCampusOtp({
+      email: 'global@gmail.com',
+      otp: '482910',
+      challengeToken,
+      nowMs: t0 + 15_000,
+    });
+    expect(replay.ok).toBe(false);
+
+    let attemptsToken = await createOtpChallengeToken({
+      email: 'global@gmail.com',
+      name: 'Cloud Scholar',
+      gender: 'female',
+      otp: '482910',
+      expiresAt: t0 + 300_000,
+    });
     for (let attempt = 0; attempt < 5; attempt++) {
       const failed = await verifyCampusOtp({
         email: 'global@gmail.com',

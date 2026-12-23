@@ -70,6 +70,9 @@ GMAIL_APP_PASSWORD=<gmail app password>
 RESEND_API_KEY=
 RESEND_FROM_EMAIL=
 
+# Optional: Gemini classification for /api/moderate (word filter only without it)
+GEMINI_API_KEY=
+
 # Optional: cross-device sync (local tabs sync without these)
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=

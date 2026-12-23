@@ -201,7 +201,7 @@ function buildFloorTables(floorSpec: (typeof FLOOR_SPECS)[number]): StudyTableSp
   const width = 2.6;
   const depth = 1.5;
   const seatOffsetX = 0.68;
-  const seatOffsetZ = 0.9;
+  const seatOffsetZ = 1.0;
   const standExtra = 0.72;
   const floorCodes = FLOOR_SUBJECT_CODES[floorSpec.index];
 
