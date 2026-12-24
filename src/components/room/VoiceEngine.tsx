@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getIceServers, isSupabaseConfigured } from '@/lib/env';
 import { createClient } from '@/lib/supabase/client';
 import { isEffectivelyTransmitting } from '@/lib/voice-logic';
@@ -35,6 +35,8 @@ export function VoiceEngine({
   const peersRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const voiceStateRef = useRef(voiceState);
+  // True once the browser has answered the mic request, whether it said yes or no.
+  const [micSettled, setMicSettled] = useState(false);
   // The parent passes new callback functions on every render. Reading them through a
   // ref keeps them out of the mic effect's dependencies, so a re-render can't restart it.
   const callbacksRef = useRef({ onPermissionChange, onSpeakingChange, onDevicesDetected });
@@ -142,7 +144,9 @@ export function VoiceEngine({
       }
     }
 
-    initMic();
+    initMic().finally(() => {
+      if (active) setMicSettled(true);
+    });
 
     return () => {
       active = false;
@@ -180,7 +184,8 @@ export function VoiceEngine({
 
   // WebRTC Mesh Signaling via Supabase Realtime Broadcast (active when Supabase is configured)
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    // Wait for the mic first: a connection made before it exists would never send your voice.
+    if (!isSupabaseConfigured() || !micSettled) return;
 
     const supabase = createClient();
     const channel = supabase.channel(`room:${roomCode}:voice`, {
@@ -296,7 +301,7 @@ export function VoiceEngine({
       audioMap.clear();
       supabase.removeChannel(channel);
     };
-  }, [roomCode, currentUserId, members.length]);
+  }, [roomCode, currentUserId, members.length, micSettled]);
 
   return null;
 }
