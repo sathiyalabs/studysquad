@@ -45,7 +45,6 @@ function engine(voiceState: Partial<VoiceState> = {}) {
     <VoiceEngine
       roomCode="CSE2026:table:1:t1"
       currentUserId="me"
-      members={[]}
       voiceState={{ ...createInitialVoiceState(), ...voiceState }}
       onPermissionChange={() => undefined}
       onSpeakingChange={() => undefined}
@@ -116,5 +115,31 @@ describe('VoiceEngine table call', () => {
     render(engine());
 
     await waitFor(() => expect(channel.subscribe).toHaveBeenCalled());
+  });
+
+  it('starts a fresh connection when a student rejoins, and hangs up when they leave', async () => {
+    render(engine());
+    await waitFor(() => expect(channel.subscribe).toHaveBeenCalled());
+
+    await emit('voice:join', { from: 'friend' });
+    await emit('voice:join', { from: 'friend' });
+    expect(peers).toHaveLength(2);
+    expect(peers[0].close).toHaveBeenCalled();
+
+    await emit('voice:leave', { from: 'friend' });
+    expect(peers[1].close).toHaveBeenCalled();
+  });
+
+  it('tells the table when you leave', async () => {
+    const view = render(engine());
+    await waitFor(() => expect(channel.subscribe).toHaveBeenCalled());
+
+    view.unmount();
+
+    expect(channel.send).toHaveBeenCalledWith({
+      type: 'broadcast',
+      event: 'voice:leave',
+      payload: { from: 'me' },
+    });
   });
 });

@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { getIceServers, isSupabaseConfigured } from '@/lib/env';
 import { createClient } from '@/lib/supabase/client';
 import { isEffectivelyTransmitting } from '@/lib/voice-logic';
-import type { RoomMember, VoiceState } from '@/lib/types';
+import type { VoiceState } from '@/lib/types';
 
 interface VoiceEngineProps {
   roomCode: string;
   currentUserId: string;
-  members: RoomMember[];
   voiceState: VoiceState;
   screenShareStream?: MediaStream | null;
   onRemoteScreenStream?: (peerId: string, stream: MediaStream | null) => void;
@@ -21,7 +20,6 @@ interface VoiceEngineProps {
 export function VoiceEngine({
   roomCode,
   currentUserId,
-  members,
   voiceState,
   screenShareStream = null,
   onRemoteScreenStream,
@@ -192,6 +190,22 @@ export function VoiceEngine({
       config: { broadcast: { self: false } },
     });
 
+    const peersMap = peersRef.current;
+    const audioMap = audioElsRef.current;
+    let joined = false;
+
+    function closePeer(peerId: string) {
+      peersMap.get(peerId)?.close();
+      peersMap.delete(peerId);
+      const audioEl = audioMap.get(peerId);
+      if (audioEl) audioEl.srcObject = null;
+      audioMap.delete(peerId);
+    }
+
+    function closeAllPeers() {
+      Array.from(peersMap.keys()).forEach(closePeer);
+    }
+
     function getOrCreatePeer(peerId: string): RTCPeerConnection {
       const existing = peersRef.current.get(peerId);
       if (existing) return existing;
@@ -243,6 +257,7 @@ export function VoiceEngine({
       .on('broadcast', { event: 'voice:join' }, async ({ payload }) => {
         const peerId = payload?.from as string | undefined;
         if (!peerId || peerId === currentUserId) return;
+        closePeer(peerId); // they are starting over, so an old connection to them is dead
         const pc = getOrCreatePeer(peerId);
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
@@ -279,8 +294,13 @@ export function VoiceEngine({
           await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
         }
       })
+      .on('broadcast', { event: 'voice:leave' }, ({ payload }) => {
+        if (payload?.from) closePeer(payload.from as string);
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
+          joined = true;
+          closeAllPeers(); // others replace their side when they see this join
           channel.send({
             type: 'broadcast',
             event: 'voice:join',
@@ -289,19 +309,18 @@ export function VoiceEngine({
         }
       });
 
-    const peersMap = peersRef.current;
-    const audioMap = audioElsRef.current;
-
     return () => {
-      peersMap.forEach((pc) => pc.close());
-      peersMap.clear();
-      audioMap.forEach((el) => {
-        el.srcObject = null;
-      });
-      audioMap.clear();
+      if (joined) {
+        channel.send({
+          type: 'broadcast',
+          event: 'voice:leave',
+          payload: { from: currentUserId },
+        });
+      }
+      closeAllPeers();
       supabase.removeChannel(channel);
     };
-  }, [roomCode, currentUserId, members.length, micSettled]);
+  }, [roomCode, currentUserId, micSettled]);
 
   return null;
 }
