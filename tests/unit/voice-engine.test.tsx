@@ -51,4 +51,15 @@ describe('VoiceEngine microphone', () => {
       video: false,
     });
   });
+
+  it('keeps the same mic open when the parent re-renders', async () => {
+    const view = render(engine());
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
+
+    view.rerender(engine());
+    view.rerender(engine());
+
+    expect(track.stop).not.toHaveBeenCalled();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+  });
 });

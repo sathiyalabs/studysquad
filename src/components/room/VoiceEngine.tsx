@@ -35,6 +35,13 @@ export function VoiceEngine({
   const peersRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const voiceStateRef = useRef(voiceState);
+  // The parent passes new callback functions on every render. Reading them through a
+  // ref keeps them out of the mic effect's dependencies, so a re-render can't restart it.
+  const callbacksRef = useRef({ onPermissionChange, onSpeakingChange, onDevicesDetected });
+
+  useEffect(() => {
+    callbacksRef.current = { onPermissionChange, onSpeakingChange, onDevicesDetected };
+  }, [onPermissionChange, onSpeakingChange, onDevicesDetected]);
 
   useEffect(() => {
     voiceStateRef.current = voiceState;
@@ -56,7 +63,7 @@ export function VoiceEngine({
 
     async function initMic() {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        if (active) onPermissionChange('unavailable');
+        if (active) callbacksRef.current.onPermissionChange('unavailable');
         return;
       }
 
@@ -74,7 +81,7 @@ export function VoiceEngine({
         }
 
         localStreamRef.current = stream;
-        onPermissionChange('granted');
+        callbacksRef.current.onPermissionChange('granted');
 
         // Apply initial track mute state
         const transmitting = isEffectivelyTransmitting(voiceStateRef.current);
@@ -85,7 +92,7 @@ export function VoiceEngine({
         // Enumerate devices
         const devices = await navigator.mediaDevices.enumerateDevices();
         if (active) {
-          onDevicesDetected(
+          callbacksRef.current.onDevicesDetected(
             devices.filter((d) => d.kind === 'audioinput'),
             devices.filter((d) => d.kind === 'audiooutput')
           );
@@ -106,7 +113,7 @@ export function VoiceEngine({
             if (!isEffectivelyTransmitting(voiceStateRef.current)) {
               if (lastSpeaking) {
                 lastSpeaking = false;
-                onSpeakingChange(currentUserId, false);
+                callbacksRef.current.onSpeakingChange(currentUserId, false);
               }
               return;
             }
@@ -119,7 +126,7 @@ export function VoiceEngine({
             const speakingNow = avg > 16;
             if (speakingNow !== lastSpeaking) {
               lastSpeaking = speakingNow;
-              onSpeakingChange(currentUserId, speakingNow);
+              callbacksRef.current.onSpeakingChange(currentUserId, speakingNow);
             }
           }, 90);
         }
@@ -127,9 +134,9 @@ export function VoiceEngine({
         if (active) {
           const errName = err instanceof DOMException ? err.name : '';
           if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-            onPermissionChange('unavailable');
+            callbacksRef.current.onPermissionChange('unavailable');
           } else {
-            onPermissionChange('denied');
+            callbacksRef.current.onPermissionChange('denied');
           }
         }
       }
@@ -148,13 +155,7 @@ export function VoiceEngine({
         localStreamRef.current = null;
       }
     };
-  }, [
-    currentUserId,
-    voiceState.selectedInputId,
-    onPermissionChange,
-    onSpeakingChange,
-    onDevicesDetected,
-  ]);
+  }, [currentUserId, voiceState.selectedInputId]);
 
   // Sync mic track enabled state when mute/deafen/PTT changes
   useEffect(() => {
