@@ -61,11 +61,10 @@ export function VoiceEngine({
       }
 
       try {
+        // '' and 'default' both mean "no device picked". An exact '' matches no mic at all.
+        const inputId = voiceStateRef.current.selectedInputId;
         const constraints: MediaStreamConstraints = {
-          audio:
-            voiceStateRef.current.selectedInputId !== 'default'
-              ? { deviceId: { exact: voiceStateRef.current.selectedInputId } }
-              : true,
+          audio: inputId && inputId !== 'default' ? { deviceId: { exact: inputId } } : true,
           video: false,
         };
         const stream = await navigator.mediaDevices.getUserMedia(constraints);

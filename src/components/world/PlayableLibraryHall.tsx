@@ -139,6 +139,7 @@ import type {
   VoiceState,
   WorldPlayerState,
 } from '@/lib/types';
+import { createInitialVoiceState } from '@/lib/voice-logic';
 
 interface PlayableLibraryHallProps {
   roomCode: string;
@@ -233,17 +234,10 @@ export function PlayableLibraryHall({
 
   // Voice State
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voiceState, setVoiceState] = useState<VoiceState>({
+  const [voiceState, setVoiceState] = useState<VoiceState>(() => ({
+    ...createInitialVoiceState(),
     isMuted: true,
-    isDeafened: false,
-    pushToTalkEnabled: false,
-    isPttKeyHeld: false,
-    pttHotkey: 'Space',
-    permissionStatus: 'prompt',
-    peerVolumes: {},
-    selectedInputId: '',
-    selectedOutputId: '',
-  });
+  }));
 
   // Hydrate identity & 2026 academic state
   useEffect(() => {
