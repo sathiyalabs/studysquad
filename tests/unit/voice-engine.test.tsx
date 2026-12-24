@@ -31,6 +31,7 @@ vi.mock('@/lib/supabase/client', () => ({
 const peers: FakePeer[] = [];
 class FakePeer {
   addTrack = vi.fn();
+  addTransceiver = vi.fn();
   close = vi.fn();
   createOffer = async () => ({ type: 'offer', sdp: '' });
   setLocalDescription = async () => undefined;
@@ -110,11 +111,14 @@ describe('VoiceEngine table call', () => {
     expect(peers[0].addTrack).toHaveBeenCalledWith(track, stream);
   });
 
-  it('still joins to listen when the mic is blocked', async () => {
+  it('still joins when the mic is blocked, and asks to receive the others', async () => {
     getUserMedia.mockRejectedValue(new DOMException('no', 'NotAllowedError'));
     render(engine());
 
     await waitFor(() => expect(channel.subscribe).toHaveBeenCalled());
+    await emit('voice:join', { from: 'friend' });
+
+    expect(peers[0].addTransceiver).toHaveBeenCalledWith('audio', { direction: 'recvonly' });
   });
 
   it('starts a fresh connection when a student rejoins, and hangs up when they leave', async () => {

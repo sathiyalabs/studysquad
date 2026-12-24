@@ -259,6 +259,8 @@ export function VoiceEngine({
         if (!peerId || peerId === currentUserId) return;
         closePeer(peerId); // they are starting over, so an old connection to them is dead
         const pc = getOrCreatePeer(peerId);
+        // With no mic track the offer would carry no audio at all, so ask to receive it.
+        if (!localStreamRef.current) pc.addTransceiver('audio', { direction: 'recvonly' });
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         channel.send({
