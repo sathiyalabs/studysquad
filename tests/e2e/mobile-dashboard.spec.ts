@@ -69,4 +69,19 @@ test.describe('dashboard on a phone', () => {
     const footerBox = (await page.locator('footer').boundingBox())!;
     expect(examsBox.y + examsBox.height).toBeLessThanOrEqual(footerBox.y);
   });
+
+  test('shows the delete button for a task without needing hover', async ({ page }) => {
+    await page.goto('/dashboard');
+    const title = 'Solve 10 Vector Space & Eigenvalue problems';
+    const remove = page.getByRole('button', { name: `Delete ${title}` });
+    await expect(remove).toHaveCSS('opacity', '1');
+    expect(await isFullyShown(page.getByText(title)), 'task title is cut off').toBe(true);
+
+    // Even on the narrowest phones "Add Task" stays inside its card.
+    await page.setViewportSize({ width: 320, height: 640 });
+    const card = page.locator('section').filter({ hasText: "Today's Focus" });
+    const cardBox = (await card.boundingBox())!;
+    const add = (await card.getByRole('button', { name: 'Add Task' }).boundingBox())!;
+    expect(add.x + add.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+  });
 });
