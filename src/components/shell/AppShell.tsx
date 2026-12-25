@@ -296,7 +296,7 @@ export function AppShell({
       {/* Main Full-Bleed Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Minimal 64px Top Workspace Header (Max 3 items) */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.07] bg-black/30 px-6 backdrop-blur-2xl">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[0.07] bg-black/30 px-4 backdrop-blur-2xl sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -307,7 +307,7 @@ export function AppShell({
               <Menu className="h-4 w-4" strokeWidth={1.6} />
             </button>
             <div className="flex items-baseline gap-3 min-w-0">
-              <h1 className="truncate font-display text-lg font-semibold tracking-tight text-white">
+              <h1 className="font-display text-base font-semibold leading-tight tracking-tight text-white sm:truncate sm:text-lg">
                 {pageTitle}
               </h1>
               <span className="hidden truncate text-xs text-white/45 sm:inline">
@@ -322,19 +322,21 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setJoinOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/80 transition hover:border-white/25 hover:text-white"
+              aria-label="Join Code"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] p-2.5 sm:px-3 sm:py-2 text-xs font-medium text-white/80 transition hover:border-white/25 hover:text-white"
             >
               <DoorOpen className="h-3.5 w-3.5 text-white/55" strokeWidth={1.6} />
-              Join Code
+              <span className="hidden sm:inline">Join Code</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenNewRoom}
-              className="btn-theme-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition"
+              aria-label="New Study Room"
+              className="btn-theme-primary inline-flex items-center gap-1.5 rounded-xl p-2.5 sm:px-3.5 sm:py-2 text-xs font-semibold transition"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
-              New Study Room
+              <span className="hidden sm:inline">New Study Room</span>
             </button>
 
             <AnimatePresence>
