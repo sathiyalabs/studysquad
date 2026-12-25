@@ -375,7 +375,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 px-6 py-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
         <footer className="border-t border-white/[0.06] px-6 py-3 text-[11px] text-white/40 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2">

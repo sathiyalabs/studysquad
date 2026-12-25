@@ -46,4 +46,21 @@ test.describe('dashboard on a phone', () => {
       ratio: 1,
     });
   });
+
+  test('shows every subject name and keeps the syllabus inside the screen', async ({ page }) => {
+    await page.goto('/dashboard?tab=syllabus');
+    for (const name of [
+      '26CSE1002J · Programming for Problem Solving',
+      '26MAB1001T · Calculus and Linear Algebra',
+    ]) {
+      const label = page.getByRole('button', { name }).getByText(name);
+      await expect(label).toBeVisible();
+      expect(await isFullyShown(label), `"${name}" is cut off`).toBe(true);
+    }
+    // The first subject starts open, so its "add unit" row is on screen.
+    const card = page.locator('section').filter({ hasText: '2026 Syllabus' }).first();
+    const cardBox = (await card.boundingBox())!;
+    const addUnit = (await card.getByRole('button', { name: '+ Unit' }).boundingBox())!;
+    expect(addUnit.x + addUnit.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+  });
 });
