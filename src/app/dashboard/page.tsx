@@ -767,7 +767,7 @@ function DashboardContent() {
               />
             </ErrorBoundary>
           </div>
-          <div className="space-y-6 lg:col-span-4">
+          <div className="flex flex-col gap-6 lg:col-span-4">
             <ErrorBoundary title="2026 Notes & PYQ Vault">
               <AcademicVaultPanel />
             </ErrorBoundary>

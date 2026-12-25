@@ -62,5 +62,11 @@ test.describe('dashboard on a phone', () => {
     const cardBox = (await card.boundingBox())!;
     const addUnit = (await card.getByRole('button', { name: '+ Unit' }).boundingBox())!;
     expect(addUnit.x + addUnit.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+
+    // The last card must end above the footer, not spill over it.
+    const exams = page.locator('section').filter({ hasText: 'Upcoming Exams' });
+    const examsBox = (await exams.boundingBox())!;
+    const footerBox = (await page.locator('footer').boundingBox())!;
+    expect(examsBox.y + examsBox.height).toBeLessThanOrEqual(footerBox.y);
   });
 });
