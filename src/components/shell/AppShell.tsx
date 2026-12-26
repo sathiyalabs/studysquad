@@ -30,7 +30,6 @@ interface AppShellProps {
   pageTitle: string;
   pageSubtitle?: string;
   profile: Profile | null;
-  isConfigured?: boolean;
   activeRoute: 'dashboard' | 'common-room';
   activeTab?: DashboardTab;
   onTabChange?: (tab: DashboardTab) => void;
@@ -45,7 +44,6 @@ export function AppShell({
   pageTitle,
   pageSubtitle = 'The Library · Study',
   profile,
-  isConfigured = false,
   activeRoute,
   activeTab = 'overview',
   onTabChange,
@@ -237,7 +235,7 @@ export function AppShell({
             </span>
             <kbd className="font-mono text-[10px] text-white/45">⌘K</kbd>
           </button>
-          {isConfigured && onSignOut && (
+          {onSignOut && (
             <button
               type="button"
               onClick={onSignOut}
