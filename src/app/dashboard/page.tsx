@@ -61,6 +61,8 @@ function DashboardContent() {
 
   const initialTabParam = searchParams.get('tab') as DashboardTab | null;
   const [loading, setLoading] = useState(true);
+  // True once a Supabase user is confirmed. Otherwise everything is saved on this device.
+  const [cloud, setCloud] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>(
     initialTabParam && ['overview', 'syllabus', 'sgpa', 'history'].includes(initialTabParam)
       ? initialTabParam
@@ -78,16 +80,19 @@ function DashboardContent() {
   useEffect(() => {
     let active = true;
 
+    function loadFromDevice() {
+      const db = loadDemoDatabase();
+      setProfile(db.profile);
+      setSubjects(db.subjects);
+      setChapters(db.chapters);
+      setDailyPlan(db.dailyPlan);
+      setSessions(db.studySessions);
+      setLoading(false);
+    }
+
     async function hydrate() {
       if (!configured) {
-        const db = loadDemoDatabase();
-        if (!active) return;
-        setProfile(db.profile);
-        setSubjects(db.subjects);
-        setChapters(db.chapters);
-        setDailyPlan(db.dailyPlan);
-        setSessions(db.studySessions);
-        setLoading(false);
+        loadFromDevice();
         return;
       }
 
@@ -95,11 +100,15 @@ function DashboardContent() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
+      if (!active) return;
 
+      // Students sign in with an email code, which creates no Supabase user. The
+      // proxy has already checked that session, so don't redirect them away.
       if (!user) {
-        router.replace('/');
+        loadFromDevice();
         return;
       }
+      setCloud(true);
 
       const today = getTodayIsoDate();
       const [profRes, subjRes, chapRes, planRes, sessRes] = await Promise.all([
@@ -151,7 +160,7 @@ function DashboardContent() {
     return () => {
       active = false;
     };
-  }, [configured, router]);
+  }, [configured]);
 
   function persistLocal(updater: (db: DemoDatabase) => DemoDatabase, roomCode?: string) {
     const next = updater(loadDemoDatabase());
@@ -174,7 +183,7 @@ function DashboardContent() {
     const updatedPlan = addTaskToPlan(dailyPlan, task);
     setDailyPlan(updatedPlan);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, dailyPlan: updatedPlan }));
       return;
     }
@@ -214,7 +223,7 @@ function DashboardContent() {
       setSessions((prev) => [newSession, ...prev]);
     }
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         dailyPlan: updatedPlan,
@@ -259,7 +268,7 @@ function DashboardContent() {
     const updatedPlan = deleteTaskFromPlan(dailyPlan, taskId);
     setDailyPlan(updatedPlan);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, dailyPlan: updatedPlan }));
       return;
     }
@@ -283,7 +292,7 @@ function DashboardContent() {
     };
     setSubjects((prev) => [...prev, newSubj]);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, subjects: [...db.subjects, newSubj] }));
       return;
     }
@@ -312,7 +321,7 @@ function DashboardContent() {
     };
     setChapters((prev) => [...prev, newChap]);
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({ ...db, chapters: [...db.chapters, newChap] }));
       return;
     }
@@ -340,7 +349,7 @@ function DashboardContent() {
       prev.map((c) => (c.id === chapterId ? { ...c, status, completed_at: completedAt } : c))
     );
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         chapters: db.chapters.map((c) =>
@@ -362,7 +371,7 @@ function DashboardContent() {
       prev.map((s) => (s.id === subjectId ? { ...s, target_exam_date: date || null } : s))
     );
 
-    if (!configured) {
+    if (!cloud) {
       persistLocal((db) => ({
         ...db,
         subjects: db.subjects.map((s) =>
@@ -400,7 +409,7 @@ function DashboardContent() {
     const focusSec =
       payload.preset === '90/15' ? 5400 : payload.preset === '50/10' ? 3000 : 1500;
 
-    if (!configured) {
+    if (!cloud) {
       const nowIso = new Date().toISOString();
       const identity = getTabScholarIdentity();
       const newRoom: Room = {
