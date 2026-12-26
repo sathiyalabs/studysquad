@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from '@/app/dashboard/page';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -26,6 +26,7 @@ describe('dashboard for an email-code student when Supabase is configured', () =
   afterEach(() => {
     cleanup();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   function renderDashboard() {
@@ -50,5 +51,16 @@ describe('dashboard for an email-code student when Supabase is configured', () =
     fireEvent.click(await screen.findByRole('button', { name: `Delete ${task.title}` }));
 
     expect(loadDemoDatabase().dailyPlan.tasks_json.map((t) => t.id)).not.toContain(task.id);
+  });
+
+  it('ends the email-code session when the student signs out', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderDashboard();
+
+    fireEvent.click(await screen.findByTitle('Sign out'));
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
   });
 });

@@ -497,10 +497,12 @@ function DashboardContent() {
   }
 
   async function handleSignOut() {
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    // The email-code session is what lets a student in, so end that first.
+    const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    if (!res?.ok) return;
+    if (cloud) await createClient().auth.signOut();
     router.replace('/');
+    router.refresh();
   }
 
   if (loading || !profile || !dailyPlan) {
@@ -560,7 +562,6 @@ function DashboardContent() {
     <AppShell
       pageTitle={pageTitle}
       profile={profile}
-      isConfigured={configured}
       activeRoute="dashboard"
       activeTab={activeTab}
       onTabChange={setActiveTab}
