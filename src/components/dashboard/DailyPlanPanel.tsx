@@ -64,15 +64,15 @@ export function DailyPlanPanel({
     <section className="glass-panel flex h-full flex-col justify-between p-6">
       <div>
         <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="font-display text-lg font-semibold tracking-tight text-white">
               Today&apos;s Focus
             </h2>
             <div className="mt-1.5 flex items-center gap-3">
-              <span className="font-mono text-xs tabular-nums text-white/60">
+              <span className="whitespace-nowrap font-mono text-xs tabular-nums text-white/60">
                 {plan.logged_minutes} / {plan.target_minutes} min
               </span>
-              <div className="h-1 w-32 overflow-hidden rounded-full bg-white/10">
+              <div className="h-1 min-w-0 max-w-32 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
                   className="h-full rounded-full bg-white/80 transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
@@ -84,7 +84,7 @@ export function DailyPlanPanel({
           <button
             type="button"
             onClick={() => setFormOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/85 transition hover:border-white/25 hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/85 transition hover:border-white/25 hover:text-white"
           >
             {formOpen ? (
               <>
@@ -193,7 +193,7 @@ export function DailyPlanPanel({
                   )}
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`truncate text-sm font-medium ${
+                      className={`text-sm font-medium sm:truncate ${
                         task.completed ? 'line-through text-white/40' : 'text-white'
                       }`}
                     >
@@ -217,7 +217,7 @@ export function DailyPlanPanel({
                     type="button"
                     onClick={() => onDeleteTask(task.id)}
                     aria-label={`Delete ${task.title}`}
-                    className="rounded-lg p-1 text-white/30 opacity-0 transition group-hover:opacity-100 hover:text-rose-400"
+                    className="rounded-lg p-1 text-white/30 transition hover:text-rose-400 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
                   </button>

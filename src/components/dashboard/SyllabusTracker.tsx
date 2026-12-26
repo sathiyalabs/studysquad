@@ -66,7 +66,7 @@ export function SyllabusTracker({
   }
 
   return (
-    <section className="glass-panel rounded-3xl p-6">
+    <section className="glass-panel rounded-3xl p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <BookMarked className="h-4.5 w-4.5 text-white/55" strokeWidth={1.6} />
@@ -161,7 +161,7 @@ export function SyllabusTracker({
               <button
                 type="button"
                 onClick={() => setExpandedId(isOpen ? null : subject.id)}
-                className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-white/[0.02]"
+                className="flex w-full flex-col gap-2.5 px-4 py-3.5 text-left transition hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   {isOpen ? (
@@ -174,11 +174,11 @@ export function SyllabusTracker({
                     style={{ backgroundColor: subject.color_accent }}
                   />
                   <div className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-white">
+                    <span className="block text-sm font-medium text-white sm:truncate">
                       {subject.name}
                     </span>
                     {subject.assessment_split && (
-                      <span className="block truncate text-[10px] text-zinc-400">
+                      <span className="block text-[10px] text-zinc-400 sm:truncate">
                         {subject.credits ? `${subject.credits} Credits · ` : ''}
                         {subject.assessment_split}
                       </span>
@@ -186,11 +186,11 @@ export function SyllabusTracker({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex shrink-0 items-center gap-3 pl-[3.125rem] sm:pl-0">
                   <span className="font-mono tabular-nums text-xs text-zinc-400">
                     {doneCount}/{subjectChapters.length}
                   </span>
-                  <div className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10 sm:w-20 sm:flex-none">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -212,7 +212,7 @@ export function SyllabusTracker({
                       key={ch.id}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2"
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                         <span className="mr-2 font-mono text-[11px] text-amber-400/80">
                           U{ch.unit_number}
                         </span>
@@ -253,11 +253,11 @@ export function SyllabusTracker({
                       value={newChapterTitle}
                       onChange={(e) => setNewChapterTitle(e.target.value)}
                       placeholder="Add unit / chapter..."
-                      className="flex-1 rounded-lg border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-amber-500/40 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#0B0D12] px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-amber-500/40 focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-amber-200 hover:bg-white/10"
+                      className="shrink-0 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[11px] font-medium text-amber-200 hover:bg-white/10"
                     >
                       + Unit
                     </button>
