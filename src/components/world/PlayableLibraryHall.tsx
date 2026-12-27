@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
@@ -134,11 +134,11 @@ import type {
   ChatMessage,
   ModerationIncident,
   Profile,
-  RoomMember,
   Subject,
   VoiceState,
   WorldPlayerState,
 } from '@/lib/types';
+import { createInitialVoiceState } from '@/lib/voice-logic';
 
 interface PlayableLibraryHallProps {
   roomCode: string;
@@ -233,17 +233,10 @@ export function PlayableLibraryHall({
 
   // Voice State
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voiceState, setVoiceState] = useState<VoiceState>({
+  const [voiceState, setVoiceState] = useState<VoiceState>(() => ({
+    ...createInitialVoiceState(),
     isMuted: true,
-    isDeafened: false,
-    pushToTalkEnabled: false,
-    isPttKeyHeld: false,
-    pttHotkey: 'Space',
-    permissionStatus: 'prompt',
-    peerVolumes: {},
-    selectedInputId: '',
-    selectedOutputId: '',
-  });
+  }));
 
   // Hydrate identity & 2026 academic state
   useEffect(() => {
@@ -428,24 +421,6 @@ export function PlayableLibraryHall({
       return next;
     });
   }, [seatedSeat, activeBookId]);
-
-  // Convert seated WorldPlayerState[] to RoomMember[] for VoiceEngine
-  const voiceMembers: RoomMember[] = useMemo(() => {
-    return tableMembers.map((p, idx) => ({
-      id: `vm-${p.id}`,
-      room_id: `${roomCode}-${seatedSeat?.tableId ?? 'hall'}`,
-      user_id: p.id,
-      seat_number: ((idx % 4) + 1) as 1 | 2 | 3 | 4,
-      full_name: p.name,
-      avatar_url: null,
-      current_subject: seatedSeat?.subjectCode ?? '26CSE1002J',
-      current_chapter: 'Library Table',
-      status: 'Studying',
-      is_muted: false,
-      is_speaking: p.isSpeaking,
-      joined_at: new Date().toISOString(),
-    }));
-  }, [tableMembers, roomCode, seatedSeat]);
 
   if (loading || !profile) {
     return (
@@ -906,7 +881,6 @@ export function PlayableLibraryHall({
         <VoiceEngine
           roomCode={`${roomCode}:table:${seatedSeat.floor}:${seatedSeat.tableId}`}
           currentUserId={scholarId}
-          members={voiceMembers}
           voiceState={voiceState}
           screenShareStream={localScreenStream}
           onRemoteScreenStream={(_peerId, stream) => {

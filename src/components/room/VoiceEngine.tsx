@@ -1,15 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getIceServers, isSupabaseConfigured } from '@/lib/env';
 import { createClient } from '@/lib/supabase/client';
 import { isEffectivelyTransmitting } from '@/lib/voice-logic';
-import type { RoomMember, VoiceState } from '@/lib/types';
+import type { VoiceState } from '@/lib/types';
 
 interface VoiceEngineProps {
   roomCode: string;
   currentUserId: string;
-  members: RoomMember[];
   voiceState: VoiceState;
   screenShareStream?: MediaStream | null;
   onRemoteScreenStream?: (peerId: string, stream: MediaStream | null) => void;
@@ -21,7 +20,6 @@ interface VoiceEngineProps {
 export function VoiceEngine({
   roomCode,
   currentUserId,
-  members,
   voiceState,
   screenShareStream = null,
   onRemoteScreenStream,
@@ -35,6 +33,15 @@ export function VoiceEngine({
   const peersRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const voiceStateRef = useRef(voiceState);
+  // True once the browser has answered the mic request, whether it said yes or no.
+  const [micSettled, setMicSettled] = useState(false);
+  // The parent passes new callback functions on every render. Reading them through a
+  // ref keeps them out of the mic effect's dependencies, so a re-render can't restart it.
+  const callbacksRef = useRef({ onPermissionChange, onSpeakingChange, onDevicesDetected });
+
+  useEffect(() => {
+    callbacksRef.current = { onPermissionChange, onSpeakingChange, onDevicesDetected };
+  }, [onPermissionChange, onSpeakingChange, onDevicesDetected]);
 
   useEffect(() => {
     voiceStateRef.current = voiceState;
@@ -56,16 +63,15 @@ export function VoiceEngine({
 
     async function initMic() {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        if (active) onPermissionChange('unavailable');
+        if (active) callbacksRef.current.onPermissionChange('unavailable');
         return;
       }
 
       try {
+        // '' and 'default' both mean "no device picked". An exact '' matches no mic at all.
+        const inputId = voiceStateRef.current.selectedInputId;
         const constraints: MediaStreamConstraints = {
-          audio:
-            voiceStateRef.current.selectedInputId !== 'default'
-              ? { deviceId: { exact: voiceStateRef.current.selectedInputId } }
-              : true,
+          audio: inputId && inputId !== 'default' ? { deviceId: { exact: inputId } } : true,
           video: false,
         };
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -75,7 +81,7 @@ export function VoiceEngine({
         }
 
         localStreamRef.current = stream;
-        onPermissionChange('granted');
+        callbacksRef.current.onPermissionChange('granted');
 
         // Apply initial track mute state
         const transmitting = isEffectivelyTransmitting(voiceStateRef.current);
@@ -86,7 +92,7 @@ export function VoiceEngine({
         // Enumerate devices
         const devices = await navigator.mediaDevices.enumerateDevices();
         if (active) {
-          onDevicesDetected(
+          callbacksRef.current.onDevicesDetected(
             devices.filter((d) => d.kind === 'audioinput'),
             devices.filter((d) => d.kind === 'audiooutput')
           );
@@ -107,7 +113,7 @@ export function VoiceEngine({
             if (!isEffectivelyTransmitting(voiceStateRef.current)) {
               if (lastSpeaking) {
                 lastSpeaking = false;
-                onSpeakingChange(currentUserId, false);
+                callbacksRef.current.onSpeakingChange(currentUserId, false);
               }
               return;
             }
@@ -120,7 +126,7 @@ export function VoiceEngine({
             const speakingNow = avg > 16;
             if (speakingNow !== lastSpeaking) {
               lastSpeaking = speakingNow;
-              onSpeakingChange(currentUserId, speakingNow);
+              callbacksRef.current.onSpeakingChange(currentUserId, speakingNow);
             }
           }, 90);
         }
@@ -128,15 +134,17 @@ export function VoiceEngine({
         if (active) {
           const errName = err instanceof DOMException ? err.name : '';
           if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-            onPermissionChange('unavailable');
+            callbacksRef.current.onPermissionChange('unavailable');
           } else {
-            onPermissionChange('denied');
+            callbacksRef.current.onPermissionChange('denied');
           }
         }
       }
     }
 
-    initMic();
+    initMic().finally(() => {
+      if (active) setMicSettled(true);
+    });
 
     return () => {
       active = false;
@@ -149,13 +157,7 @@ export function VoiceEngine({
         localStreamRef.current = null;
       }
     };
-  }, [
-    currentUserId,
-    voiceState.selectedInputId,
-    onPermissionChange,
-    onSpeakingChange,
-    onDevicesDetected,
-  ]);
+  }, [currentUserId, voiceState.selectedInputId]);
 
   // Sync mic track enabled state when mute/deafen/PTT changes
   useEffect(() => {
@@ -180,12 +182,29 @@ export function VoiceEngine({
 
   // WebRTC Mesh Signaling via Supabase Realtime Broadcast (active when Supabase is configured)
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    // Wait for the mic first: a connection made before it exists would never send your voice.
+    if (!isSupabaseConfigured() || !micSettled) return;
 
     const supabase = createClient();
     const channel = supabase.channel(`room:${roomCode}:voice`, {
       config: { broadcast: { self: false } },
     });
+
+    const peersMap = peersRef.current;
+    const audioMap = audioElsRef.current;
+    let joined = false;
+
+    function closePeer(peerId: string) {
+      peersMap.get(peerId)?.close();
+      peersMap.delete(peerId);
+      const audioEl = audioMap.get(peerId);
+      if (audioEl) audioEl.srcObject = null;
+      audioMap.delete(peerId);
+    }
+
+    function closeAllPeers() {
+      Array.from(peersMap.keys()).forEach(closePeer);
+    }
 
     function getOrCreatePeer(peerId: string): RTCPeerConnection {
       const existing = peersRef.current.get(peerId);
@@ -238,7 +257,10 @@ export function VoiceEngine({
       .on('broadcast', { event: 'voice:join' }, async ({ payload }) => {
         const peerId = payload?.from as string | undefined;
         if (!peerId || peerId === currentUserId) return;
+        closePeer(peerId); // they are starting over, so an old connection to them is dead
         const pc = getOrCreatePeer(peerId);
+        // With no mic track the offer would carry no audio at all, so ask to receive it.
+        if (!localStreamRef.current) pc.addTransceiver('audio', { direction: 'recvonly' });
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         channel.send({
@@ -274,8 +296,13 @@ export function VoiceEngine({
           await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
         }
       })
+      .on('broadcast', { event: 'voice:leave' }, ({ payload }) => {
+        if (payload?.from) closePeer(payload.from as string);
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
+          joined = true;
+          closeAllPeers(); // others replace their side when they see this join
           channel.send({
             type: 'broadcast',
             event: 'voice:join',
@@ -284,19 +311,18 @@ export function VoiceEngine({
         }
       });
 
-    const peersMap = peersRef.current;
-    const audioMap = audioElsRef.current;
-
     return () => {
-      peersMap.forEach((pc) => pc.close());
-      peersMap.clear();
-      audioMap.forEach((el) => {
-        el.srcObject = null;
-      });
-      audioMap.clear();
+      if (joined) {
+        channel.send({
+          type: 'broadcast',
+          event: 'voice:leave',
+          payload: { from: currentUserId },
+        });
+      }
+      closeAllPeers();
       supabase.removeChannel(channel);
     };
-  }, [roomCode, currentUserId, members.length]);
+  }, [roomCode, currentUserId, micSettled]);
 
   return null;
 }
