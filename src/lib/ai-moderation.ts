@@ -19,55 +19,127 @@ const LEET_MAP: Record<string, string> = {
   '+': 't',
   '8': 'b',
   '9': 'g',
-  '*': '',
-  '.': '',
-  '-': '',
-  '_': '',
 };
 
-const BLOCKED_TERMS = [
+// Used both to hide a word ("f.u.c.k") and as ordinary punctuation ("shit...now").
+const SEPARATORS = new Set(['*', '.', '-', '_']);
+
+// No ordinary word contains these, so they also match inside a longer word ("fucking").
+const BLOCKED_STEMS = [
   'fuck',
   'fck',
-  'fuk',
-  'fucker',
-  'fucking',
-  'shit',
-  'sht',
+  'motherfuk',
   'bitch',
-  'btch',
-  'asshole',
-  'bastard',
-  'dickhead',
-  'cunt',
-  'slut',
-  'whore',
-  'faggot',
-  'nigger',
-  'nigga',
-  'retard',
-  'kys',
-  'kill yourself',
-  'rape',
-  'porn',
-  'nude',
-  'motherfucker',
   'chutiya',
   'madarchod',
   'bhenchod',
   'bhosdike',
-  'harami',
 ];
 
-export function normalizeForModeration(input: string): string {
-  const lower = input.toLowerCase();
+// These must be the whole word, because they hide inside ordinary ones: "grape",
+// "skyscraper", "Kshitij", "retardant". Add new forms (plurals and so on) here.
+const BLOCKED_WORDS = new Set([
+  'fuk',
+  'fuks',
+  'fuked',
+  'fuking',
+  'sht',
+  'shit',
+  'shits',
+  'shitty',
+  'shitting',
+  'shitter',
+  'shittier',
+  'shittiest',
+  'shitless',
+  'shitface',
+  'shitfaced',
+  'shite',
+  'shithead',
+  'shitheads',
+  'shithole',
+  'shitholes',
+  'shithouse',
+  'shitshow',
+  'shitload',
+  'bullshit',
+  'bullshits',
+  'bullshitted',
+  'bullshitter',
+  'bullshitting',
+  'apeshit',
+  'chickenshit',
+  'dumbshit',
+  'horseshit',
+  'dipshit',
+  'dipshits',
+  'asshole',
+  'assholes',
+  'bastard',
+  'bastards',
+  'dickhead',
+  'dickheads',
+  'cunt',
+  'cunts',
+  'cunty',
+  'cunting',
+  'slut',
+  'sluts',
+  'slutty',
+  'whore',
+  'whores',
+  'faggot',
+  'faggots',
+  'nigger',
+  'niggers',
+  'nigga',
+  'niggas',
+  'retard',
+  'retards',
+  'retarded',
+  'kys',
+  'killyourself',
+  'rape',
+  'raped',
+  'rapes',
+  'raping',
+  'rapist',
+  'rapists',
+  'porn',
+  'porno',
+  'pornhub',
+  'nude',
+  'nudes',
+  'harami',
+  'haramis',
+]);
+
+const BLOCKED_PHRASES = /\bkill yourself\b/;
+
+export function normalizeForModeration(input: string, separator: '' | ' ' = ''): string {
+  // A "!" that ends a word is punctuation ("shit!"), not a stand-in for "i" ("b!tch").
+  const lower = input.toLowerCase().replace(/[!|]+(?![!|a-z0-9])/g, ' ');
   let mapped = '';
   for (const ch of lower) {
-    mapped += ch in LEET_MAP ? LEET_MAP[ch] : ch;
+    mapped += SEPARATORS.has(ch) ? separator : (LEET_MAP[ch] ?? ch);
   }
   // Collapse spaced obfuscation like "f u c k" and repeated chars like "fuuuuck"
   const collapsedSpaces = mapped.replace(/\b([a-z])\s+(?=[a-z]\b)/g, '$1');
   const deduped = collapsedSpaces.replace(/(.)\1{2,}/g, '$1');
   return deduped;
+}
+
+function findBlockedTerm(normalized: string): string | undefined {
+  const words = normalized.split(/[^a-z0-9]+/).filter(Boolean);
+  const phrase = BLOCKED_PHRASES.exec(words.join(' '))?.[0];
+  if (phrase) return phrase;
+
+  for (const word of words) {
+    if (BLOCKED_WORDS.has(word)) return word;
+    const stem = BLOCKED_STEMS.find((s) => word.includes(s));
+    if (stem) return stem;
+  }
+  return undefined;
 }
 
 export function classifyTextLocally(input: string): ModerationResult {
@@ -76,21 +148,22 @@ export function classifyTextLocally(input: string): ModerationResult {
     return { flagged: false, reason: 'clean', confidence: 0 };
   }
 
-  const normalized = normalizeForModeration(trimmed);
-  const compact = normalized.replace(/[^a-z0-9\s]/g, ' ');
-  const noSpaces = normalized.replace(/[^a-z]/g, '');
+  // Words are never joined across real spaces: "finish the" contains "sht".
+  const readings = [
+    normalizeForModeration(trimmed, ''), // separators hide a word: "f.u.c.k"
+    normalizeForModeration(trimmed, ' '), // separators end a word: "shit...now"
+    // "what a s h i t": without dropping the "a", the letters collapse to "ashit".
+    normalizeForModeration(trimmed.replace(/\b[ai] (?=[a-z]\b)/i, ''), ' '),
+  ];
+  const matchedTerm = readings.map(findBlockedTerm).find(Boolean);
 
-  for (const term of BLOCKED_TERMS) {
-    const cleanTerm = term.replace(/\s+/g, '');
-    const wordRegex = new RegExp(`\\b${term.replace(/\s+/g, '\\s+')}\\b`, 'i');
-    if (wordRegex.test(compact) || noSpaces.includes(cleanTerm)) {
-      return {
-        flagged: true,
-        reason: 'Abusive, profane, or harassing language detected by AI guard',
-        confidence: 0.98,
-        matchedTerm: term,
-      };
-    }
+  if (matchedTerm) {
+    return {
+      flagged: true,
+      reason: 'Abusive, profane, or harassing language detected by AI guard',
+      confidence: 0.98,
+      matchedTerm,
+    };
   }
 
   return { flagged: false, reason: 'clean', confidence: 0 };
