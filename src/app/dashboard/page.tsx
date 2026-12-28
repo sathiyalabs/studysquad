@@ -21,6 +21,7 @@ import {
   createPlanTask,
   deleteTaskFromPlan,
   getTodayIsoDate,
+  rollOverDailyPlan,
   toggleTaskInPlan,
 } from '@/lib/planner-logic';
 import { calculateXpForMinutes } from '@/lib/rpg';
@@ -172,6 +173,12 @@ function DashboardContent() {
     setSessions(next.studySessions);
   }
 
+  // A tab left open past midnight still holds yesterday's plan, so roll it over
+  // before editing. Supabase plans are one row per day, so those are left as is.
+  function planToEdit(plan: DailyPlan) {
+    return cloud ? plan : rollOverDailyPlan(plan);
+  }
+
   async function handleAddTask(input: {
     title: string;
     subject_name: string;
@@ -180,7 +187,7 @@ function DashboardContent() {
   }) {
     if (!dailyPlan) return;
     const task = createPlanTask(input);
-    const updatedPlan = addTaskToPlan(dailyPlan, task);
+    const updatedPlan = addTaskToPlan(planToEdit(dailyPlan), task);
     setDailyPlan(updatedPlan);
 
     if (!cloud) {
@@ -197,7 +204,7 @@ function DashboardContent() {
 
   async function handleToggleTask(taskId: string) {
     if (!dailyPlan || !profile) return;
-    const { updatedPlan, minutesDelta } = toggleTaskInPlan(dailyPlan, taskId);
+    const { updatedPlan, minutesDelta } = toggleTaskInPlan(planToEdit(dailyPlan), taskId);
     const xpDelta = minutesDelta > 0 ? calculateXpForMinutes(minutesDelta, 1) : 0;
     const updatedProfile = applyStudyMinutesToProfile(profile, minutesDelta, xpDelta);
 
@@ -265,7 +272,7 @@ function DashboardContent() {
 
   async function handleDeleteTask(taskId: string) {
     if (!dailyPlan) return;
-    const updatedPlan = deleteTaskFromPlan(dailyPlan, taskId);
+    const updatedPlan = deleteTaskFromPlan(planToEdit(dailyPlan), taskId);
     setDailyPlan(updatedPlan);
 
     if (!cloud) {
