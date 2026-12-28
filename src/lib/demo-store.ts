@@ -1,6 +1,7 @@
 import {
   DEFAULT_SEM1_SUBJECTS,
   getTodayIsoDate,
+  rollOverDailyPlan,
 } from '@/lib/planner-logic';
 import type {
   AvatarConfig,
@@ -317,7 +318,9 @@ export function loadDemoDatabase(): DemoDatabase {
       window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
-    return JSON.parse(raw) as DemoDatabase;
+    const stored = JSON.parse(raw) as DemoDatabase;
+    // Nothing else starts a new day for the plan saved on this device.
+    return { ...stored, dailyPlan: rollOverDailyPlan(stored.dailyPlan) };
   } catch {
     return buildInitialDemoDatabase();
   }

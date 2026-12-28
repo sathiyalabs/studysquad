@@ -216,6 +216,22 @@ export function summarizeStudyDays(
   });
 }
 
+/**
+ * The plan to show on `today`. A plan belongs to one local day, so an older one
+ * starts over: finished tasks and logged minutes are cleared (the study
+ * sessions keep that history) and unfinished tasks move to the new day.
+ */
+export function rollOverDailyPlan(plan: DailyPlan, today = getTodayIsoDate()): DailyPlan {
+  if (plan.plan_date === today) return plan;
+  return {
+    ...plan,
+    plan_date: today,
+    tasks_json: plan.tasks_json.filter((t) => !t.completed),
+    logged_minutes: 0,
+    updated_at: new Date().toISOString(),
+  };
+}
+
 export function createPlanTask(input: {
   id?: string;
   title: string;
