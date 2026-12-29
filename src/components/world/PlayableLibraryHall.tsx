@@ -356,7 +356,8 @@ export function PlayableLibraryHall({
     };
   }, [pomodoro]);
 
-  // Keyboard shortcuts: M Mic, D Deafen, Space PTT, Tab HUD
+  // Keyboard shortcuts: M Map, V Mic, H HUD, Space PTT.
+  // Never claim Tab: the browser needs it to move keyboard focus between controls.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -368,9 +369,6 @@ export function PlayableLibraryHall({
         setVoiceState((prev) => ({ ...prev, isMuted: !prev.isMuted }));
       } else if (k === 'h') {
         setHudHidden((prev) => !prev);
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
-        setBlueprintOpen((prev) => !prev);
       } else if (e.code === 'Space') {
         setVoiceState((prev) =>
           prev.pushToTalkEnabled ? { ...prev, isPttKeyHeld: true } : prev
@@ -1091,7 +1089,7 @@ export function PlayableLibraryHall({
 
           {/* Bottom-Left Understated Control Line (clean clearance strictly above GTA Minimap) */}
           <div className="pointer-events-none fixed bottom-[252px] left-14 z-20 hidden rounded-xl border border-white/12 bg-black/62 px-3 py-1 font-mono text-[10px] text-white/75 backdrop-blur-md sm:block">
-            WASD Walk · Shift Jog · E Sit / Door · Tab Map
+            WASD Walk · Shift Jog · E Sit / Door · M Map
           </div>
         </>
       )}
@@ -1208,7 +1206,7 @@ export function PlayableLibraryHall({
         )}
       </AnimatePresence>
 
-      {/* Eight-floor blueprint and quick-join directory (M / Tab) */}
+      {/* Eight-floor blueprint and quick-join directory (M) */}
       <AnimatePresence>
         {blueprintOpen && (
           <motion.div
@@ -1234,6 +1232,7 @@ export function PlayableLibraryHall({
                   <button
                     type="button"
                     onClick={() => setBlueprintOpen(false)}
+                    aria-label="Close map"
                     className="rounded-xl p-1.5 text-white/65 hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-4 w-4" />
