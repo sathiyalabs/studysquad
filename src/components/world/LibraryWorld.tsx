@@ -23,6 +23,7 @@ import {
   ENGINEERING_BOOKS,
 } from '@/config/engineering-books';
 import { getAvatarAppearanceKey, getPerfumeById } from '@/config/wardrobe.config';
+import { isBrowserShortcut } from '@/lib/keyboard-shortcuts';
 import type { BookLoanRecord } from '@/lib/library-books';
 import {
   createConsentRequest,
@@ -2488,6 +2489,7 @@ export function LibraryWorld({
       if (previewOnly) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (isBrowserShortcut(e)) return;
 
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', 'shift', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {

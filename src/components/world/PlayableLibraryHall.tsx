@@ -79,6 +79,7 @@ import {
 } from '@/config/engineering-books';
 import { getOutfitById } from '@/config/wardrobe.config';
 import { moderateContent } from '@/lib/ai-moderation';
+import { isBrowserShortcut } from '@/lib/keyboard-shortcuts';
 import {
   DEFAULT_AVATAR_CONFIG,
   flagAndDisqualifyLocalUser,
@@ -362,6 +363,7 @@ export function PlayableLibraryHall({
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (isBrowserShortcut(e)) return;
       const k = e.key.toLowerCase();
       if (k === 'm') {
         setBlueprintOpen((prev) => !prev);

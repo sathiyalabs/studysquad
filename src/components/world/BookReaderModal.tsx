@@ -27,6 +27,7 @@ import {
 } from '@/lib/real-book-engine';
 import type { BookLoanRecord } from '@/lib/library-books';
 import { getBookTimeoutMs } from '@/lib/library-books';
+import { isBrowserShortcut } from '@/lib/keyboard-shortcuts';
 import { sfx } from '@/lib/sfx-engine';
 
 interface ShelfBookPickerModalProps {
@@ -432,6 +433,7 @@ export function BookReaderModal({
     if (!open || !book) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (isBrowserShortcut(e)) return;
       if (e.key === 'ArrowRight' || e.code === 'Space') {
         e.preventDefault();
         handleTurnSpread('next');
